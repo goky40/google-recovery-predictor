@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Google Recovery Predictor — Response Reader",
+  "version": "0.1.0",
+  "description": "Reads only visible Google sign-in/recovery status messages after an explicit click and sends a sanitized result to Google Recovery Predictor.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": [
+    "https://accounts.google.com/*",
+    "https://myaccount.google.com/*",
+    "https://goky40.github.io/google-recovery-predictor/*"
+  ],
+  "action": {
+    "default_title": "Read Google response",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://accounts.google.com/*",
+        "https://myaccount.google.com/*"
+      ],
+      "js": ["content/classifier.js", "content/google-reader.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://goky40.github.io/google-recovery-predictor/*"],
+      "js": ["content/site-bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
