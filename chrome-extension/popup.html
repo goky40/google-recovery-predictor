@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Response Reader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <div class="brand"><span class="mark">GR</span><div><strong>Google Response Reader</strong><small>Google Recovery Predictor</small></div></div>
+    <p class="intro">Open a Google sign-in or recovery page, then click the button below. Only visible status text is read after your click.</p>
+    <button id="readButton" class="primary">Read visible Google response</button>
+    <div id="status" class="status" role="status">Waiting for your action.</div>
+    <section id="result" class="result hidden" aria-live="polite">
+      <div class="resultTitle">Detected response</div>
+      <div id="category" class="category"></div>
+      <p id="summary"></p>
+      <blockquote id="message"></blockquote>
+      <div id="confidence" class="confidence"></div>
+      <small>Result saved locally in this browser extension. Open Google Recovery Predictor and choose “Import from Chrome”.</small>
+    </section>
+    <div class="privacy"><strong>Privacy limits</strong><ul>
+      <li>No password, OTP, backup code or input value is read.</li>
+      <li>No cookies, browser history or network traffic is inspected.</li>
+      <li>Only a small set of visible headings and alert messages is examined.</li>
+      <li>The report stays in Chrome local extension storage until replaced or cleared.</li>
+    </ul></div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
