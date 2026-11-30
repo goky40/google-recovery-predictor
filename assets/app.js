@@ -42,7 +42,8 @@ function consumeBookmarkletCapture(){
     showGoogleCapture({
       schema:'gra-google-visible-response-v1',capturedAt:data.capturedAt,sourceHost:data.sourceHost,sourcePath:data.sourcePath,
       pageTitle:data.pageTitle,captureSource:'bookmarklet',
-      accountIdentifier:typeof data.accountIdentifier==='string'?data.accountIdentifier.slice(0,180):'',\n      visibleIdentifiers:Array.isArray(data.visibleIdentifiers)?data.visibleIdentifiers.filter(x=>typeof x==='string'&&x.length<180).slice(0,8):[],
+      accountIdentifier:typeof data.accountIdentifier==='string'?data.accountIdentifier.slice(0,180):'',
+      visibleIdentifiers:Array.isArray(data.visibleIdentifiers)?data.visibleIdentifiers.filter(x=>typeof x==='string'&&x.length<180).slice(0,8):[],
       visibleHeadings:Array.isArray(data.visibleHeadings)?data.visibleHeadings.filter(x=>typeof x==='string').slice(0,18):[],
       signals:Array.isArray(data.signals)?data.signals.slice(0,9):[],
       classification:data.classification,visibleMessage:data.visibleMessage
@@ -61,8 +62,10 @@ function showGoogleCapture(report){
   $('#liveMessage').textContent=report.visibleMessage||'—';
   $('#liveMeta').textContent=t('liveSource')+': '+(report.captureSource==='bookmarklet'?t('liveSourceBookmarklet'):'Chrome extension')+' · '+report.sourceHost+report.sourcePath+' · '+t('liveCapturedAt')+': '+new Date(report.capturedAt).toLocaleString()+' · '+t('liveConfidence')+': '+(report.classification.confidence||'low')+' · '+t('liveAccountStatus')+': '+(t('acctStatus_'+(report.classification.accountStatus||'unknown'))||t('liveAccountUnknown'));
   const idSelect=$('#liveIdentifier');idSelect.innerHTML='<option value="">—</option>';
-  (report.visibleIdentifiers||[]).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;idSelect.append(option)});
-  $('#liveIdentifiersWrap').classList.toggle('hidden',!(report.visibleIdentifiers||[]).length);
+  const identifiers=[...new Set([report.accountIdentifier,...(report.visibleIdentifiers||[])].filter(x=>typeof x==='string'&&x.length>0&&x.length<180))];
+  identifiers.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;idSelect.append(option)});
+  idSelect.value=report.accountIdentifier||'';
+  $('#liveIdentifiersWrap').classList.toggle('hidden',!identifiers.length);
   const evidence=[...(report.visibleHeadings||[]).map(x=>'Heading: '+x),...(report.signals||[]).map(signal=>(signal.category||'signal')+': '+(signal.evidence||signal.accountStatus||''))].join('\n');
   $('#liveEvidence').textContent=evidence||t('liveAccountUnknown');
   $('#liveEvidenceWrap').classList.toggle('hidden',!evidence);
