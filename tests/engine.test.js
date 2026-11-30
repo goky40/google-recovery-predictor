@@ -1,0 +1,28 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const ctx={window:{},Date,console};vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/../assets/rules.js','utf8'),ctx);vm.runInContext(fs.readFileSync(__dirname+'/../assets/engine.js','utf8'),ctx);const E=ctx.window.GRA_ENGINE;
+const base={accountType:'personal',country:'Egypt',age:'adult',status:'active',disableReason:'unknown',familyStatus:'none',problem:'2sv',passwordKnown:'current',lastSuccessful:'recent',factors:[],selfie:'no',advanced:'no',device:'android_old',session:'yes',browser:'usual',network:'home',location:'same',familyCountry:'same',attemptCount:'11+',lastError:'none'};
+let r=E.analyze(base,new Date('2026-11-30T10:00:00Z'));assert(r.routes.some(x=>x.id==='session'));assert(r.routes.some(x=>x.id==='recovery'));assert(!r.warnings.some(x=>/attempt limit/i.test(x)));assert(r.timers.some(x=>String(x.range).includes('3–5 business days')));
+r=E.analyze({...base,problem:'age',disableReason:'age',birthdateDate:'2026-11-01',disabledDate:'2026-11-15'},new Date('2026-11-30T10:00:00Z'));assert(r.timers.some(x=>x.date==='2026-11-15'));assert(r.timers.some(x=>x.date==='2026-12-15'));
+r=E.analyze({...base,problem:'deleted',status:'deleted',deletedDate:'2026-11-29'});assert(r.routes[0].id==='deleted');
+r=E.analyze({...base,accountType:'workspace'});assert(r.routes[0].id==='admin');
+r=E.analyze({...base,problem:'hacked',status:'compromised',factors:['email']});assert(r.routes.some(x=>x.id==='hacked'));
+r=E.analyze({...base,session:'no',factors:['passkey']});assert(r.routes.some(x=>x.id==='passkey'));
+r=E.analyze({...base,session:'no',selfie:'yes'});assert(r.routes.some(x=>x.id==='selfie'));
+r=E.analyze({...base,session:'no',selfie:'yes',advanced:'yes'});assert(!r.routes.some(x=>x.id==='selfie'));
+r=E.analyze({...base,country:'Egypt',age:'under_min',familyStatus:'supervised'});assert(r.ageMinimum===15);
+r=E.analyze({...base,country:'United States'});assert(r.ageMinimum===13);
+r=E.analyze({...base,lastError:'security_hold',holdUntil:'2026-12-02T10:00'});assert(r.timers.some(x=>x.label==='Google security hold deadline'));
+r=E.analyze({...base,lastError:'too_many',attemptCount:'11+'});assert(r.warnings.some(x=>x.includes('No official universal cooldown')));
+const sim=E.simulate(base,{factor:'passkey'});assert(sim.after.routes.some(x=>x.id==='passkey'));assert(!base.factors.includes('passkey'));
+console.log('PASS: 13 rule-engine scenarios');
+// Additional edge cases: no invented cooldown, explicit date windows, family, and environment signals.
+r=E.analyze({...base,problem:'password',attemptCount:'11+',factors:[],lastError:'none'});assert(!r.timers.some(x=>String(x.range||'').includes('business days')));assert(r.routes.some(x=>x.id==='recovery'));
+r=E.analyze({...base,recoveryContactInviteDate:'2026-11-01',recoveryContactAcceptedDate:'2026-11-05',suspiciousMethodDate:'2026-11-01',recoveryPhoneChanged:true,recoveryPhoneChangedDate:'2026-11-02'});assert(r.timers.some(x=>x.date==='2026-11-08'));assert(r.timers.some(x=>x.date==='2026-11-12'));assert(r.timers.some(x=>x.date==='2026-12-01'));assert(r.timers.some(x=>x.date==='2026-11-09'));
+r=E.analyze({...base,accountType:'child',age:'under_min',country:'Egypt',familyStatus:'family_removed'});assert(r.routes.some(x=>x.id==='family'));assert(r.alerts.some(x=>x.includes('does not prove')));
+r=E.analyze({...base,location:'different',network:'vpn',browser:'private'});assert(r.notes.some(x=>x.includes('Different country')));assert(r.notes.some(x=>x.includes('VPN')));assert(r.notes.some(x=>x.includes('Private/incognito')));
+r=E.analyze({...base,status:'disabled',disableReason:'policy'});assert(r.routes.some(x=>x.id==='appeal'));
+r=E.analyze({...base,problem:'age',disableReason:'age',ageMethod:'id',ageOutcome:'rejected'});assert(r.warnings.some(x=>x.includes('Age verification was rejected')));
+console.log('PASS: 19 rule-engine scenarios total');
+r=E.analyze({...base,problem:'age',disableReason:'age',age:'unknown'});assert(r.routes.some(x=>x.id==='age-assess'));
+r=E.analyze({...base,accountType:'child',age:'under_min',familyStatus:'parent_unavailable'});assert(r.routes.some(x=>x.title==='Recover the parent account first'));
+console.log('PASS: 21 rule-engine scenarios total');
