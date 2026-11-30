@@ -80,4 +80,6 @@ The website includes a self-contained bookmarklet builder in the **Live Google r
 
 The report includes visible page text (bounded to a short excerpt), title/path/language, visible headings and alerts, email addresses rendered as visible page text, and matching status signals. Phone-like numbers and long numeric strings are redacted. No form values, password/OTP/backup-code inputs, cookies, hidden account metadata, or network traffic are read. The report is transferred in the target site's URL fragment, which is removed immediately after import.
 
+When Google Account settings content is visible on myaccount.google.com, the reader can report a signed-in session as visible evidence.
+
 Only visible evidence is classified. A message such as “Couldn't find your Google Account” is not proof of deletion; a password or second-step challenge is not proof of full access. Review the captured text before applying anything to the case. The tool does not bypass Google's security challenges or query private account state by username.
