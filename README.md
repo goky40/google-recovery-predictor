@@ -63,3 +63,13 @@ node tests/engine.test.js
 3. Add case CRUD and encrypted-at-rest storage if multi-user/cloud deployment is required.
 4. Add accessibility and browser/device compatibility testing.
 5. Review the source registry periodically; official Help pages can change.
+
+## Chrome response reader
+
+The repository also contains a companion Manifest V3 extension in `chrome-extension/`. It reads only selected visible headings and alert/status messages from Google sign-in/recovery pages after the user clicks the extension action. It does not read input values, passwords, one-time codes, backup codes, cookies, browser history, or network traffic. Email addresses and phone-like numeric sequences in captured text are redacted.
+
+Install it by downloading this repository ZIP, extracting it, opening `chrome://extensions`, enabling **Developer mode**, choosing **Load unpacked**, and selecting the extracted `chrome-extension` folder. Reload any Google tab that was already open before extension installation.
+
+To use the bridge, capture a message on `accounts.google.com` or `myaccount.google.com`, then return to the Predictor's **Live Google response** tab and choose **Import from Chrome**. The extension stores the report locally and transfers it only when the user requests import.
+
+The classification is heuristic, not an official Google account-status API. A generic “account not found” message is not proof that an account was deleted; a password or 2-Step Verification challenge is not proof of successful sign-in. Users must review the actual Google message before applying findings to a case.
