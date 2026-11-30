@@ -21,6 +21,9 @@
 
 ## 0.1.2 — 2026-11-30
 
+- Added a signed-in Google Account settings signal when account settings content is visibly present on myaccount.google.com.
+- Improved bilingual status labels and clarified the visible-page capture scope.
+
 - Added a self-contained JavaScript bookmarklet that transfers a structured visible-page report to the Predictor.
 - Added detected account-status classifications, visible headings, matched evidence and visible email identifiers.
 - Added account-identifier field and optional selection from visible page identifiers.
