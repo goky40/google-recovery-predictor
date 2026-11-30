@@ -42,10 +42,17 @@ $('#addBookmarkButton').addEventListener('click', async () => {
     }
     const url = window.GRA_BOOKMARKLET_CODE;
     if (!url || !url.startsWith('javascript:')) throw new Error('Bookmarklet code is unavailable.');
-    await chrome.bookmarks.create({ title: 'Google Recovery Status Checker', url });
-    $('#status').textContent = 'Bookmark added. Open a Google sign-in or recovery page, then click the saved bookmark.';
+    const tree = await chrome.bookmarks.getTree();
+    const bar = tree[0]?.children?.find(node => node.folderType === 'bookmarks-bar' || node.title === 'Bookmarks bar');
+    const existing = await chrome.bookmarks.search({ title: 'Google Recovery Status Checker' });
+    if (existing.length) {
+      await chrome.bookmarks.update(existing[0].id, { url, title: 'Google Recovery Status Checker' });
+    } else {
+      await chrome.bookmarks.create({ parentId: bar?.id, title: 'Google Recovery Status Checker', url });
+    }
+    $('#status').textContent = 'Bookmark saved. Open a Google sign-in or recovery page, then click it from your bookmarks bar.';
   } catch (error) {
-    $('#status').textContent = 'Could not add the bookmark. Try again from the extension popup.';
+    $('#status').textContent = 'Chrome could not save this bookmarklet automatically. Use the website copy button and paste the code into a new bookmark URL.';
   } finally {
     button.disabled = false;
   }
