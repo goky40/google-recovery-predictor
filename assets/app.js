@@ -42,7 +42,7 @@ function consumeBookmarkletCapture(){
     showGoogleCapture({
       schema:'gra-google-visible-response-v1',capturedAt:data.capturedAt,sourceHost:data.sourceHost,sourcePath:data.sourcePath,
       pageTitle:data.pageTitle,captureSource:'bookmarklet',
-      visibleIdentifiers:Array.isArray(data.visibleIdentifiers)?data.visibleIdentifiers.filter(x=>typeof x==='string'&&x.length<180).slice(0,8):[],
+      accountIdentifier:typeof data.accountIdentifier==='string'?data.accountIdentifier.slice(0,180):'',\n      visibleIdentifiers:Array.isArray(data.visibleIdentifiers)?data.visibleIdentifiers.filter(x=>typeof x==='string'&&x.length<180).slice(0,8):[],
       visibleHeadings:Array.isArray(data.visibleHeadings)?data.visibleHeadings.filter(x=>typeof x==='string').slice(0,18):[],
       signals:Array.isArray(data.signals)?data.signals.slice(0,9):[],
       classification:data.classification,visibleMessage:data.visibleMessage
