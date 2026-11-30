@@ -13,3 +13,45 @@
 
 /* High-contrast live response and bookmarklet controls */
 .live-reader-card,.bookmarklet-box,.live-capture{color:var(--text);background:#142239;border-color:#405574}.live-status{background:#0b1525;color:#e6eefb;border-color:#405574}.live-capture blockquote,.live-evidence pre{background:#0b1525;color:#edf3fc;border-color:#83aaff}.bookmarklet-box p,.bookmarklet-box h3,.bookmarklet-manual,.bookmarklet-manual summary{color:#edf3fc}.bookmarklet-box small{color:#bdcbe0}.bookmarklet-box textarea{background:#081321;color:#eaf2ff;border-color:#607899}.live-privacy,.live-capture .meta{color:#bdcbe0}.live-reader-card a{color:#a9c7ff}
+
+/* Live response panel: enforce readable contrast in both language modes and cached stylesheets. */
+#panel-live .live-reader-card,
+#panel-live .bookmarklet-box,
+#panel-live .live-capture {
+  background: #142239 !important;
+  color: #edf3fc !important;
+  border-color: #49617f !important;
+}
+#panel-live .live-privacy,
+#panel-live .bookmarklet-box p,
+#panel-live .bookmarklet-box small,
+#panel-live .live-capture .meta,
+#panel-live .live-status {
+  color: #d4e0f1 !important;
+}
+#panel-live .live-status,
+#panel-live .live-evidence pre,
+#panel-live .live-capture blockquote {
+  background: #091525 !important;
+  border-color: #49617f !important;
+}
+#panel-live .bookmarklet-box h3,
+#panel-live .bookmarklet-manual,
+#panel-live .bookmarklet-manual summary,
+#panel-live .live-capture strong,
+#panel-live .live-capture p,
+#panel-live .live-capture label {
+  color: #f2f6ff !important;
+}
+#panel-live .bookmarklet-box textarea,
+#panel-live .live-capture select {
+  background: #081321 !important;
+  color: #f2f6ff !important;
+  border-color: #607b9e !important;
+}
+#panel-live .bookmarklet-box .btn.secondary,
+#panel-live .live-actions .btn.secondary {
+  background: #203653 !important;
+  color: #f4f8ff !important;
+  border-color: #607b9e !important;
+}
