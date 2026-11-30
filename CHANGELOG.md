@@ -18,3 +18,11 @@
 - Added source-host validation, visible-text classification, and local extension-storage handoff.
 - Added optional case-field mapping and timeline entry after user review.
 - Added privacy boundaries: no form values, passwords, verification codes, cookies, or network inspection.
+
+## 0.1.2 — 2026-11-30
+
+- Added a self-contained JavaScript bookmarklet that transfers a structured visible-page report to the Predictor.
+- Added detected account-status classifications, visible headings, matched evidence and visible email identifiers.
+- Added account-identifier field and optional selection from visible page identifiers.
+- Added URL-fragment import with validation and immediate hash removal.
+- Preserved the Chrome extension as an optional alternative.
