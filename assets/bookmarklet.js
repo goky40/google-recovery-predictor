@@ -37,7 +37,14 @@
       { id: 'password_challenge', status: 'password_or_signin_challenge', confidence: 'medium', re: /enter your password|welcome|verify it['’]?s you|sign in to continue|أدخل كلمة المرور|مرحبًا|تأكد من هويتك|سجّل الدخول للمتابعة/i },
       { id: 'suspicious_activity', status: 'security_warning', confidence: 'medium', re: /suspicious activity|unusual activity|secure your account|نشاط مريب|نشاط غير معتاد|أمّن حسابك|تأمين حسابك/i }
     ];
-    const matched = rules.filter((rule) => rule.re.test(visibleText)).map((rule) => ({
+    rules.push({
+      id: 'signed_in_account_view',
+      status: 'signed_in_account_session',
+      confidence: 'high',
+      host: 'myaccount.google.com',
+      re: /personal info|security|data & privacy|people & sharing|payments & subscriptions|المعلومات الشخصية|الأمان|البيانات والخصوصية|الأشخاص والمشاركة/i
+    });
+    const matched = rules.filter((rule) => (!rule.host || rule.host === location.hostname) && rule.re.test(visibleText)).map((rule) => ({
       category: rule.id,
       accountStatus: rule.status,
       confidence: rule.confidence,
@@ -59,6 +66,7 @@
       two_step_challenge: 'Google displayed a two-step verification or passkey challenge.',
       password_challenge: 'Google displayed a password or sign-in challenge. This is not proof of successful access.',
       suspicious_activity: 'Google displayed an unusual-activity or account-security warning.',
+      signed_in_account_view: 'Google Account settings content is visible in this tab, indicating an accessible signed-in session.',
       unclassified: 'The visible response did not match a supported status pattern.'
     };
     const report = {
@@ -91,7 +99,7 @@
     const token = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
     const destination = 'https://goky40.github.io/google-recovery-predictor/#gra-capture=' + token;
     const opened = window.open(destination, '_blank');
-    if (!opened) location.assign(destination);
+    if (!opened && confirm('The new tab was blocked. Open the Predictor in this tab instead?')) location.assign(destination);
   }
   window.GRA_BOOKMARKLET_CODE = 'javascript:(' + runGoogleRecoveryCapture.toString().replace(/\n\s*/g, '') + ')()';
 })();
