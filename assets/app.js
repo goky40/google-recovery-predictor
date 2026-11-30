@@ -33,7 +33,7 @@ function setLanguage(next){lang=next;document.documentElement.lang=lang;document
 $$('.tab').forEach(b=>b.addEventListener('click',()=>{$$('.tab').forEach(x=>x.classList.toggle('active',x===b));$$('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.tab))}));
 $('#langBtn').onclick=()=>setLanguage(lang==='en'?'ar':'en');
 $('#caseForm').addEventListener('submit',e=>{e.preventDefault();lastCase=mergeCaseData(lastCase,readCase());lastResult=analyzeCase(lastCase);renderResult(lastResult);$('#whatifEmpty').classList.add('hidden');$('#whatifControls').classList.remove('hidden');persist()});
-$('#caseForm').addEventListener('reset',()=>setTimeout(()=>{lastCase=null;lastResult=null;$('#results').classList.add('hidden');persist()},0));
+$('#caseForm').addEventListener('reset',()=>setTimeout(()=>{lastCase=null;lastResult=null;fillCase(emptyCase());$('#results').classList.add('hidden');persist()},0));
 $('#runSimulation').onclick=()=>{if(!lastCase)return;const out=GRA_ENGINE.simulate(lastCase,{device:val('simDevice'),network:val('simNetwork'),factor:val('simFactor'),hold:val('simHold')});const before=out.before.routes.map(x=>x.title),after=out.after.routes.map(x=>x.title);const added=after.filter(x=>!before.includes(x));const beforeTimers=out.before.timers.map(x=>x.label+': '+(x.date||x.range||''));const afterTimers=out.after.timers.map(x=>x.label+': '+(x.date||x.range||''));$('#simulationResult').innerHTML=`<div class="result-grid"><div class="result-card"><h3>${t('simBefore')}</h3><ul>${before.map(x=>`<li>${escapeHTML(x)}</li>`).join('')||'<li>—</li>'}</ul><h3>${t('timing')}</h3><ul>${beforeTimers.map(x=>`<li>${escapeHTML(x)}</li>`).join('')||'<li>—</li>'}</ul></div><div class="result-card"><h3>${t('simAfter')}</h3><ul>${after.map(x=>`<li>${escapeHTML(x)} ${added.includes(x)?'<span class="meta">· '+t('newlyAdded')+'</span>':''}</li>`).join('')||'<li>—</li>'}</ul><h3>${t('timing')}</h3><ul>${afterTimers.map(x=>`<li>${escapeHTML(x)}</li>`).join('')||'<li>—</li>'}</ul></div></div>${added.length?`<p class="alert">${t('newlyAdded')}: ${added.map(escapeHTML).join(', ')}</p>`:`<p class="alert">${t('noChangeResult')}</p>`}<p class="footnote">${escapeHTML(out.after.notes.join(' · '))}</p>`};
 $('#eventForm').onsubmit=e=>{e.preventDefault();events.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type:val('eventType'),date:val('eventDate'),result:val('eventResult'),method:val('eventMethod')});persist();renderTimeline();$('#eventResult').value=''};
 $('#clearEvents').onclick=()=>{if(confirm(t('confirmClear'))){events=[];persist();renderTimeline()}};
@@ -177,5 +177,5 @@ $('#applyGoogleResponse').onclick=()=>{
   $('#liveStatus').textContent=t('liveApplied');
 };
 
-initSelects();initGuidedWizard();renderRules();load();consumeBookmarkletCapture();$('#bookmarkletCode').value=window.GRA_BOOKMARKLET_CODE||'';
+initSelects();initGuidedWizard();fillCase(emptyCase());renderRules();load();consumeBookmarkletCapture();$('#bookmarkletCode').value=window.GRA_BOOKMARKLET_CODE||'';
 })();
