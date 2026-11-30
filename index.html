@@ -26,6 +26,7 @@
   <section id="panel-analyze" class="panel active">
     <form id="caseForm" class="form-grid">
       <div class="form-section"><div class="section-head"><span>01</span><div><h2 data-i18n="accountSection">Account profile</h2><p data-i18n="accountSectionSub">Account type, country and current status</p></div></div>
+        <label><span data-i18n="accountIdentifier">Google account email or username (optional)</span><input id="accountIdentifier" type="text" maxlength="180" autocomplete="off" placeholder="example@gmail.com"></label>
         <label><span data-i18n="accountType">Account type</span><select id="accountType"><option value="personal" data-i18n="personal">Personal Google Account</option><option value="workspace" data-i18n="workspace">Work / school / organization</option><option value="child" data-i18n="child">Child account</option></select></label>
         <div class="two"><label><span data-i18n="country">Country associated with account</span><select id="country"></select></label><label><span data-i18n="age">Age range</span><select id="age"><option value="unknown" data-i18n="unknown">Unknown</option><option value="under_min" data-i18n="underMin">Below country minimum</option><option value="at_min" data-i18n="atMin">At / above minimum, under 18</option><option value="adult" data-i18n="adult">18 or older</option></select></label></div>
         <label><span data-i18n="status">Account status</span><select id="status"><option value="active" data-i18n="active">Active / sign-in problem</option><option value="disabled" data-i18n="disabled">Disabled</option><option value="deleted" data-i18n="deleted">Deleted</option><option value="compromised" data-i18n="compromised">Compromised / changed by someone else</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label>
@@ -65,6 +66,14 @@
     <div class="live-reader-card">
       <p class="live-privacy" data-i18n="livePrivacy">The extension reads only a small set of visible headings and alert messages after your click. It does not read passwords, codes, form values, cookies or network traffic.</p>
       <p class="live-install"><a href="https://github.com/goky40/google-recovery-predictor/archive/refs/heads/main.zip" target="_blank" rel="noopener" data-i18n="liveDownload">Download Chrome extension files (ZIP)</a><br><span data-i18n="liveInstallInstructions">After extraction, open chrome://extensions, enable Developer mode, choose Load unpacked, and select the chrome-extension folder.</span></p>
+      <div class="bookmarklet-box">
+        <h3 data-i18n="bookmarkletTitle">One-click bookmarklet</h3>
+        <p data-i18n="bookmarkletSub">Save this code as a browser bookmark. On a Google page, click it to send the visible response and detected account-status signals to this website.</p>
+        <textarea id="bookmarkletCode" rows="3" readonly spellcheck="false" aria-label="Bookmarklet code"></textarea>
+        <button id="copyBookmarklet" type="button" class="btn secondary" data-i18n="bookmarkletCopy">Copy bookmarklet code</button>
+        <p id="bookmarkletStatus" class="meta" role="status"></p>
+        <small data-i18n="bookmarkletHint">Create a bookmark named Google Recovery, paste the copied code into its URL field, and save it. Run it only on Google account pages.</small>
+      </div>
       <div class="live-actions">
         <button id="openGoogleRecovery" class="btn secondary" data-i18n="liveOpen">Open Google recovery page</button>
         <button id="importGoogleResponse" class="btn primary" data-i18n="liveImport">Import latest response from Chrome</button>
@@ -72,6 +81,8 @@
       </div>
       <div id="liveStatus" class="live-status" role="status" aria-live="polite" data-i18n="liveIdle">Waiting for a response from the Chrome extension.</div>
       <div id="liveCaptureCard" class="live-capture hidden">
+        <div id="liveIdentifiersWrap" class="hidden"><label><span data-i18n="liveIdentifiers">Visible email addresses (choose the account you are checking)</span><select id="liveIdentifier"><option value="">—</option></select></label></div>
+        <details id="liveEvidenceWrap" class="live-evidence hidden"><summary data-i18n="liveSignals">Detected status evidence</summary><pre id="liveEvidence"></pre></details>
         <div class="live-capture-head"><strong id="liveCategory"></strong><span class="meta">Chrome extension</span></div>
         <p id="liveSummary"></p>
         <blockquote id="liveMessage"></blockquote>
@@ -106,5 +117,5 @@
   </section>
   <footer><span>GRA Predictor · MVP 0.1.0</span><span data-i18n="footerNote">Independent decision-support tool. Not affiliated with Google.</span></footer>
 </main>
-<script src="assets/rules.js"></script><script src="assets/engine.js"></script><script src="assets/app.js"></script>
+<script src="assets/rules.js"></script><script src="assets/engine.js"></script><script src="assets/bookmarklet.js"></script><script src="assets/app.js"></script>
 </body></html>
