@@ -67,12 +67,18 @@
       <p class="live-privacy" data-i18n="livePrivacy">The extension reads only a small set of visible headings and alert messages after your click. It does not read passwords, codes, form values, cookies or network traffic.</p>
       <p class="live-install"><a href="https://github.com/goky40/google-recovery-predictor/archive/refs/heads/main.zip" target="_blank" rel="noopener" data-i18n="liveDownload">Download Chrome extension files (ZIP)</a><br><span data-i18n="liveInstallInstructions">After extraction, open chrome://extensions, enable Developer mode, choose Load unpacked, and select the chrome-extension folder.</span></p>
       <div class="bookmarklet-box">
-        <h3 data-i18n="bookmarkletTitle">One-click bookmarklet</h3>
-        <p data-i18n="bookmarkletSub">Save this code as a browser bookmark. On a Google page, click it to send the visible response and detected account-status signals to this website.</p>
-        <textarea id="bookmarkletCode" rows="3" readonly spellcheck="false" aria-label="Bookmarklet code"></textarea>
-        <button id="copyBookmarklet" type="button" class="btn secondary" data-i18n="bookmarkletCopy">Copy bookmarklet code</button>
-        <p id="bookmarkletStatus" class="meta" role="status"></p>
-        <small data-i18n="bookmarkletHint">Create a bookmark named Google Recovery, paste the copied code into its URL field, and save it. Run it only on Google account pages.</small>
+        <h3 data-i18n="bookmarkletTitle">One-click account-status checker</h3>
+        <p data-i18n="bookmarkletSub">Copy the checker once, save it as a Chrome bookmark, then click that bookmark whenever a Google account page is open.</p>
+        <div class="bookmarklet-actions">
+          <button id="copyBookmarklet" type="button" class="btn primary bookmarklet-copy" data-i18n="bookmarkletCopy">Copy account-status checker code</button>
+          <a id="dragBookmarklet" class="btn secondary bookmarklet-drag" href="#" draggable="true" data-i18n="bookmarkletDrag">Drag this to the bookmarks bar</a>
+        </div>
+        <p id="bookmarkletStatus" class="meta" role="status" aria-live="polite"></p>
+        <details class="bookmarklet-manual">
+          <summary data-i18n="bookmarkletShowCode">Show code / manual setup</summary>
+          <textarea id="bookmarkletCode" rows="3" readonly spellcheck="false" aria-label="Bookmarklet code"></textarea>
+        </details>
+        <small data-i18n="bookmarkletHint">One-time setup: drag the link above to Chrome's bookmarks bar. Or create a new bookmark and paste the copied code into its URL field. After that, click the saved bookmark on a Google page.</small>
       </div>
       <div class="live-actions">
         <button id="openGoogleRecovery" class="btn secondary" data-i18n="liveOpen">Open Google recovery page</button>
