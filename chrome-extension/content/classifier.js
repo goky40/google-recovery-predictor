@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const patterns = [
-    { id: 'disabled', re: /(?:your\\s+)?google account (?:has been |was )?disabled|account disabled|تم تعطيل حساب(?:ك| Google)|حسابك معطّل|تم إيقاف حسابك/i, confidence: 'high' },
+    { id: 'disabled', re: /(?:your\s+)?google account (?:has been |was )?disabled|account disabled|تم تعطيل حساب(?:ك| Google)|حسابك معطّل|تم إيقاف حسابك/i, confidence: 'high' },
     { id: 'deleted_explicit', re: /google account (?:has been |was )deleted|this account was deleted|تم حذف حساب(?:ك| Google)|هذا الحساب محذوف/i, confidence: 'high' },
     { id: 'age_family', re: /family link|supervision|age requirements|minimum age|verify your age|متطلبات العمر|إثبات العمر|الحد الأدنى للعمر/i, confidence: 'medium' },
     { id: 'account_not_found', re: /couldn['’]?t find your google account|could not find your google account|no google account found|account (?:does not|doesn['’]t) exist|لم يتم العثور على حساب Google|تعذّر العثور على حساب Google|لا يوجد حساب Google/i, confidence: 'medium' },
@@ -26,11 +26,11 @@
   };
   function redact(text) {
     return String(text || '')
-      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '[email hidden]')
-      .replace(/\\b(?:\\+?\\d[\\d\\s().-]{7,}\\d)\\b/g, '[number hidden]')
-      .replace(/\\b\\d{6,}\\b/g, '[number hidden]')
-      .replace(/[\\t\\u00a0]+/g, ' ')
-      .replace(/\\n{3,}/g, '\\n\\n')
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email hidden]')
+      .replace(/\b(?:\+?\d[\d\s().-]{7,}\d)\b/g, '[number hidden]')
+      .replace(/\b\d{6,}\b/g, '[number hidden]')
+      .replace(/[\t\u00a0]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
       .trim()
       .slice(0, 1400);
   }
