@@ -1,4 +1,4 @@
-# Google Recovery Predictor — MVP 0.1.0
+# Google Recovery Predictor — MVP 0.1.2
 
 A bilingual (Arabic/English), standalone decision-support prototype for Google Account recovery scenarios. It is **not affiliated with Google**, does not connect to Google sign-in systems, and cannot inspect account state or predict Google's internal risk decisions.
 
