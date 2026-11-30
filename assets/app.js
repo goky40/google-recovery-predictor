@@ -63,7 +63,7 @@ function showGoogleCapture(report){
   const idSelect=$('#liveIdentifier');idSelect.innerHTML='<option value="">—</option>';
   (report.visibleIdentifiers||[]).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;idSelect.append(option)});
   $('#liveIdentifiersWrap').classList.toggle('hidden',!(report.visibleIdentifiers||[]).length);
-  const evidence=(report.signals||[]).map(signal=>(signal.category||'signal')+': '+(signal.evidence||signal.accountStatus||'')).join('\n');
+  const evidence=[...(report.visibleHeadings||[]).map(x=>'Heading: '+x),...(report.signals||[]).map(signal=>(signal.category||'signal')+': '+(signal.evidence||signal.accountStatus||''))].join('\n');
   $('#liveEvidence').textContent=evidence||t('liveAccountUnknown');
   $('#liveEvidenceWrap').classList.toggle('hidden',!evidence);
   $('#liveCaptureCard').classList.remove('hidden');
