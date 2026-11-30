@@ -11,6 +11,8 @@
     <div class="brand"><span class="mark">GR</span><div><strong>Google Response Reader</strong><small>Google Recovery Predictor</small></div></div>
     <p class="intro">Open a Google sign-in or recovery page, then click the button below. Only visible status text is read after your click.</p>
     <button id="readButton" class="primary">Read visible Google response</button>
+    <button id="addBookmarkButton" class="secondary">Add checker to Chrome bookmarks</button>
+    <p class="bookmark-help">Chrome will ask for permission before saving. The bookmark is created only after you approve.</p>
     <div id="status" class="status" role="status">Waiting for your action.</div>
     <section id="result" class="result hidden" aria-live="polite">
       <div class="resultTitle">Detected response</div>
@@ -27,6 +29,7 @@
       <li>The report stays in Chrome local extension storage until replaced or cleared.</li>
     </ul></div>
   </main>
+  <script src="bookmarklet-code.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
