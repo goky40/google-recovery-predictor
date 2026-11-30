@@ -93,5 +93,5 @@
     const opened = window.open(destination, '_blank');
     if (!opened) location.assign(destination);
   }
-  window.GRA_BOOKMARKLET_CODE = 'javascript:(' + runGoogleRecoveryCapture.toString() + ')()';
+  window.GRA_BOOKMARKLET_CODE = 'javascript:(' + runGoogleRecoveryCapture.toString().replace(/\n\s*/g, '') + ')()';
 })();
