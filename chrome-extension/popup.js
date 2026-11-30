@@ -29,3 +29,24 @@ $('#readButton').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+
+// Save the bookmarklet only after an explicit user click and Chrome permission prompt.
+$('#addBookmarkButton').addEventListener('click', async () => {
+  const button = $('#addBookmarkButton');
+  button.disabled = true;
+  try {
+    const granted = await chrome.permissions.request({ permissions: ['bookmarks'] });
+    if (!granted) {
+      $('#status').textContent = 'Bookmark permission was not granted. Nothing was saved.';
+      return;
+    }
+    const url = window.GRA_BOOKMARKLET_CODE;
+    if (!url || !url.startsWith('javascript:')) throw new Error('Bookmarklet code is unavailable.');
+    await chrome.bookmarks.create({ title: 'Google Recovery Status Checker', url });
+    $('#status').textContent = 'Bookmark added. Open a Google sign-in or recovery page, then click the saved bookmark.';
+  } catch (error) {
+    $('#status').textContent = 'Could not add the bookmark. Try again from the extension popup.';
+  } finally {
+    button.disabled = false;
+  }
+});
