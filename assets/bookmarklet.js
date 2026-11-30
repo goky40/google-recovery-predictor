@@ -26,7 +26,7 @@
       .filter((value, index, list) => list.indexOf(value) === index)
       .slice(0, 18);
     const visibleIdentifiers = Array.from(new Set((rawText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []))).slice(0, 8);
-    const accountIdentifier = (prompt('Enter the Google account email or username being checked:', visibleIdentifiers[0] || '') || '').trim().slice(0, 180);
+    const accountIdentifier = (visibleIdentifiers[0] || '').trim().slice(0, 180);
     const rules = [
       { id: 'disabled', status: 'disabled', confidence: 'high', re: /(?:your\s+)?google account (?:has been |was )?disabled|account disabled|تم تعطيل حساب(?:ك| Google)|حسابك معطّل|تم إيقاف حسابك/i },
       { id: 'deleted_explicit', status: 'deleted', confidence: 'high', re: /google account (?:has been |was )deleted|this account was deleted|تم حذف حساب(?:ك| Google)|هذا الحساب محذوف/i },
@@ -100,8 +100,7 @@
     bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
     const token = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
     const destination = 'https://goky40.github.io/google-recovery-predictor/#gra-capture=' + token;
-    const opened = window.open(destination, '_blank');
-    if (!opened && confirm('The new tab was blocked. Open the Predictor in this tab instead?')) location.assign(destination);
+    location.assign(destination);
   }
   window.GRA_BOOKMARKLET_CODE = 'javascript:(' + runGoogleRecoveryCapture.toString().replace(/\n\s*/g, '') + ')()';
 })();
