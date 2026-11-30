@@ -73,3 +73,11 @@ Install it by downloading this repository ZIP, extracting it, opening `chrome://
 To use the bridge, capture a message on `accounts.google.com` or `myaccount.google.com`, then return to the Predictor's **Live Google response** tab and choose **Import from Chrome**. The extension stores the report locally and transfers it only when the user requests import.
 
 The classification is heuristic, not an official Google account-status API. A generic “account not found” message is not proof that an account was deleted; a password or 2-Step Verification challenge is not proof of successful sign-in. Users must review the actual Google message before applying findings to a case.
+
+## One-click bookmarklet
+
+The website includes a self-contained bookmarklet builder in the **Live Google response** panel. Copy the generated code, create a new Chrome bookmark, paste the code into its URL field, and save it as **Google Recovery Reader**. While viewing a Google account/sign-in/recovery page, click the bookmark. It opens the Predictor in a new tab with the captured report.
+
+The report includes visible page text (bounded to a short excerpt), title/path/language, visible headings and alerts, email addresses rendered as visible page text, and matching status signals. Phone-like numbers and long numeric strings are redacted. No form values, password/OTP/backup-code inputs, cookies, hidden account metadata, or network traffic are read. The report is transferred in the target site's URL fragment, which is removed immediately after import.
+
+Only visible evidence is classified. A message such as “Couldn't find your Google Account” is not proof of deletion; a password or second-step challenge is not proof of full access. Review the captured text before applying anything to the case. The tool does not bypass Google's security challenges or query private account state by username.
