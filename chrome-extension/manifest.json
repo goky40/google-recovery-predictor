@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Reads only visible Google sign-in/recovery status messages after an explicit click and sends a sanitized result to Google Recovery Predictor.",
   "permissions": ["storage", "activeTab"],
+  "optional_permissions": ["bookmarks"],
   "host_permissions": [
     "https://accounts.google.com/*",
     "https://myaccount.google.com/*",
