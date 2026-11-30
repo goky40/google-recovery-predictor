@@ -17,7 +17,7 @@
     for (const selector of SELECTORS) {
       for (const element of document.querySelectorAll(selector)) {
         if (!isVisible(element)) continue;
-        if (element.closest('form') || element.matches('input,textarea,[contenteditable="true"]')) continue;
+        if (element.matches('input,textarea,[contenteditable="true"]')) continue;
         const text = (element.innerText || element.textContent || '').trim();
         if (!text || seen.has(text)) continue;
         seen.add(text);
