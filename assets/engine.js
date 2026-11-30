@@ -10,8 +10,9 @@
       add('deleted','Recently deleted account recovery','Try the official recovery flow promptly. Google does not publish a guaranteed universal recovery window.','first');warnings.push('If deletion was due to age disablement, also check the separate age timeline.');return {routes,notes,warnings};}
     if(c.status==='disabled'||c.problem==='age'||c.disableReason==='age'){
       if(c.disableReason==='age'||c.problem==='age'){
-        const ageMin=R.ageMinimums[c.country]||13;
-        notes.push(`Country minimum age used by this ruleset: ${ageMin}+ (${c.country}).`);
+        const ageMin=R.ageMinimums[c.country];
+        if(ageMin)notes.push(`Country minimum age used by this ruleset: ${ageMin}+ (${c.country}).`);
+        else notes.push('The account-associated country is unknown; confirm it before applying a numeric age threshold.');
         if(c.ageMethod&&c.ageMethod!=='unknown')notes.push(`Age verification method shown: ${c.ageMethod}. Use only the method displayed inside the signed-in Google account flow; never email identity documents.`);
         if(c.ageOutcome==='rejected')warnings.push('Age verification was rejected. Review the exact rejection instructions and any alternative method Google presents; the site cannot adjudicate identity documents.');
         if(c.ageOutcome==='accepted')notes.push('Age verification is marked accepted. Check account re-enablement separately; age verification does not itself bypass password or 2-Step Verification.');
@@ -50,8 +51,8 @@
     return {routes,notes,warnings};
   }
   function analyze(c,now=new Date()){
-    const out=buildRoutes(c),timers=[],alerts=[];const ageMin=R.ageMinimums[c.country]||13;
-    if(c.accountType==='personal'&&c.country)out.notes.unshift(`Age threshold in the selected country: ${ageMin}+; verify the account’s country association and local policy.`);
+    const out=buildRoutes(c),timers=[],alerts=[];const ageMin=R.ageMinimums[c.country]||null;
+    if(c.accountType==='personal'&&ageMin)out.notes.unshift(`Age threshold in the selected country: ${ageMin}+; verify the account’s country association and local policy.`);
     if(c.disableReason==='age'||c.problem==='age'){
       if(c.birthdateDate){const disableBy=datePlus(c.birthdateDate,14);timers.push({label:'Age verification / supervision deadline',date:datePlus(c.birthdateDate,14),type:'official',detail:'14-day grace period from the date of birth entry/update, according to Google’s age page.'});if(c.disabledDate){timers.push({label:'Account information deletion point',date:datePlus(c.disabledDate,30),type:'official',detail:'30 days after disablement if not resolved; not a guarantee that account recovery is possible after deletion.'});}}
       else alerts.push('Enter the date Google says the birthdate was entered/updated to calculate the 14-day period.');
@@ -66,8 +67,8 @@
     if(c.holdUntil){const d=new Date(c.holdUntil);timers.push({label:'Google security hold deadline',date:d.toLocaleString(),type:d>now?'active-hold':'deadline-passed',detail:d>now?'Follow the displayed Google deadline; do not infer a different wait.':'The entered hold deadline has passed; retry only according to Google’s current screen.'});}
     if(c.methodUntil){const d=new Date(c.methodUntil);timers.push({label:'Verification method re-enable time',date:d.toLocaleString(),type:d>now?'active-hold':'deadline-passed',detail:'Use the exact re-enable time shown by Google.'});}
     if(c.accountType==='child'||c.familyStatus==='supervised'||c.familyStatus==='parent_unavailable'||c.familyStatus==='family_removed'||c.familyStatus==='wants_stop'){
-      const m=R.ageMinimums[c.country]||13;
-      if(c.age==='under_min')alerts.push(`Below the ${m}+ country threshold: use the parent/supervision path. Family-group removal does not by itself prove the account is unrecoverable.`);
+      const m=R.ageMinimums[c.country];
+      if(c.age==='under_min')alerts.push(m?`Below the ${m}+ country threshold: use the parent/supervision path. Family-group removal does not by itself prove the account is unrecoverable.`:'Age is marked below the country minimum, but the account-associated country is unknown; confirm it before using a numeric threshold.');
       if(c.age==='at_min'&&c.familyStatus==='wants_stop')alerts.push('Reaching the minimum account-management age and stopping supervision are separate. Under-18 users may need parent approval to stop supervision.');
       if(c.familyStatus==='family_removed')alerts.push('Family group removal alone does not prove the child account is permanently unrecoverable; check the current account status and Google’s child-account recovery route.');
       if(c.familyCountry==='different')alerts.push('Family group country mismatch: check Google family-group eligibility; do not assume it can be fixed by account recovery.');
