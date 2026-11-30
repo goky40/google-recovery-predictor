@@ -27,5 +27,6 @@
 - Added a self-contained JavaScript bookmarklet that transfers a structured visible-page report to the Predictor.
 - Added detected account-status classifications, visible headings, matched evidence and visible email identifiers.
 - Added account-identifier field and optional selection from visible page identifiers.
+- Added an explicit user prompt to confirm the Google account email or username included in the captured report.
 - Added URL-fragment import with validation and immediate hash removal.
 - Preserved the Chrome extension as an optional alternative.
