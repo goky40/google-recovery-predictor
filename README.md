@@ -78,7 +78,7 @@ The classification is heuristic, not an official Google account-status API. A ge
 
 The website includes a self-contained bookmarklet builder in the **Live Google response** panel. Copy the generated code, create a new Chrome bookmark, paste the code into its URL field, and save it as **Google Recovery Reader**. While viewing a Google account/sign-in/recovery page, click the bookmark. It opens the Predictor in a new tab with the captured report.
 
-The report includes visible page text (bounded to a short excerpt), title/path/language, visible headings and alerts, email addresses rendered as visible page text, and matching status signals. Phone-like numbers and long numeric strings are redacted. No form values, password/OTP/backup-code inputs, cookies, hidden account metadata, or network traffic are read. The report is transferred in the target site's URL fragment, which is removed immediately after import.
+The bookmarklet asks you to confirm the account email or username in a prompt (pre-filled with the first visible email when available). The report includes that user-confirmed identifier, visible page text (bounded to a short excerpt), title/path/language, visible headings and alerts, email addresses rendered as visible page text, and matching status signals. Phone-like numbers and long numeric strings are redacted. No form values, password/OTP/backup-code inputs, cookies, hidden account metadata, or network traffic are read. The report is transferred in the target site's URL fragment, which is removed immediately after import.
 
 When Google Account settings content is visible on myaccount.google.com, the reader can report a signed-in session as visible evidence.
 
