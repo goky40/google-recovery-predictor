@@ -29,3 +29,5 @@
 - Preserved the Chrome extension as an optional alternative.
 - Added a signed-in Google Account settings signal when account settings content is visibly present on myaccount.google.com.
 - Improved bilingual status labels and clarified the visible-page capture scope.
+
+- Added a prominent account-status code copy button, direct drag-to-bookmarks link, and bilingual one-time setup instructions.
