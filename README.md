@@ -83,3 +83,8 @@ The bookmarklet asks you to confirm the account email or username in a prompt (p
 When Google Account settings content is visible on myaccount.google.com, the reader can report a signed-in session as visible evidence.
 
 Only visible evidence is classified. A message such as “Couldn't find your Google Account” is not proof of deletion; a password or second-step challenge is not proof of full access. Review the captured text before applying anything to the case. The tool does not bypass Google's security challenges or query private account state by username.
+
+
+## Add the bookmarklet from the website
+
+In the Predictor's **Live Google response** panel, click **Copy account-status checker code**. For a simpler setup, drag the adjacent **Drag this to the bookmarks bar** link directly onto Chrome's bookmarks bar. Chrome does not allow a website to silently write a bookmark into a user's profile, so the user must perform this one-time drag or create/paste step. After it is saved, the bookmark runs with one click on a Google account page.
