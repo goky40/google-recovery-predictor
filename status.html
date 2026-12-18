@@ -87,6 +87,8 @@ footer a{color:var(--muted)}
 .answers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .answers:empty{display:none}
 .answers button{font:inherit;font-size:14px;background:#17243a;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
+.prompt-question{width:100%;font-size:13px;color:var(--muted)}
+.answers button[aria-pressed=true]{border-color:var(--accent)}
 .answers button:hover{border-color:var(--accent);background:rgba(76,141,255,.14)}
 h2.ask{font-size:15px;margin:6px 0 10px;color:#dbe6f5;font-weight:600}
 .screens{display:grid;gap:8px;grid-template-columns:1fr;margin:0 0 4px}
@@ -97,8 +99,22 @@ h2.ask{font-size:15px;margin:6px 0 10px;color:#dbe6f5;font-weight:600}
 .screens.collapsed .screen{display:none}
 .screens.collapsed .screen.current{display:flex}
 .screen.change{border-style:dashed;color:var(--muted)}
-.group{font-size:12px;letter-spacing:.04em;color:var(--muted);margin:10px 0 2px;font-weight:600}
+.group{grid-column:1/-1;font-size:12px;letter-spacing:.04em;color:var(--muted);margin:10px 0 2px;font-weight:600}
 .group:first-child{margin-top:0}
+#signOptions:empty{display:none}
+.method-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.method-list li{padding:8px 10px;background:#101927;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.method-list strong,.method-list small{display:block}
+.method-list small{color:var(--muted);margin-top:2px;font-size:12px}
+.method-list .can-try{border-color:#39735b}
+.method-editor{margin:12px 0 0}
+.method-editor details{border:0;margin:8px 0 0;padding:0;background:none}
+.method-editor details summary{padding:0}
+.method-editor summary{cursor:pointer;color:#b9d1ff;font-size:13px}
+.method-editor label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:13px}
+.method-editor select{font:inherit;color:var(--ink);background:#101927;border:1px solid var(--line);border-radius:7px;padding:6px;max-width:55%}
+.method-editor .all-off{justify-content:flex-start;margin-top:10px}
+.screens.collapsed .screen.change{display:flex}
 p.or{color:var(--muted);font-size:13px;margin:18px 0 8px}
 @media(min-width:560px){.screens{grid-template-columns:1fr 1fr}}
 html[dir=ltr] .row{grid-template-columns:118px 1fr}
@@ -143,6 +159,7 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
         </div>
         <h2 id="head"></h2>
         <p id="now"></p>
+        <div id="signOptions"></div>
         <div class="row"><div class="k" id="kWill">اللي هيحصل</div><p class="v" id="will"></p></div>
         <div class="row when"><div class="k" id="kWhen">الميعاد</div><p class="v" id="when"></p></div>
         <div class="row next"><div class="k" id="kNext">الخطوة الجاية</div><p class="v" id="next"></p></div>
@@ -280,6 +297,8 @@ window.GRA_INTAKE = (function () {
       passwordKnown: 'unknown', steps: steps, deviceReset: 'unknown', phoneLost: 'unknown',
       networkTrusted: 'unknown', attemptBlock: 'unknown', otherMethodsOffered: 'unknown',
       holdSeen: 'unknown', notFound: 'unknown', notVerified: 'unknown', googleAsksFor: '',
+      signInChooser: false, choiceStatus: {}, allChoicesBlocked: false,
+      promptReachability: 'unknown', promptSession: 'unknown',
       recoveryChanged: 'unknown', newDevice: 'unknown',
       deletedDate: '', disabledDate: '', birthdateDate: '', holdUntil: '', notes: '', signal: false
     };
@@ -308,11 +327,63 @@ window.GRA_INTAKE = (function () {
     return RX.neg.test(t.slice(Math.max(0, idx - 14), idx));
   }
 
+  var CHOICE_KEYS = ['security_key', 'prompt', 'offline_code', 'passkey', 'authenticator', 'sms', 'backup_codes', 'recovery_email', 'other'];
+  var CHOICE_LABELS_RX = /(?<offline_code>use your (?:phone|tablet)(?: or (?:phone|tablet))? to get a security code|(?:offline|android) security code|(?:رمز|كود) امان.{0,48}(?:بدون|دون|من غير) (?:اتصال|انترنت))|(?<security_key>security key|مفتاح (?:ال)?امان)|(?<prompt>tap yes|google prompt|(?:اضغط|انقر|النقر) (?:علي )?نعم)|(?<passkey>passkey|مفتاح المرور)|(?<authenticator>authenticator)|(?<sms>text message|sms|رساله نصيه)|(?<backup_codes>backup code[s]?|(?:رمز|رموز|كود) احتياطي(?:ه)?)|(?<recovery_email>recovery email|بريد الاسترداد)/g;
+  var CHOOSER_TITLE_RX = /choose how (?:you want|you'd like) to sign in|اخت(?:ر|يار) (?:الطريقه التي تريد|كيف تريد|طريقه) (?:بها )?(?:تسجيل الدخول|الدخول)|اختر كيفيه تسجيل الدخول/;
+  var NO_DEVICE_RX = /can['’]?t find an eligible device|no eligible device|(?:لم|تعذر) (?:يتم )?(?:العثور علي|ايجاد) جهاز (?:مؤهل|مناسب)/;
+  var UNREACHABLE_RX = /device can['’]?t be reached right now|(?:can['’]?t|cannot) reach (?:your|the) device|(?:تعذر|لا يمكن) (?:الوصول|الاتصال) (?:الي |ب(?:ال)?)?جهاز/;
+  var BLOCKED_RX = /unavailable|not available|gr[ae]yed out|disabled|locked|غير متاح|مش متاح|مقفول|عليه قفل/;
+  var ALL_BLOCKED_RX = /all (?:of (?:them|the )?)?(?:(?:sign.in )?(?:options|methods) )?(?:are )?(?:unavailable|blocked|locked|gr[ae]yed out)|كل (?:الخيارات|الطرق|الاختيارات) (?:غير متاحه|مش متاحه|مقفوله|عليها قفل)/;
+
+  function readChoiceList(f, text) {
+    var t = norm(text), found = Array.from(t.matchAll(CHOICE_LABELS_RX));
+    if (!CHOOSER_TITLE_RX.test(t) && !(found.length >= 2 && (NO_DEVICE_RX.test(t) || UNREACHABLE_RX.test(t)))) return false;
+    f.signInChooser = true;
+    f.signal = true;
+    f.allChoicesBlocked = ALL_BLOCKED_RX.test(t);
+    found.forEach(function (m, i) {
+      var key = Object.keys(m.groups).filter(function (k) { return m.groups[k]; })[0];
+      var detail = t.slice(m.index + m[0].length, found[i + 1] ? found[i + 1].index : t.length)
+        .split(/try another way|تجربه طريقه اخري|اختيار طريقه اخري|all (?:of )?(?:the )?(?:options|methods)|كل (?:الخيارات|الطرق|الاختيارات)/)[0];
+      var status = NO_DEVICE_RX.test(detail) ? 'no_device' : UNREACHABLE_RX.test(detail) ? 'unreachable' : BLOCKED_RX.test(detail) || f.allChoicesBlocked ? 'blocked' : 'try';
+      setChoice(f, key, status, true);
+    });
+    return true;
+  }
+
+  function setChoice(f, key, status, keepAll) {
+    if (CHOICE_KEYS.indexOf(key) < 0 || ['unknown', 'try', 'no_device', 'unreachable', 'blocked'].indexOf(status) < 0) return;
+    if (status === 'unknown') delete f.choiceStatus[key];
+    else f.choiceStatus[key] = status;
+    if (!keepAll && status === 'try') f.allChoicesBlocked = false;
+  }
+
+  function choiceOutcome(f) {
+    var options = CHOICE_KEYS.filter(function (k) { return f.choiceStatus[k]; });
+    var available = options.filter(function (k) { return f.choiceStatus[k] === 'try'; });
+    return { state: 'sign_in_chooser', options: options, available: available,
+      recommended: available.indexOf('offline_code') >= 0 ? 'offline_code' : (available[0] || ''),
+      allBlocked: f.allChoicesBlocked && available.length === 0 };
+  }
+
   function facts(text, now) {
     now = now || new Date();
     var t = norm(text);
     var f = blank();
     if (!t.trim()) return f;
+    // Keep a label on Google's list separate from proof that a factor works.
+    if (readChoiceList(f, text)) {
+      if (RX.reset.test(t)) f.deviceReset = 'yes';
+      if (RX.pwYes.test(t)) f.passwordKnown = 'yes';
+      return f;
+    }
+
+    if (UNREACHABLE_RX.test(t) && /tap yes|google prompt|(?:اضغط|انقر|النقر) (?:علي )?نعم|اشعار جوجل/.test(t)) {
+      setPromptUnreachable(f);
+      if (RX.reset.test(t)) f.deviceReset = 'yes';
+      if (/(?:no longer|not|isn['’]t|wasn['’]t) (?:still )?signed in|signed out|account (?:was )?(?:removed|wiped)|الحساب (?:مش موجود|مش متسجل|اتمسح|اتشال)|مش (?:مسجل|داخل) علي/.test(t)) f.promptSession = 'no';
+      return f;
+    }
 
     f.signal = RX.workspace.test(t) || RX.child.test(t) || RX.deleted.test(t) || RX.disabled.test(t)
       || RX.compromised.test(t) || RX.age.test(t) || RX.policy.test(t) || RX.notFound.test(t)
@@ -381,6 +452,12 @@ window.GRA_INTAKE = (function () {
     }
     if (f.accountType === 'child' && f.disableReason === 'unknown') f.disableReason = 'age';
     return f;
+  }
+
+  function setPromptUnreachable(f) {
+    f.signal = true;
+    f.googleAsksFor = 'prompt';
+    f.promptReachability = 'unreachable';
   }
 
   /* Which methods can actually be used right now. */
@@ -470,6 +547,14 @@ window.GRA_INTAKE = (function () {
       ar: 'خطوة تحقق تانية — جوجل بتطلب passkey أو مفتاح أو كود',
       en: 'A second step — Google asks for a passkey, a key or a code',
       ask: 'whichStep' },
+    { id: 'sign_in_chooser', g: 'signin',
+      ar: '«اختر طريقة تسجيل الدخول» (Choose how you want to sign in)',
+      en: '“Choose how you want to sign in” (2-Step Verification)',
+      apply: function (f) { f.signInChooser = true; } },
+    { id: 'prompt_unreachable', g: 'signin',
+      ar: '«اضغط نعم على الهاتف» وتحتها «لا يمكن الوصول للجهاز حاليًا»',
+      en: '“Tap Yes on your phone or tablet” → “Device can’t be reached right now”',
+      apply: setPromptUnreachable },
     { id: 'try_another', g: 'signin',
       ar: '«تجربة طريقة أخرى» — إيه اللي ظاهر في القائمة؟',
       en: '"Try another way" — what is in the list?',
@@ -560,6 +645,9 @@ window.GRA_INTAKE = (function () {
     if (f.holdSeen === 'yes') return { state: 'hold' };
     if (f.recoveryChanged === 'yes') return { state: 'wait_7d' };
 
+    if (f.signInChooser) return choiceOutcome(f);
+    if (f.promptReachability === 'unreachable') return { state: 'prompt_unreachable', session: f.promptSession };
+
     var usable = usableSteps(f);
     if (usable.length) return { state: 'factor_available', usable: usable };
 
@@ -594,7 +682,7 @@ window.GRA_INTAKE = (function () {
     return d.state || 'question';
   }
 
-  return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS };
+  return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS, CHOICE_KEYS: CHOICE_KEYS, setChoice: setChoice };
 })();
 </script>
 <script id="gra-ui">
@@ -648,6 +736,8 @@ window.GRA_INTAKE = (function () {
     passkey_lost: { ar: 'باسكي راح مع فورمات الجهاز', en: 'Passkey lost with a reset device' },
     lost_2sv: { ar: 'فقدان التحقق بخطوتين', en: 'Lost 2-Step Verification' },
     not_verified: { ar: 'Google مش قادرة تتأكد', en: 'Google could not verify' },
+    sign_in_chooser: { ar: 'اختيار طريقة تسجيل الدخول', en: 'Choose how to sign in' },
+    prompt_unreachable: { ar: 'إشعار جوجل مش واصل', en: 'Google prompt can’t reach the phone' },
     factor_available: { ar: 'وسيلة دخول متاحة', en: 'A way in is available' },
     password: { ar: 'نسيان الباسورد', en: 'Forgotten password' },
   };
@@ -656,6 +746,12 @@ window.GRA_INTAKE = (function () {
     password: { tone: 'ok', link: 'https://support.google.com/accounts/answer/7682439',
       ar: { head: 'نسيت الباسورد — والحساب مش متعطّل', now: 'مفيش حاجة في كلامك بتقول إن الحساب متعطّل.', will: 'الاسترداد بيسأل أسئلة عن الحساب، والغلط مش بيقفل العملية.', when: 'غالبًا بيخلص في نفس الجلسة.', next: 'ابدأ استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتستخدمهم عادة.' },
       en: { head: 'Forgotten password — the account is not disabled', now: 'Nothing you wrote says the account is disabled.', will: 'Recovery asks questions about the account, and a wrong answer does not end the process.', when: 'Usually in the same session.', next: 'Start account recovery from the device, browser and network you normally use.' } },
+    prompt_unreachable: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7026266?hl=en',
+      ar: { head: 'جوجل عارفة الجهاز، بس مش قادرة توصل له', now: 'لسه بتعرض الجهاز كطريقة للتحقق. الرسالة معناها إن الإشعار مش واصل دلوقتي، مش إن الجهاز ضاع أو إن الطريقة اتمسحت.', will: 'الإشعار محتاج إنترنت ونفس الحساب يكون لسه مفتوح على الجهاز. لو الفورمات شال الحساب من عليه، إعادة الإرسال مش هتوصّل الإشعار.', when: 'جرّب دلوقتي لو الحساب لسه مفتوح. مفيش مدة انتظار ثابتة.', next: 'لو الحساب لسه مفتوح: وصّل نفس الهاتف بالإنترنت، ويفضل تستخدم الجهاز والمتصفح والشبكة المعتادة لتسجيل الدخول. اضغط «إعادة الإرسال» لو ظهرت. لو الإشعار ماوصلش أو الحساب مش موجود بعد الفورمات: اضغط «تجربة طريقة أخرى». لو مفيش بديل تقدر تستخدمه، ابدأ استرداد الحساب من جهاز ومكان معتادين.' },
+      en: { head: 'Google lists your device but can’t reach it', now: 'Google still shows the device as a second step. This message is about delivery right now. It doesn’t prove the device is lost or the method was removed.', will: 'The phone needs internet and must still be signed in to that Google account. If a reset removed the account from the phone, resending won’t deliver the prompt.', when: 'Try now if the phone is still signed in. There is no fixed waiting time.', next: 'If it’s still signed in, connect the same phone to the internet, use a familiar sign-in device, browser and network if you can, and tap “Resend” if offered. If the prompt still doesn’t arrive or the reset removed the account, choose “Try another way.” If there is no option you can use, start account recovery from a familiar device and location.' } },
+    sign_in_chooser: { tone: 'neutral', link: 'https://support.google.com/accounts/answer/185834',
+      ar: { head: 'أنهي اختيار على شاشة جوجل تقدر تجرّبه؟', now: 'حدّد اللي ظاهر تحت كل طريقة. ظهور اسم الطريقة لوحده مش معناه إنها هتشتغل.', will: 'لو الطريقة قابلة للضغط، جوجل هتطلب منك تكمل التحقق.', when: 'مفيش وقت ثابت.', next: 'اختار اللي ظاهر على شاشتك عشان نحدد الخطوة.' },
+      en: { head: 'Which option can you try on Google’s screen?', now: 'Mark what appears under each method. Seeing its name does not mean it will work.', will: 'If an option is selectable, Google will ask you to complete that check.', when: 'No fixed timing.', next: 'Mark what Google shows to see your next step.' } },
     factor_available: { tone: 'ok', link: 'https://myaccount.google.com/security',
       ar: { head: 'فيه وسيلة لسه معاك', now: 'فيه جهاز لسه داخل أو وسيلة تحقق متاحة.', will: 'ده أسرع طريق للدخول، من غير استرداد.', when: 'دلوقتي.', next: 'ادخل من الوسيلة دي وغيّر الباسورد من إعدادات الأمان.' },
       en: { head: 'You still have a way in', now: 'A device is still signed in, or a verification method is available.', will: 'That is the fastest route in, with no recovery.', when: 'Now.', next: 'Sign in with it and change the password from security settings.' } },
@@ -705,6 +801,8 @@ window.GRA_INTAKE = (function () {
 
   var STATE_SOURCES = {
     password: ['REC-001', 'REC-002'],
+    sign_in_chooser: ['2SV-001', 'REC-002'],
+    prompt_unreachable: ['2SV-001', 'REC-002'],
     factor_available: ['REC-002'],
     lost_2sv: ['2SV-001', 'REC-002'],
     passkey_lost: ['2SV-001', 'REC-002'],
@@ -722,6 +820,14 @@ window.GRA_INTAKE = (function () {
     workspace: ['REC-001']
   };
   var STATE_LINKS = {
+    prompt_unreachable: [
+      { href: 'https://support.google.com/accounts/answer/7299973?hl=en', ar: 'نصائح جوجل لاسترداد الحساب من جهاز ومكان معتادين', en: 'Google’s recovery tips for familiar devices and locations' },
+      { href: 'https://accounts.google.com/signin/recovery', ar: 'صفحة استرداد حساب جوجل', en: 'Google Account recovery' }
+    ],
+    sign_in_chooser: [
+      { href: 'https://support.google.com/accounts/answer/6046815?hl=en', ar: 'طريقة الحصول على كود الأمان من أندرويد', en: 'Get a security code on Android' },
+      { href: 'https://support.google.com/accounts/answer/7299973?hl=en', ar: 'نصائح جوجل لاسترداد الحساب', en: 'Google’s account recovery tips' }
+    ],
     passkey_lost: [
       { href: 'https://support.google.com/accounts/answer/13548313', ar: 'Sign in with a passkey — الصفحة الرسمية', en: 'Sign in with a passkey — official page' },
       { href: 'https://accounts.google.com/signin/recovery', ar: 'صفحة استرداد الحساب', en: 'Account recovery page' }
@@ -966,11 +1072,13 @@ window.GRA_INTAKE = (function () {
     if (pending) return drawQuestion(pending);
     var d = I.derive(fields);
     el('answers').innerHTML = '';
+    if (d.state !== 'sign_in_chooser') el('signOptions').replaceChildren();
     if (d.question) return drawQuestion(d.question);
     drawState(d.state, d);
   }
 
   function drawQuestion(qid) {
+    el('signOptions').replaceChildren();
     var q = I.QUESTIONS[qid][lang];
     el('card').setAttribute('data-tone', 'neutral');
     el('stateName').textContent = lang === 'ar' ? 'سؤال واحد' : 'One question';
@@ -1016,10 +1124,144 @@ window.GRA_INTAKE = (function () {
       el('next').appendChild(a);
     }
 
+    if (key === 'sign_in_chooser') drawChooser(d);
+    if (key === 'prompt_unreachable') drawPrompt(d);
     renderFacts();
     syncControls();
     renderFactorToggles();
     drawDetails();
+  }
+
+  var CHOICE_COPY = {
+    security_key: ['استخدام مفتاح الأمان', 'Use your Security Key'],
+    prompt: ['اضغط «نعم» على الهاتف أو التابلت', 'Tap Yes on your phone or tablet'],
+    offline_code: ['كود أمان من الهاتف أو التابلت (حتى من غير إنترنت)', 'Use your phone or tablet to get a security code (even if it’s offline)'],
+    other: ['وسيلة تانية في القائمة', 'Another method in the list']
+  };
+  function choiceLabel(k) { return (CHOICE_COPY[k] || STEP_LABELS[k])[lang === 'ar' ? 0 : 1]; }
+  function local(ar, en) { return lang === 'ar' ? ar : en; }
+  function choiceNote(status) {
+    if (status === 'no_device') return local('جوجل مش لاقية جهاز مؤهل للطريقة دي، فهي مش متاحة دلوقتي.', 'Google can’t find an eligible device for this method, so it’s unavailable right now.');
+    if (status === 'unreachable') return local('جوجل مش قادرة توصل للجهاز دلوقتي. إشعار «نعم» محتاج إنترنت وجهاز لسه داخل بالحساب.', 'Google can’t reach the device right now. A Google prompt needs internet and a device still signed in.');
+    if (status === 'blocked') return local('جوجل معلّمة الطريقة كغير متاحة دلوقتي. جرّب اختيار تاني.', 'Google marks this method unavailable right now. Try a different option.');
+    return local('من غير تحذير وقابلة للتجربة على شاشة جوجل. التحقق لسه لازم ينجح.', 'No warning; selectable on Google’s screen. The verification still has to pass.');
+  }
+
+  function drawChooser(d) {
+    var box = el('signOptions');
+    var wasOpen = box.querySelector('details') && box.querySelector('details').open;
+    var focus = box.contains(document.activeElement) ? document.activeElement.id : '';
+    box.replaceChildren();
+    var card = el('card');
+    var next = el('next');
+    var nextText = '';
+    var href = '';
+    var linkText = '';
+    if (d.recommended) {
+      card.dataset.tone = 'ok';
+      el('head').textContent = local('فيه اختيار تقدر تجرّبه', 'There’s an option you can try');
+      el('now').textContent = choiceLabel(d.recommended);
+      if (d.recommended === 'offline_code') {
+        nextText = local('اختار كود الأمان على شاشة جوجل. على جهاز أندرويد لسه داخل بنفس الحساب: الإعدادات ← Google ← صورة حسابك ← إدارة حساب Google ← الأمان وتسجيل الدخول ← رمز الأمان. دخّل كود الـ10 أرقام على شاشة تسجيل الدخول. لو الحساب مش موجود على الجهاز بعد الفورمات، اضغط «تجربة طريقة أخرى».', 'Select the security code option. On an Android device still signed in to that Google account: Settings → Google → profile picture → Manage your Google Account → Security or Security & sign-in → Security code. Enter the 10-digit code on Google’s sign-in screen. If the device no longer has your account after a reset, choose “Try another way.”');
+        href = 'https://support.google.com/accounts/answer/6046815?hl=en';
+        linkText = local('شرح جوجل لكود الأمان ↗', 'Google’s security-code instructions ↗');
+      } else {
+        nextText = local('اختار «' + choiceLabel(d.recommended) + '» على شاشة جوجل وكمّل التحقق. لو مش معاك اللي بتطلبه الطريقة، اختار وسيلة تانية أو اضغط «تجربة طريقة أخرى».', 'Select “' + choiceLabel(d.recommended) + '” on Google’s screen and complete the check. If you don’t have what that method needs, pick another option or choose “Try another way.”');
+      }
+    } else if (d.allBlocked) {
+      card.dataset.tone = 'warn';
+      el('head').textContent = local('كل الطرق الظاهرة غير متاحة دلوقتي', 'All listed methods are unavailable right now');
+      el('now').textContent = local('«تجربة طريقة أخرى» مش وسيلة تحقق، ده زر ممكن يعرض اختيارات تانية.', '“Try another way” is not a verification method. It may show more options.');
+      el('will').textContent = local('لو جوجل ماعرضتش بديل، الاسترداد الرسمي هو الطريق التالي. مفيش ضمان للدخول.', 'If Google offers no other method, official recovery is the next route. Sign-in isn’t guaranteed.');
+      nextText = local('اضغط «تجربة طريقة أخرى». لو مفيش بديل تقدر تستخدمه، افتح استرداد الحساب من جهاز ومتصفح ومكان معتادين.', 'Choose “Try another way.” If there’s no alternative you can use, open account recovery from a familiar device, browser and location.');
+      href = 'https://accounts.google.com/signin/recovery';
+      linkText = local('استرداد حساب جوجل ↗', 'Google Account recovery ↗');
+    } else if (d.options.length) {
+      card.dataset.tone = 'warn';
+      el('head').textContent = local('الطرق اللي وصفتها مش متاحة', 'The methods you marked are unavailable');
+      el('now').textContent = local('هل فيه اختيار تاني تقدر تضغط عليه؟ علّمه تحت. لو مفيش، علّم إن كل الطرق غير متاحة.', 'Is there another option you can select? Mark it below. If not, mark all listed methods unavailable.');
+      nextText = local('لو دي كل الطرق الظاهرة، اضغط «تجربة طريقة أخرى». لو مفيش بديل، استخدم الاسترداد الرسمي.', 'If these are all the methods shown, choose “Try another way.” If there’s no alternative, use official account recovery.');
+      href = 'https://accounts.google.com/signin/recovery';
+      linkText = local('استرداد حساب جوجل ↗', 'Google Account recovery ↗');
+    }
+    if (nextText) {
+      next.textContent = nextText;
+      if (href) {
+        var link = document.createElement('a');
+        link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = linkText;
+        next.append(document.createElement('br'), link);
+      }
+    }
+    if (d.options.length) {
+      var list = document.createElement('ul'); list.className = 'method-list';
+      d.options.forEach(function (key) {
+        var status = fields.choiceStatus[key];
+        var item = document.createElement('li');
+        if (status === 'try') item.className = 'can-try';
+        var title = document.createElement('strong');
+        title.textContent = (status === 'try' ? local('قابلة للتجربة: ', 'Try: ') : local('غير متاحة: ', 'Unavailable: ')) + choiceLabel(key);
+        var note = document.createElement('small'); note.textContent = choiceNote(status);
+        item.append(title, note); list.appendChild(item);
+      });
+      box.appendChild(list);
+    }
+    var editor = document.createElement('details'); editor.className = 'method-editor';
+    editor.open = Boolean(wasOpen || (!d.options.length && !d.allBlocked));
+    var summary = document.createElement('summary');
+    summary.textContent = local('حدّد اللي تحت كل اختيار أو عدّله', 'Mark or edit the note under each option');
+    editor.appendChild(summary);
+    var more = document.createElement('details');
+    var moreSummary = document.createElement('summary');
+    moreSummary.textContent = local('اختيارات تانية ظهرت في القائمة؟', 'Any other methods on the list?');
+    more.appendChild(moreSummary);
+    more.open = Boolean(focus && I.CHOICE_KEYS.slice(3).some(function (k) { return focus === 'choice-' + k; }));
+    I.CHOICE_KEYS.forEach(function (key, i) {
+      var label = document.createElement('label'); label.append(choiceLabel(key));
+      var select = document.createElement('select'); select.id = 'choice-' + key;
+      var opts = [['unknown', local('مش ظاهر / مش محدد', 'Not shown / not marked')], ['try', local('من غير تحذير ويقبل الضغط', 'No warning; selectable')]];
+      if (key === 'security_key') opts.push(['no_device', local('مفيش جهاز مؤهل', 'Can’t find an eligible device')]);
+      if (key === 'prompt') opts.push(['unreachable', local('الجهاز مش ممكن الوصول له', 'Device can’t be reached right now')]);
+      opts.push(['blocked', local('غير متاح / عليه قفل', 'Unavailable / locked')]);
+      opts.forEach(function (pair) { select.add(new Option(pair[1], pair[0])); });
+      select.value = fields.choiceStatus[key] || 'unknown';
+      select.onchange = function () { I.setChoice(fields, key, select.value); draw(); };
+      label.appendChild(select); (i < 3 ? editor : more).appendChild(label);
+    });
+    editor.appendChild(more);
+    var noneLabel = document.createElement('label'); noneLabel.className = 'all-off';
+    var none = document.createElement('input'); none.type = 'checkbox'; none.id = 'choices-all-unavailable';
+    none.checked = fields.allChoicesBlocked; none.disabled = d.available.length > 0;
+    none.onchange = function () { fields.allChoicesBlocked = none.checked; draw(); };
+    noneLabel.append(none, local('كل الاختيارات الظاهرة غير متاحة', 'All listed options are unavailable'));
+    editor.appendChild(noneLabel); box.appendChild(editor);
+    if (focus && el(focus)) el(focus).focus({ preventScroll: true });
+  }
+
+  function drawPrompt(d) {
+    var ar = lang === 'ar';
+    if (d.session === 'no') {
+      el('head').textContent = ar ? 'الحساب مش مفتوح على الهاتف، فالإشعار مش هيوصل' : 'The phone is signed out, so it won’t get the prompt';
+      el('when').textContent = ar ? 'الانتظار لوحده مش هيرجع الحساب على الهاتف.' : 'Waiting won’t sign the phone back in.';
+      var next = el('next');
+      next.firstChild.textContent = ar ? 'اضغط «تجربة طريقة أخرى». لو مفيش وسيلة تقدر تستخدمها، ابدأ استرداد الحساب من جهاز ومتصفح ومكان معتادين.' : 'Choose “Try another way.” If there is no option you can use, start account recovery from a familiar device, browser and location.';
+      var a = next.querySelector('a');
+      a.href = 'https://accounts.google.com/signin/recovery';
+      a.textContent = ar ? 'استرداد حساب جوجل ↗' : 'Google Account recovery ↗';
+    }
+    var box = el('answers');
+    var title = document.createElement('div'); title.className = 'prompt-question';
+    title.textContent = ar ? 'نفس حساب جوجل لسه مفتوح على الهاتف؟' : 'Is the same Google account still signed in on the phone?';
+    box.appendChild(title);
+    [['yes', ar ? 'أيوه، لسه مفتوح' : 'Yes, still signed in'], ['no', ar ? 'لأ، الحساب اتشال' : 'No, it was removed'], ['unknown', ar ? 'مش متأكد' : 'Not sure']].forEach(function (opt) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = opt[1];
+      b.setAttribute('aria-pressed', String(d.session === opt[0]));
+      b.dataset.promptSession = opt[0];
+      b.onclick = function () {
+        fields.promptSession = opt[0]; draw();
+        box.querySelector('[data-prompt-session="' + opt[0] + '"]').focus({ preventScroll: true });
+      };
+      box.appendChild(b);
+    });
   }
 
   function renderFacts() {
