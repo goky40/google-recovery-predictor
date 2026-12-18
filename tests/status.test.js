@@ -285,5 +285,26 @@ check('password fork does not override explicit evidence from free text', () => 
   assert.equal(f.passwordKnown, 'no');
   assert.equal(I.derive(f).state, 'password');
 });
+const attemptMessage = 'تعذّر إتمام محاولات كثيرة. غير متاح نتيجة إخفاق العديد من المحاولات. يُرجى إعادة المحاولة مرة أخرى بعد بضع ساعات.';
+check('mixed screens: the active attempt block wins in either pasted order', () => {
+  for (const text of [attemptMessage + '\n' + mixed, mixed + '\n' + attemptMessage]) {
+    const f = I.facts(text), d = I.derive(f);
+    assert.equal(d.state, 'too_many');
+    assert.equal(d.underlying, 'sign_in_chooser');
+    assert.equal(f.choiceStatus.security_key, 'no_device');
+    assert.equal(f.choiceStatus.prompt, 'unreachable');
+    assert.equal(f.choiceStatus.offline_code, 'try');
+    assert.equal(I.usableSteps(f).length, 0);
+  }
+});
+check('mixed screens: unreachable prompt remains the underlying cause without a chooser', () => {
+  const f = I.facts('Tap Yes. Device can’t be reached right now. ' + attemptMessage);
+  assert.equal(I.derive(f).state, 'too_many');
+  assert.equal(I.derive(f).underlying, 'prompt_unreachable');
+});
+check('mixed screens: a block reported cleared no longer outranks the current chooser', () => {
+  const f = I.facts('The too many attempts message has cleared. ' + mixed);
+  assert.equal(I.derive(f).state, 'sign_in_chooser');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
