@@ -1,4 +1,9 @@
-# Changelog
+## 0.4.0 — 2026-12-18
+
+- Simplified every state to one short sentence per row, and added an "all states" list (16 states) inside the details, each with what happens in it.
+- Recognised Google's "too many attempts" block from its own wording (`تعذّر إتمام محاولات كثيرة`, `غير متاح نتيجة إخفاق العديد من المحاولات`, `بعد بضع ساعات`) and rewrote that state: it is a temporary block, every attempt before the wait ends returns the same message, and the option to send a code to the same Gmail only helps if another device can open that inbox.
+- The details panel now shows the state-specific guidance and the official sources for that state only, instead of the engine's long English routes and notes list. `assets/engine.js` is no longer loaded by `status.html`.
+- Added the block example to the one-tap examples. `tests/status.test.js` is now 27 scenarios.
 
 ## 0.3.0 — 2026-12-18
 
