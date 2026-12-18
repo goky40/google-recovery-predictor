@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-18
+
+- Added the state `passkey_lost`: 2-Step Verification with a passkey only, the device that held the passkey factory reset or replaced, `Try another way` showing no other method, and Google not trusting the network. One card: what is happening now, what will happen (Google's 3–5 business-day estimate for a missing second step, explicitly not a promise), the timing, and the next step with the official recovery page.
+- The free-text intake now reads that description as written, in Egyptian Arabic and English: `اتفرمط` / `فورمات` / `ضبط المصنع` / `factory reset`, `التحقق الثانوي` / `2-Step`, `Try another way` / `مفيش طريقة تانية`, `مش وثقين في الشبكة` / `network not trusted`, `معايا الباسورد`.
+- A passkey on a device that was reset or replaced is no longer counted as a way in, and a security key Google is asking you to insert is no longer counted as a key you hold. Before this, the reported case resolved to "a way in is available", which was wrong.
+- Added two correction toggles (device reset, `Try another way` shows nothing) and a state-specific list of what helps in the recovery form, inside the collapsed details.
+- Committed `scripts/build-preview.js` (regenerates `status-preview.html`) and extended `tests/status.test.js` to 24 intake scenarios, including the reported case verbatim.
+- `main` is unchanged; this sits on the `status-typing` branch.
+
 ## 0.2.0 — 2026-12-18
 
 - Added `status.html`: type what is happening and get one clear state — what is happening now, what will happen, the timing, and the next step — instead of a long multi-section result.

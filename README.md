@@ -31,7 +31,8 @@ The Python + SQLite server remains for a private, single-machine local installat
 - JSON export.
 - LocalStorage + SQLite snapshot/event persistence.
 - Rule registry with source type, source URL and review date.
-- Automated tests for 21 engine scenarios.
+- `status.html`: type the situation in your own words (Arabic or English) and get one state — what is happening, what will happen, the timing and the next step.
+- Automated tests for 21 engine scenarios and 24 status-intake scenarios.
 
 ## Accuracy boundaries
 
@@ -54,7 +55,10 @@ See [SOURCES.md](SOURCES.md) for the source-by-source rule provenance and [CHANG
 
 ```bash
 node tests/engine.test.js
+node tests/status.test.js
 ```
+
+`node scripts/build-preview.js` regenerates `status-preview.html`, the single-file build of `status.html` used for phone testing.
 
 ## Next development steps
 

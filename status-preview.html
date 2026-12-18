@@ -181,7 +181,7 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 
   <footer>
     <span id="footNote">أداة مساعدة مستقلة — مش تابعة لـ Google.</span>
-    <a href="https://goky40.github.io/google-recovery-predictor/" id="footFull">الصفحة الكاملة (كل الخيارات والخط الزمني)</a>
+    <a href="index.html" id="footFull">الصفحة الكاملة (كل الخيارات والخط الزمني)</a>
   </footer>
 </div>
 
@@ -324,7 +324,7 @@ window.GRA_INTAKE = (function () {
     { id: 'policy', re: /(سياسه|سياسه الاستخدام|شروط|terms|policy|انتهاك)/, set: { disableReason: 'policy' } },
     { id: 'hacked', re: /(هكر|هاكر|اتسرق|اتخترق|اتخترقت|حد غير|غيروا|غيرت بيانات|اتغيرت بيانات|hacked|compromis|someone changed|تغير الباسورد من غيري)/, set: { problem: 'hacked', status: 'compromised' } },
     { id: 'disabled', re: /(اتقفل|مقفول|معطل|اتعطل|موقوف|موقفه|disabled|suspended|deactivated|مش راضي يفتح)/, set: { status: 'disabled' } },
-    { id: '2sv', re: /(التحقق بخطوتين|خطوتين|2sv|2fa|two.step|two step|كود التحقق|الكود مش واصل|مش واصل الكود|مش بترسل كود|authenticator|جوجل برومبت|google prompt|مش معايا الموبايل|ضاع الموبايل|الموبايل ضاع|مفيش موبايل|مش معايا الرقم|بدل الرقم|recovery phone is gone|phone is gone|lost my phone|no phone|can.t get the code|cant get the code|didn.t get the code|no code|second step)/, set: { problem: '2sv' } },
+    { id: '2sv', re: /(التحقق بخطوتين|خطوتين|التحقق الثانوي|التحقق التاني|التحقق الثاني|الخطوه التانيه|الخطوه الثانيه|توثيق ثنائي|2sv|2fa|2.step|2 step|2step|two.step|two step|two.factor|two factor|second step|second factor|كود التحقق|الكود مش واصل|مش واصل الكود|مش بترسل كود|authenticator|جوجل برومبت|google prompt|مش معايا الموبايل|ضاع الموبايل|الموبايل ضاع|مفيش موبايل|مش معايا الرقم|بدل الرقم|recovery phone is gone|phone is gone|lost my phone|no phone|can.t get the code|cant get the code|didn.t get the code|no code)/, set: { problem: '2sv' } },
     { id: 'password', re: /(نسيت الباسورد|نسيت كلمه السر|نسيت كلمه المرور|مش فاكر الباسورد|مش فاكر كلمه السر|باسورد غلط|كلمه السر غلط|password|باسورد|كلمه السر|كلمه المرور)/, set: { problem: 'password' } },
     { id: 'verify', re: /(مش قادره تتاكد|مش قادر يتاكد|مش متاكد|مش عارفه تتاكد|مش عارف يتاكد|couldn.t verify|couldnt verify|verify it.s you|مش قادره تاكد)/, set: { lastError: 'could_not_verify' } },
     { id: 'toomany', re: /(محاولات كتير|محاولات كثيره|كترت المحاولات|رساله محاولات|too many attempts|too many|try later|try again later|جرب بعدين)/, set: { lastError: 'too_many' } },
@@ -335,14 +335,21 @@ window.GRA_INTAKE = (function () {
     { id: 'f_email', re: /(ايميل بديل|بريد بديل|ايميل الاسترداد|recovery email|الايميل التاني|ايميل تاني)/, factor: 'email' },
     { id: 'f_phone', re: /(رقم تاني|موبايل تاني|رقم الاسترداد|recovery phone|الرقم المسجل|رقم بديل)/, factor: 'phone' },
     { id: 'f_backup', re: /(backup code|رموز احتياطيه|اكواد احتياطيه|رموز استرداد|رموز احتياطية)/, factor: 'backup' },
-    { id: 'f_passkey', re: /(passkey|باس كي|باسكي)/, factor: 'passkey' },
-    { id: 'f_key', re: /(مفتاح امان|security key|مفتاح حمايه)/, factor: 'security_key' },
+    { id: 'f_passkey', re: /(passkey|باس كي|باسكي)/, factor: 'passkey', set: { passkey: 'yes' },
+      negRe: /(مفيش|مش معايا|مش عندي|ضاع|اتمسح|مش موجود|مش متاح|لاغي|removed|no|without)\s*(ال)?(passkey|باس كي|باسكي)|(passkey|باس كي|باسكي)\s*(ضاع|اتمسح|مش موجود|مش متاح|gone|lost)/ },
+    { id: 'f_key', re: /(مفتاح امان|security key|مفتاح حمايه)/, factor: 'security_key', demand: true },
     { id: 'f_contact', re: /(جهه اتصال|جهة اتصال|recovery contact)/, factor: 'recovery_contact' },
     { id: 'f_prompt', re: /(google prompt|برومبت|الاشعار علي الموبايل)/, factor: 'prompt' },
     { id: 'f_auth', re: /(authenticator app|تطبيق المصادقه|جوجل اوتنتيكيتور)/, factor: 'authenticator' },
     { id: 'selfie', re: /(فيديو سيلفي|سيلفي|selfie video)/, set: { selfie: 'yes' } },
     { id: 'advanced', re: /(advanced protection|الحمايه المتقدمه)/, set: { advanced: 'yes' } },
     { id: 'egypt', re: /(مصر|egypt|القاهره|cairo|الجيزه|اسكندريه)/, set: { country: 'Egypt' } }
+    ,{ id: 'reset', re: /(اتفرمط|اتفرمت|فرمط|فرمت|فورمات|ضبط المصنع|رجعت ضبط|مسحت التليفون|مسحت الموبايل|مسحت الجهاز|اتمسح التليفون|اتمسح الموبايل|اتمسح الجهاز|التليفون اتمسح|الجهاز اتمسح|الجهاز ضاع|ضاع الجهاز|فقدت الجهاز|factory reset|formatted|wiped|reset (my |the )?(phone|device|computer|laptop)|restored my phone|reinstalled|new phone|new device|تليفون جديد|موبايل جديد|جهاز جديد)/, set: { deviceReset: 'yes' } },
+    { id: 'noother', re: /(مفيش طريقه تانيه|مفيش خيار تاني|مفيش وسيله تانيه|مفيش حاجه تانيه|مش ظاهر اصلا|مش ظاهر في البوابه|مش ظاهرلي حاجه|مفيش حاجه ظاهره|مفيش اي طريقه|مفيش اي وسيله|no other option|no other way|nothing else|nothing shows|doesn.t show any|الوحيده اللي ظاهره)/, set: { otherMethods: 'none' } },
+    { id: 'untrusted', re: /(مش وثقين|مش واثقين|غير موثوق|مش موثوق|شبكه غير موثوقه|الشبكه مش موثوقه|جهاز غير موثوق|الجهاز مش موثوق|untrusted|not trusted|doesn.t trust|doesnt trust)/, set: { untrusted: 'yes' } },
+    { id: 'havepass', re: /(معايا كلمه السر|معايا الباسورد|معايا الباص|فاكر الباسورد|فاكر كلمه السر|عارف الباسورد|الباسورد معايا|i know the password|i have the password|password is fine|remember the password)/, set: { passwordKnown: 'yes' } },
+    { id: 'thinksin', re: /(مفكر جهازي فاتح|فاكر جهازي فاتح|مفكر اني داخل|منتظرني اقبل|منتظرني ادخل|thinks my device|thinks i.m still signed in|thinks i am still signed in)/, set: { thinksSignedIn: 'yes' } },
+    { id: 'f_computer', re: /(لابتوب|لاب توب|كمبيوتر|جهاز تاني|جهاز قديم|another device|laptop|desktop|old device|second device)/, factor: 'trusted_computer' }
   ];
 
   function blank() {
@@ -352,7 +359,9 @@ window.GRA_INTAKE = (function () {
       factors: [], selfie: 'unknown', advanced: 'unknown', device: 'unknown', session: 'unknown',
       browser: 'unknown', network: 'unknown', location: 'unknown', familyCountry: 'unknown',
       attemptCount: 'unknown', lastError: 'none', deletedDate: '', disabledDate: '', birthdateDate: '',
-      holdUntil: '', recoveryPhoneChanged: false, notes: ''
+      holdUntil: '', recoveryPhoneChanged: false, notes: '',
+      deviceReset: 'unknown', otherMethods: 'unknown', untrusted: 'unknown', passkey: 'unknown',
+      thinksSignedIn: 'unknown', googleAsks: 'unknown'
     };
   }
 
@@ -375,6 +384,7 @@ window.GRA_INTAKE = (function () {
     return null;
   }
 
+  var DEMAND = /(عايزاني|عاوزاني|عايز مني|بيطلب مني|بتطلب مني|مطلوب مني|لازم اجيب|محتاج اجيب|بيقولي اجيب|بتقولي اجيب|منتظرني|بيطلب|بتطلب|asks? (me )?for|asking (me )?for|wants me to|requires?|prompts? me)/;
   var NEG = /(مش معايا|مش معي|مفيش|ضاع|بطل|مش متاح|مش شغال|مش فاكر|مش لاقي|gone|lost|not available|don.t have|dont have|no longer)/;
   function negated(t, idx, len) {
     return NEG.test(t.slice(Math.max(0, idx - 25), idx + len + 25));
@@ -389,7 +399,11 @@ window.GRA_INTAKE = (function () {
     MATCHERS.forEach(function (m) {
       var mt = m.re.exec(t);
       if (!mt) return;
-      if (m.factor && negated(t, mt.index, mt[0].length)) { hits.push(m.id + ':negated'); return; }
+      if (m.demand && DEMAND.test(t.slice(Math.max(0, mt.index - 45), mt.index + mt[0].length + 45))) {
+        hits.push(m.id + ':demanded'); f.googleAsks = 'yes'; return;
+      }
+      var near = t.slice(Math.max(0, mt.index - 30), mt.index + mt[0].length + 30);
+      if (m.factor && (m.negRe ? m.negRe.test(near) : negated(t, mt.index, mt[0].length))) { hits.push(m.id + ':negated'); return; }
       hits.push(m.id);
       if (m.set) {
         Object.keys(m.set).forEach(function (k) {
@@ -412,6 +426,10 @@ window.GRA_INTAKE = (function () {
     }
     if (f.problem === 'age' && !f.birthdateDate && rel !== null) f.birthdateDate = daysAgo(rel, now);
     if (f.accountType === 'child' && f.age === 'unknown') f.age = 'under_min';
+    if (f.passkey === 'yes' && f.deviceReset === 'yes' && f.factors.indexOf('passkey') !== -1) {
+      f.factors = f.factors.filter(function (k) { return k !== 'passkey'; });
+      hits.push('passkey:gone-with-device');
+    }
     if (!f.problem) f.problem = 'other';
     return { fields: f, hits: hits, text: t };
   }
@@ -432,6 +450,8 @@ window.GRA_INTAKE = (function () {
     if (f.lastError === 'too_many') return 'too_many';
     if (f.lastError === 'account_not_found') return 'account_not_found';
     if (f.problem === 'hacked' || f.status === 'compromised') return 'hacked';
+    if (f.passkey === 'yes' && (f.deviceReset === 'yes' || f.otherMethods === 'none')
+        && f.session !== 'yes' && !(f.factors && f.factors.length)) return 'passkey_lost';
     if (f.problem === '2sv' || f.problem === 'both') return (f.factors && f.factors.length) ? 'factor_available' : 'lost_2sv';
     if (f.session === 'yes' || (f.factors && f.factors.length)) return 'factor_available';
     if (f.lastError === 'could_not_verify') return 'not_verified';
@@ -461,7 +481,7 @@ window.GRA_INTAKE = (function () {
       lProblem: 'المشكلة', lStatus: 'حالة الحساب', lError: 'آخر رسالة من Google', lFactors: 'اللي لسه معاك',
       facts: 'فهمت من كلامك', routes: 'الطرق المحتملة', timers: 'المواعيد', notes: 'ملاحظات', warns: 'تحذيرات', src: 'المصادر الرسمية',
       foot: 'أداة مساعدة مستقلة — مش تابعة لـ Google.', full: 'الصفحة الكاملة (كل الخيارات والخط الزمني)',
-      chips: ['نسيت الباسورد', 'مش معايا الموبايل بتاع التحقق', 'الحساب معطّل', 'الحساب اتحذف من كام يوم', 'حد غيّر بيانات حسابي', 'Google بتقول مش قادرة تتأكد إني أنا']
+      chips: ['نسيت الباسورد', 'مش معايا الموبايل بتاع التحقق', 'passkey على جهاز اتعمل له فورمات', 'الحساب معطّل', 'الحساب اتحذف من كام يوم', 'حد غيّر بيانات حسابي', 'Google بتقول مش قادرة تتأكد إني أنا']
     },
     en: {
       brandSub: 'Account state — by typing', title: 'Type what is happening', subtitle: 'You get the state, what will happen, and the next step — in one place.',
@@ -472,7 +492,7 @@ window.GRA_INTAKE = (function () {
       lProblem: 'Problem', lStatus: 'Account state', lError: 'Last Google message', lFactors: 'What you still have',
       facts: 'Read from your text', routes: 'Possible routes', timers: 'Timing', notes: 'Notes', warns: 'Warnings', src: 'Official sources',
       foot: 'Independent helper — not affiliated with Google.', full: 'Full page (every option and the timeline)',
-      chips: ['I forgot my password', 'The 2SV phone is gone', 'My account is disabled', 'My account was deleted a few days ago', 'Someone changed my account info', 'Google says it cannot verify it is me']
+      chips: ['I forgot my password', 'The 2SV phone is gone', 'My passkey was on a reset phone', 'My account is disabled', 'My account was deleted a few days ago', 'Someone changed my account info', 'Google says it cannot verify it is me']
     }
   };
 
@@ -487,6 +507,7 @@ window.GRA_INTAKE = (function () {
     too_many: { ar: 'محاولات كتير', en: 'Too many attempts' },
     account_not_found: { ar: 'الحساب مش موجود', en: 'Account not found' },
     hacked: { ar: 'حساب مخترق', en: 'Compromised account' },
+    passkey_lost: { ar: 'باسكي راح مع فورمات الجهاز', en: 'Passkey lost with a reset device' },
     lost_2sv: { ar: 'فقدان التحقق بخطوتين', en: 'Lost 2-Step Verification' },
     not_verified: { ar: 'Google مش قادرة تتأكد', en: 'Google could not verify' },
     factor_available: { ar: 'وسيلة دخول متاحة', en: 'A way in is available' },
@@ -525,6 +546,9 @@ window.GRA_INTAKE = (function () {
     hacked: { tone: 'danger', link: 'https://support.google.com/accounts/answer/6294825',
       ar: { head: 'حد تاني متحكم في الحساب', now: 'بيانات أو وسائل استرداد اتغيرت من غيرك.', will: 'الطريق هو استرداد حساب مخترق، وبعد ما ترجع راجع الأجهزة ووسائل الاسترداد.', when: 'لو ظهر إشعار وسيلة دخول مريبة، عندك 30 يوم من تاريخ الإشعار تأكدها.', next: 'افتح صفحة الحساب المخترق وابدأ الاسترداد.' },
       en: { head: 'Someone else controls the account', now: 'Account details or recovery methods changed without you.', will: 'Use the hacked-account recovery route, then review devices and recovery methods once you are back in.', when: 'If Google warned about a suspicious sign-in method, you have 30 days from the warning to confirm it.', next: 'Open the hacked account page and start recovery.' } },
+    passkey_lost: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
+      ar: { head: 'الـ passkey راح مع الجهاز — والخطوة التانية مقفولة', now: 'الباسورد معاك، واللي واقفك هو التحقق التاني: الـ passkey كان على الجهاز اللي اتعمل له فورمات، و«Try another way» مش بيوري طريقة تانية، وجوجل كمان مش واثقة في الشبكة.', will: 'مفيش طريقة تانية تعدّيك دلوقتي، فالطريق هو استرداد الحساب. جوجل بتقول لو مفيش خطوة تانية بديلة، التأكد من إنه إنت ممكن ياخد من 3 لـ 5 أيام عمل — ومفيش ضمان إنه ينجح.', when: 'من 3 لـ 5 أيام عمل من بداية الاسترداد — تقدير رسمي، مش ميعاد مضمون.', next: 'جرّب الأول من جهاز أو شبكة اعتدت تدخل منهم (لابتوب قديم، واي فاي البيت). لو مش نافع، ابدأ استرداد الحساب.' },
+      en: { head: 'The passkey went with the device — the second step is blocked', now: 'You know the password. The block is the second step: the passkey lived on the device that was reset, "Try another way" shows no other method, and Google does not trust the network either.', will: 'No other method will let you in, so the route is account recovery. Google says that with no other second step, making sure it is you can take 3-5 business days — and it is not guaranteed to succeed.', when: '3-5 business days from when recovery starts — an official estimate, not a guaranteed date.', next: 'First try from a device or network you normally sign in from (an old laptop, your home Wi-Fi). If that fails, start account recovery.' } },
     lost_2sv: { tone: 'warn', link: 'https://support.google.com/accounts/answer/185834',
       ar: { head: 'المشكلة في الخطوة التانية مش الباسورد', now: 'محتاج تحقق تاني ومفيش وسيلة متاحة دلوقتي.', will: 'لو مفيش وسيلة بديلة، Google بتقول التحقق ممكن ياخد من 3 إلى 5 أيام عمل.', when: 'من 3 إلى 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.', next: 'جرّب من جهاز معتاد، وشوف لو فيه وسيلة بديلة (جهاز داخل، رمز احتياطي، مفتاح).' },
       en: { head: 'The block is the second step, not the password', now: 'A second step is required and no method is available right now.', will: 'With no other second step, Google says verification can take 3–5 business days.', when: '3–5 business days — an official estimate, not a guaranteed date.', next: 'Try from a familiar device and check for any alternative (a signed-in device, backup code, security key).' } },
@@ -540,6 +564,29 @@ window.GRA_INTAKE = (function () {
     insufficient: { tone: 'neutral', link: '',
       ar: { head: 'محتاج أعرف حاجتين', now: 'اللي مكتوب مش كفاية أقولك الحالة.', will: 'قولي: الحساب شغال ولا معطّل/محذوف؟ وإيه اللي لسه معاك (موبايل، إيميل، جهاز لسه داخل)؟', when: '—', next: 'اكتبهم في السطر اللي فوق، أو استخدم «ظبط الحالة».' },
       en: { head: 'Two things are missing', now: 'What you typed is not enough to name the state.', will: 'Tell me: is the account working, disabled or deleted? And what do you still have (phone, email, a device still signed in)?', when: '—', next: 'Add that in the box above, or use "Correct it".' } }
+  };
+
+  var EXTRAS = {
+    passkey_lost: {
+      ar: { title: 'اللي بيساعد في استرداد الحساب', items: [
+        'استخدم جهاز ومتصفح ومكان اعتدت تدخل منهم — جوجل بتوصي بكده.',
+        'جاوب على أكبر عدد من الأسئلة؛ الإجابة الغلط مش بتخرجك من العملية.',
+        'لو اتسألت عن آخر باسورد فاكره، اكتب الأحدث، وبعده اللي قبله.',
+        'اكتب إيميل تقدر تفتحه دلوقتي (إيميل استرداد أو إيميل بديل).',
+        'لو الـ passkey متزامن في Google Password Manager، أي جهاز تاني لسه داخل بالحساب ممكن يعرضه — جوجل بتحسب «passkey على جهاز تاني» من وسايل الدخول.',
+        'بص في الـ Spam على رسالة بعنوان "Your Google support inquiry".',
+        'مفيش زرار بيتخطى التحقق التاني، ومفيش مدة مضمونة.'
+      ] },
+      en: { title: 'What helps in account recovery', items: [
+        'Use a device, browser and place you normally sign in from — Google recommends this.',
+        'Answer as many questions as you can; a wrong answer does not end the process.',
+        'If asked for your last password, enter the most recent one you remember, then an older one.',
+        'Enter an email you can open right now (a recovery or alternate email).',
+        'If the passkey is synced in Google Password Manager, any device still signed in to the account can offer it — Google lists "a passkey created on another device" as a way in.',
+        'Check spam for a message titled "Your Google support inquiry".',
+        'There is no button that skips the second step, and no guaranteed timeline.'
+      ] }
+    }
   };
 
   function el(id) { return document.getElementById(id); }
@@ -576,6 +623,12 @@ window.GRA_INTAKE = (function () {
     if (f.deletedDate) out.push((lang === 'ar' ? 'الحذف: ' : 'Deleted: ') + f.deletedDate);
     if (f.disabledDate) out.push((lang === 'ar' ? 'التعطيل: ' : 'Disabled: ') + f.disabledDate);
     if (f.birthdateDate) out.push((lang === 'ar' ? 'تاريخ الميلاد اتسجل: ' : 'Birthdate entered: ') + f.birthdateDate);
+    if (f.deviceReset === 'yes') out.push(lang === 'ar' ? 'الجهاز اتعمل له فورمات/اتغير' : 'Device reset or replaced');
+    if (f.passkey === 'yes') out.push(lang === 'ar' ? 'passkey على الحساب' : 'Passkey on the account');
+    if (f.otherMethods === 'none') out.push(lang === 'ar' ? 'Try another way مفيهوش حاجة تانية' : 'Try another way shows nothing else');
+    if (f.untrusted === 'yes') out.push(lang === 'ar' ? 'جوجل مش واثقة في الشبكة/الجهاز' : 'Google distrusts the network or device');
+    if (f.thinksSignedIn === 'yes') out.push(lang === 'ar' ? 'جوجل فاكرة إن الجهاز لسه داخل' : 'Google thinks the device is still signed in');
+    if (f.passwordKnown === 'yes') out.push(lang === 'ar' ? 'الباسورد معاك' : 'Password known');
     return out;
   }
 
@@ -692,14 +745,42 @@ window.GRA_INTAKE = (function () {
     sb.textContent = lang === 'ar' ? 'فيه جهاز لسه داخل' : 'A device is still signed in';
     sb.onclick = function () { fields.session = fields.session === 'yes' ? 'unknown' : 'yes'; draw(); };
     box.appendChild(sb);
+
+    function flag(field, ar, en) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'toggle';
+      b.setAttribute('aria-pressed', fields[field] === 'yes' ? 'true' : 'false');
+      b.textContent = lang === 'ar' ? ar : en;
+      b.onclick = function () {
+        fields[field] = fields[field] === 'yes' ? 'unknown' : 'yes';
+        if (field === 'deviceReset') {
+          fields.factors = fields.factors || [];
+          var i = fields.factors.indexOf('passkey');
+          if (fields[field] === 'yes' && i !== -1) fields.factors.splice(i, 1);
+          if (fields[field] !== 'yes' && fields.passkey === 'yes' && i === -1) fields.factors.push('passkey');
+        }
+        draw();
+      };
+      box.appendChild(b);
+    }
+    flag('deviceReset', 'الجهاز اتعمل له فورمات', 'The device was reset');
+    flag('otherMethods', 'Try another way مفيهوش حاجة', 'Try another way shows nothing');
   }
 
   function drawDetails() {
     var box = el('more');
     box.innerHTML = '';
+    var key0 = I.statusOf(fields);
+    if (EXTRAS[key0]) {
+      var ex = EXTRAS[key0][lang];
+      var h0 = document.createElement('h4'); h0.textContent = ex.title; box.appendChild(h0);
+      var u0 = document.createElement('ul');
+      ex.items.forEach(function (x) { var li0 = document.createElement('li'); li0.textContent = x; u0.appendChild(li0); });
+      box.appendChild(u0);
+    }
     var r = null;
     try { r = E.analyze(JSON.parse(JSON.stringify(fields))); } catch (e) { r = null; }
-    if (!r) { box.textContent = '—'; return; }
+    if (!r) return;
 
     function section(title, items, asLinks) {
       if (!items || !items.length) return;
