@@ -120,8 +120,6 @@ h2.ask{font-size:15px;margin:6px 0 10px;color:#dbe6f5;font-weight:600}
 .pw-fork p,.branch-intro{margin:0 0 9px;color:var(--muted);font-size:13px}
 .pw-fork .answers{margin-top:6px}
 .pw-fork .answers button[aria-pressed=true]{background:#24436d;color:#fff}
-#textFallback{margin-top:14px}
-#textFallback .hint{margin-bottom:10px}
 #askTitle:focus{outline:none}
 @media(min-width:560px){.screens{grid-template-columns:1fr 1fr}}
 html[dir=ltr] .row{grid-template-columns:118px 1fr}
@@ -364,6 +362,8 @@ window.GRA_INTAKE = (function () {
     onDevice: /(علي التليفون|علي الموبايل|علي الجهاز|علي اللاب|on my phone|on this device|on my device)/,
     codeMissing: /(الكود مش واصل|مش واصل الكود|مش بترسل كود|الكود مش بيوصل|didn.t get the code|cant get the code|no code)/,
     twoStep: /(التحقق بخطوتين|خطوتين|التحقق الثانوي|2sv|2fa|two.step|two step|two.factor|two factor)/,
+    /* written against the normalised text: ة becomes ه before this runs */
+    noMethod: /(مفيش ولا واحد|ولا واحد منهم|ولا واحد من التلات|مفيش منهم حاج|كلهم مش شغالين|كلهم مش متاحين|مفيش حاج منهم شغال|none of them|none of these|none of the three|neither works)/,
     demand: /(عايزاني|عاوزاني|عايز مني|بيطلب مني|بتطلب مني|مطلوب مني|لازم اجيب|محتاج اجيب|بيقولي اجيب|بتقولي اجيب|منتظرني|بيطلب|بتطلب|asks? (me )?for|asking (me )?for|wants me to|requires?|prompts? me)/,
     neg: /(مفيش|مش معايا|مش معي|مش عندي|ضاع|اتمسح|بطل|مش متاح|مش شغال|مش فاكر|مش لاقي|لاغي|gone|lost|not available|don.t have|dont have|no longer|removed|not set up)/
   };
@@ -393,7 +393,7 @@ window.GRA_INTAKE = (function () {
       networkTrusted: 'unknown', attemptBlock: 'unknown', otherMethodsOffered: 'unknown',
       holdSeen: 'unknown', notFound: 'unknown', notVerified: 'unknown', googleAsksFor: '',
       signInChooser: false, choiceStatus: {}, allChoicesBlocked: false,
-      promptReachability: 'unknown', promptSession: 'unknown',
+      promptReachability: 'unknown', promptSession: 'unknown', noMethod: 'unknown',
       recoveryChanged: 'unknown', newDevice: 'unknown',
       deletedDate: '', disabledDate: '', birthdateDate: '', holdUntil: '', notes: '', signal: false
     };
@@ -486,7 +486,7 @@ window.GRA_INTAKE = (function () {
       || RX.compromised.test(t) || RX.age.test(t) || RX.policy.test(t) || accountNotFound
       || RX.notVerified.test(t) || RX.hold.test(t) || RX.block.test(t) || RX.reset.test(t)
       || RX.phoneLost.test(t) || RX.netNo.test(t) || RX.pwYes.test(t) || RX.pwNo.test(t)
-      || RX.noOther.test(t) || RX.codeMissing.test(t) || RX.twoStep.test(t) || RX.recChanged.test(t) || RX.newDevice.test(t)
+      || RX.noMethod.test(t) || RX.noOther.test(t) || RX.codeMissing.test(t) || RX.twoStep.test(t) || RX.recChanged.test(t) || RX.newDevice.test(t)
       || STEPS.some(function (x) { return x.re.test(t); });
 
     if (RX.workspace.test(t)) f.accountType = 'workspace';
@@ -503,6 +503,7 @@ window.GRA_INTAKE = (function () {
     if (RX.recChanged.test(t)) f.recoveryChanged = 'yes';
     if (RX.newDevice.test(t)) f.newDevice = 'yes';
     if (attemptBlock) f.attemptBlock = 'yes';
+    if (RX.noMethod.test(t)) f.noMethod = 'yes';
     if (RX.reset.test(t)) f.deviceReset = 'yes';
     else if (RX.onDevice.test(t) && /(passkey|باس كي|باسكي)/.test(t)) f.deviceReset = 'no';
     if (RX.phoneLost.test(t)) f.phoneLost = 'yes';
@@ -654,6 +655,10 @@ window.GRA_INTAKE = (function () {
       ar: '«اختر طريقة تسجيل الدخول» \u2066(Choose how you want to sign in)\u2069',
       en: '“Choose how you want to sign in” (2-Step Verification)',
       apply: function (f) { f.signInChooser = true; } },
+    { id: 'no_method', g: 'second',
+      ar: 'مفيش ولا واحدة من التلاتة (مفتاح الأمان / نعم على الهاتف / كود الأمان)',
+      en: 'None of the three works (security key / tap yes / security code)',
+      apply: function (f) { f.noMethod = 'yes'; f.signal = true; } },
     { id: 'prompt_unreachable', g: 'second',
       ar: '«اضغط نعم على الهاتف» وتحتها «لا يمكن الوصول للجهاز حاليًا»',
       en: '“Tap Yes on your phone or tablet” → “Device can’t be reached right now”',
@@ -764,6 +769,7 @@ window.GRA_INTAKE = (function () {
     if (f.holdSeen === 'yes') return { state: 'hold' };
     if (f.recoveryChanged === 'yes') return { state: 'wait_7d' };
 
+    if (f.noMethod === 'yes') return { state: 'no_method' };
     if (f.signInChooser) return choiceOutcome(f);
     if (f.promptReachability === 'unreachable') return { state: 'prompt_unreachable', session: f.promptSession };
 
@@ -788,6 +794,7 @@ window.GRA_INTAKE = (function () {
   }
 
   function underlyingState(f) {
+    if (f.noMethod === 'yes') return 'no_method';
     if (f.signInChooser) return 'sign_in_chooser';
     if (f.promptReachability === 'unreachable') return 'prompt_unreachable';
     if (f.status === 'disabled') return f.disableReason === 'policy' ? 'disabled_policy' : f.disableReason === 'age' ? 'age' : 'disabled_unknown';
@@ -896,9 +903,21 @@ window.GRA_INTAKE = (function () {
     factor_available: { ar: 'وسيلة دخول متاحة', en: 'A way in is available' },
     password: { ar: 'نسيان الباسورد', en: 'Forgotten password' },
     sign_in_start: { ar: 'شاشة تسجيل الدخول', en: 'The sign-in screen' },
+    no_method: { ar: 'مفيش ولا وسيلة تحقق متاحة', en: 'No verification method available' },
   };
 
   var STATES = {
+    no_method: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
+      ar: { head: 'مفيش ولا واحدة من التلاتة — الطريق هو استرداد الحساب',
+        now: 'مفتاح الأمان، وإشعار «نعم» على الهاتف، وكود الأمان من الهاتف: لو كلهم مش متاحين، جوجل مش بتعرض وسيلة رابعة تتخطى بيها الخطوة دي.',
+        will: 'مفيش زرار بيتخطى التحقق التاني. اللي فاضل هو استرداد الحساب، ومفيش حد لعدد المحاولات. ولو الحساب معطّل أصلًا، اللي بيتفتح استئناف التعطيل مش الاسترداد.',
+        when: 'مفيش مدة مضمونة. لو مفيش وسيلة تحقق بديلة، جوجل بتقول التحقق ممكن ياخد من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.',
+        next: '١. لو «جرّب طريقة أخرى» ظاهر على الشاشة، اضغطه: ممكن يعرض كود احتياطي أو إيميل استرداد أو رقم استرداد. ٢. لو مفيش بديل تقدر تستخدمه، افتح استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتدخل منهم عادة. ٣. لو الحساب معطّل، استخدم صفحة الحساب المعطّل للاستئناف.' },
+      en: { head: 'None of the three works — the route is account recovery',
+        now: 'Security key, tap Yes on the phone, security code from the phone: if none of them is available, Google offers no fourth way past this step.',
+        will: 'There is no button that skips the second step. What is left is account recovery, and Google puts no limit on the number of attempts. If the account is disabled rather than locked, the flow is the disablement appeal, not recovery.',
+        when: 'No guaranteed timeline. With no other second step, Google says verification can take 3 to 5 business days — an official estimate, not a fixed date.',
+        next: '1. If “Try another way” is on the screen, use it: it may offer a backup code, a recovery email or a recovery phone. 2. If there is no alternative you can use, open account recovery from the device, browser and network you normally use. 3. If the account is disabled, use the disabled-account page to appeal.' } },
     sign_in_start: { tone: 'neutral', link: 'https://accounts.google.com/signin',
       ar: { head: 'دي شاشة تسجيل الدخول العادية — مفيش رسالة مشكلة', now: 'جوجل بتطلب البريد الإلكتروني أو رقم الهاتف. مفيش رسالة تعطيل ولا بلوك في الصورة.', will: 'لو الإيميل صح وكلمة السر معاك، بتعدي. ولو ظهرت رسالة تانية، صوّرها وأنا أقولك هي إيه.', when: 'دلوقتي.', next: 'كمّل عادي: اكتب الإيميل أو رقم الهاتف واضغط «التالي». أول ما تظهر رسالة خطأ، ارجع صوّرها.' },
       en: { head: 'This is the ordinary sign-in screen — no problem message', now: 'Google is asking for the email or phone. There is no disablement or block message in this image.', will: 'If the address is right and you know the password, you get through. If another message appears, photograph it and I will name it.', when: 'Now.', next: 'Carry on: enter the email or phone and press Next. As soon as an error appears, come back and photograph it.' } },
@@ -959,6 +978,7 @@ window.GRA_INTAKE = (function () {
   };
 
   var STATE_SOURCES = {
+    no_method: ['2SV-001', 'REC-001', 'REC-002'],
     password: ['REC-001', 'REC-002'],
     sign_in_chooser: ['2SV-001', 'REC-002'],
     prompt_unreachable: ['2SV-001', 'REC-002'],
@@ -979,6 +999,11 @@ window.GRA_INTAKE = (function () {
     workspace: ['REC-001']
   };
   var STATE_LINKS = {
+    no_method: [
+      { href: 'https://support.google.com/accounts/answer/185834', ar: 'الوسائل البديلة للتحقق بخطوتين — صفحة جوجل', en: 'Alternatives for 2-Step Verification — Google’s page' },
+      { href: 'https://accounts.google.com/signin/recovery', ar: 'استرداد حساب جوجل', en: 'Google Account recovery' },
+      { href: 'https://support.google.com/accounts/answer/40695', ar: 'الحساب المعطّل والاستئناف — صفحة جوجل', en: 'Disabled account and appeal — Google’s page' }
+    ],
     prompt_unreachable: [
       { href: 'https://support.google.com/accounts/answer/7299973?hl=en', ar: 'نصائح جوجل لاسترداد الحساب من جهاز ومكان معتادين', en: 'Google’s recovery tips for familiar devices and locations' },
       { href: 'https://accounts.google.com/signin/recovery', ar: 'صفحة استرداد حساب جوجل', en: 'Google Account recovery' }
@@ -1249,7 +1274,6 @@ window.GRA_INTAKE = (function () {
     lastId = null;
     pending = I.applyScreen(fields, id);
     el('q').value = '';
-    el('textFallback').open = false;
     try { localStorage.setItem(STORE, JSON.stringify({ text: '', lang: lang })); } catch (e) {}
     el('emptyState').hidden = true;
     el('out').hidden = false;
@@ -1386,6 +1410,17 @@ window.GRA_INTAKE = (function () {
         next.append(document.createElement('br'), link);
       }
     }
+    var none = document.createElement('button');
+    none.type = 'button'; none.className = 'btn ghost'; none.id = 'none-of-them';
+    none.style.marginTop = '10px';
+    none.textContent = local('مفيش ولا واحدة من التلاتة', 'None of the three is available');
+    none.onclick = function () {
+      fields.noMethod = 'yes'; fields.signal = true;
+      picked = 'no_method'; pending = null;
+      draw();
+    };
+    box.appendChild(none);
+
     if (d.options.length) {
       var list = document.createElement('ul'); list.className = 'method-list';
       d.options.forEach(function (key) {
