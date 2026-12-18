@@ -26,9 +26,10 @@ The Python + SQLite server remains for a private, single-machine local installat
 
 The public page opens with two inputs that share one engine:
 
-- **From a screenshot.** The image is read in the browser by a vendored copy of
-  tesseract.js (Arabic + English models). Nothing is uploaded, there is no API
-  key and no server call; the file never leaves the device. The recognised text
+- **From a screenshot.** The image is read in the browser by tesseract.js
+  (Arabic + English models, fetched from its public CDN on first use). The
+  screenshot itself is never uploaded, there is no API key and no server call:
+  the file never leaves the device. The recognised text
   is scored against the signature phrases of every known screen
   (`assets/screen-signatures.js`), the winning screen is resolved through the
   same rule engine the manual chooser uses, and the page shows the state, a
@@ -46,7 +47,9 @@ the reader cannot see a screen the user has not captured, cannot read a locked
 or dark screenshot, and confidence is a match score, not a guarantee. The
 engine's rule caveats in `SOURCES.md` still apply to every result.
 
-The vendored engine and its licences are described in `vendor/tesseract/README.md`.
+The OCR engine and models are loaded from jsDelivr and from the tesseract.js
+model host; only the library and the language data come over the network, never
+the image.
 
 ## Included
 
