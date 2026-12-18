@@ -136,6 +136,38 @@ check('an unrelated screen does not become a state', function (p) {
   eq(p, 'state', r.state, '');
 });
 
+/* ---------------- several screenshots of one problem ---------------- */
+
+check('two screenshots: the attempt block wins and each screen is attributed', function (p) {
+  const chooser = OCR_SCREENS['sign-in chooser (Arabic, glued words and bidi marks)'][0];
+  const block = OCR_SCREENS['too many attempts (Arabic, run-together words)'][0];
+  const r = X.identifyMany([chooser, block]);
+  eq(p, 'state', r.state, 'too_many');
+  eq(p, 'screens read', r.perImage.length, 2);
+  eq(p, 'screen 1 read as', r.perImage[0].state, 'sign_in_chooser');
+  eq(p, 'screen 2 read as', r.perImage[1].state, 'too_many');
+  eq(p, 'screen 2 decides', r.perImage[1].decides, true);
+  eq(p, 'screen 1 does not decide', r.perImage[0].decides, false);
+  if (!r.perImage[0].matched.length) p.push('screen 1 contributed no phrase');
+});
+
+check('the same two screenshots in the other order still give the attempt block', function (p) {
+  const chooser = OCR_SCREENS['sign-in chooser (Arabic, glued words and bidi marks)'][0];
+  const block = OCR_SCREENS['too many attempts (Arabic, run-together words)'][0];
+  const r = X.identifyMany([block, chooser]);
+  eq(p, 'state', r.state, 'too_many');
+  eq(p, 'screen 1 read as', r.perImage[0].state, 'too_many');
+  eq(p, 'screen 2 read as', r.perImage[1].state, 'sign_in_chooser');
+});
+
+check('one screenshot behaves exactly like the single-image path', function (p) {
+  const text = OCR_SCREENS['security hold'][0];
+  const many = X.identifyMany([text]);
+  const one = identify(text);
+  eq(p, 'state', many.state, one.state);
+  eq(p, 'confidence', many.confidence, one.confidence);
+});
+
 /* ---------------- the manual entry path ---------------- */
 
 /* sign_in_start is a screen, not a derived state, and factor_available needs the
