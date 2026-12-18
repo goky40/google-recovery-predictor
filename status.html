@@ -137,6 +137,11 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 .shot .n{position:absolute;inset-inline-start:6px;top:6px;background:rgba(13,20,32,.85);border-radius:999px;font-size:11px;padding:1px 7px;color:#cfe0f7}
 .shot button{position:absolute;inset-inline-end:4px;top:4px;background:rgba(13,20,32,.85);border:0;color:#ffb4b4;font:inherit;font-size:13px;line-height:1;padding:3px 6px;border-radius:8px;cursor:pointer}
 .shot .st{position:absolute;inset-inline:0;bottom:0;background:rgba(13,20,32,.82);font-size:10.5px;padding:2px 6px;color:#9fb2c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state-tips{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px}
+.state-tips h4{margin:0 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.state-tips ul{margin:0;padding-inline-start:18px;font-size:13px;color:#c3d1e3}
+.state-tips li{margin:5px 0}
+.state-tips a{color:var(--accent);white-space:nowrap}
 .id-per{font-size:12px;color:#9fb2c9;margin-top:6px;display:grid;gap:4px}
 .id-per b{color:#cfe0f7;font-weight:600}
 .id-per .decides{color:#8fe0b4}
@@ -908,14 +913,24 @@ window.GRA_INTAKE = (function () {
 
   var STATES = {
     no_method: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
-      ar: { head: 'مفيش ولا واحدة من التلاتة — الطريق هو استرداد الحساب',
-        now: 'مفتاح الأمان، وإشعار «نعم» على الهاتف، وكود الأمان من الهاتف: لو كلهم مش متاحين، جوجل مش بتعرض وسيلة رابعة تتخطى بيها الخطوة دي.',
-        will: 'مفيش زرار بيتخطى التحقق التاني. اللي فاضل هو استرداد الحساب، ومفيش حد لعدد المحاولات. ولو الحساب معطّل أصلًا، اللي بيتفتح استئناف التعطيل مش الاسترداد.',
+      tipsTitle: { ar: 'نصائح من جوجل نفسها — إمتى تستنى وإمتى تجرب تاني', en: 'Google’s own tips — when to wait and when to try again' },
+      tips: [
+        { ar: 'مفيش حد لعدد محاولات استرداد الحساب، والإجابة الغلط مش بتخرجك من العملية — تقدر تجرب تاني.', en: 'There is no limit to the number of recovery attempts, and a wrong answer does not end the process — you can try again.', href: 'https://support.google.com/accounts/answer/7682439' },
+        { ar: 'استخدم كمبيوتر أو موبايل أو تابلت بتسجل الدخول منه كتير، ومن نفس المكان اللي بتستخدمه عادة.', en: 'Use a computer, phone or tablet you sign in from often, and the place you normally use.', href: 'https://support.google.com/accounts/answer/7299973' },
+        { ar: 'جاوب على أكبر عدد من الأسئلة. لو مش متأكد، خمّن أفضل إجابة بدل ما تسيب السؤال — التخمين الغلط مش بيخرجك من العملية.', en: 'Answer as many questions as you can. If unsure, take your best guess rather than skipping — a wrong guess does not kick you out of the process.', href: 'https://support.google.com/accounts/answer/7299973' },
+        { ar: 'لو غيّرت معلومات الاسترداد، التغيير ممكن ياخد لحد 7 أيام يفعّل — جرّب الاسترداد تاني بعد كام يوم.', en: 'If you changed your recovery info, the change can take up to 7 days to take effect — try recovery again in a few days.', href: 'https://support.google.com/accounts/answer/7682439' },
+        { ar: 'طلب الاسترداد ممكن يتأخر ساعات أو عدة أيام حسب عوامل الخطر، وبيطول أكتر لو عندك تحقق بخطوتين.', en: 'A recovery request can be delayed for a few hours or several days depending on risk factors, and longer if you have 2-Step Verification.', href: 'https://support.google.com/accounts/answer/9412469' },
+        { ar: 'خلال مدة التأخير: لو بقى معاك جهاز داخل عليه أو وسيلة تحقق زيادة، جرّب تاني — فرصتك تبقى أحسن.', en: 'During the delay: if you get a device you are signed in on, or another way to verify, try again — your chances are better.', href: 'https://support.google.com/accounts/answer/9412469' },
+        { ar: 'لو مفيش وسيلة تحقق تانية، جوجل بتقول ممكن ياخد من 3 لـ 5 أيام عمل تتأكد إنه إنت.', en: 'With no other second step, Google says it can take 3 to 5 business days to make sure it is you.', href: 'https://support.google.com/accounts/answer/185834' }
+      ],
+      ar: { head: 'مفيش ولا واحدة من التلاتة — مفيش حيلة، والطريق هو استرداد الحساب',
+        now: 'لو مفتاح الأمان، وإشعار «نعم» على الهاتف، وكود الأمان من الهاتف مش متاحين، مفيش حل تاني في الشاشة دي. جوجل مش بتعرض وسيلة رابعة، ومفيش طريقة تتخطى الخطوة دي.',
+        will: 'الطريق الوحيد هو استرداد الحساب. المحاولات مفتوحة: مفيش حد لعدد المرات، والإجابة الغلط مش بتخرجك من العملية. ولو الحساب معطّل أصلًا، اللي بيتفتح استئناف التعطيل مش الاسترداد.',
         when: 'مفيش مدة مضمونة. لو مفيش وسيلة تحقق بديلة، جوجل بتقول التحقق ممكن ياخد من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.',
         next: '١. لو «جرّب طريقة أخرى» ظاهر على الشاشة، اضغطه: ممكن يعرض كود احتياطي أو إيميل استرداد أو رقم استرداد. ٢. لو مفيش بديل تقدر تستخدمه، افتح استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتدخل منهم عادة. ٣. لو الحساب معطّل، استخدم صفحة الحساب المعطّل للاستئناف.' },
-      en: { head: 'None of the three works — the route is account recovery',
-        now: 'Security key, tap Yes on the phone, security code from the phone: if none of them is available, Google offers no fourth way past this step.',
-        will: 'There is no button that skips the second step. What is left is account recovery, and Google puts no limit on the number of attempts. If the account is disabled rather than locked, the flow is the disablement appeal, not recovery.',
+      en: { head: 'None of the three works — there is no workaround, and recovery is the only route',
+        now: 'If the security key, the tap Yes prompt and the security code from the phone are all unavailable, there is no other way on this screen. Google offers no fourth method, and nothing skips this step.',
+        will: 'Account recovery is the only route. Attempts stay open: there is no limit, and a wrong answer does not end the process. If the account is disabled rather than locked, the flow is the disablement appeal, not recovery.',
         when: 'No guaranteed timeline. With no other second step, Google says verification can take 3 to 5 business days — an official estimate, not a fixed date.',
         next: '1. If “Try another way” is on the screen, use it: it may offer a backup code, a recovery email or a recovery phone. 2. If there is no alternative you can use, open account recovery from the device, browser and network you normally use. 3. If the account is disabled, use the disabled-account page to appeal.' } },
     sign_in_start: { tone: 'neutral', link: 'https://accounts.google.com/signin',
@@ -1339,6 +1354,29 @@ window.GRA_INTAKE = (function () {
       a.href = st.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.textContent = lang === 'ar' ? 'الصفحة الرسمية ↗' : 'Official page ↗';
       el('next').appendChild(a);
+    }
+
+    var oldTips = document.getElementById('stateTips');
+    if (oldTips) oldTips.remove();
+    if (st.tips) {
+      var tips = document.createElement('div');
+      tips.id = 'stateTips'; tips.className = 'state-tips';
+      var th = document.createElement('h4');
+      th.textContent = (st.tipsTitle || { ar: 'نصائح', en: 'Tips' })[lang];
+      tips.appendChild(th);
+      var ul = document.createElement('ul');
+      st.tips.forEach(function (tp) {
+        var li = document.createElement('li');
+        li.appendChild(document.createTextNode(tp[lang] + ' '));
+        var a = document.createElement('a');
+        a.href = tp.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = local('المصدر ↗', 'Source ↗');
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      tips.appendChild(ul);
+      var nextRow = document.querySelector('.row.next');
+      if (nextRow && nextRow.parentNode) nextRow.parentNode.insertBefore(tips, nextRow.nextSibling);
     }
 
     if (key === 'sign_in_chooser') drawChooser(d);
@@ -2001,4 +2039,4 @@ window.GRA_INTAKE = (function () {
 })();
 </script>
 </body>
-        </html>
+  </html>
