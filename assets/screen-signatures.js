@@ -167,6 +167,14 @@ window.GRA_IDENTIFY = (function () {
       { p: 'cannot reach your device', w: 5 },
       { p: 'اضغط نعم على هاتفك أو جهازك اللوحي', w: 3 }
     ] },
+    { state: 'no_method', screen: 'no_method', phrases: [
+      { p: 'مفيش ولا واحدة من التلاتة', w: 5, d: 1 },
+      { p: 'ولا واحدة منهم شغالة', w: 4 },
+      { p: 'كلهم مش شغالين', w: 4 },
+      { p: 'مفيش حاجة منهم شغالة', w: 4 },
+      { p: 'none of them works', w: 5, d: 1 },
+      { p: 'none of these work', w: 4 }
+    ] },
     { state: 'passkey_lost', screen: 'passkey_missing', phrases: [
       { p: 'مفتاح المرور غير متاح', w: 4 },
       { p: 'لا يمكن استخدام مفتاح المرور', w: 4 },
@@ -248,6 +256,7 @@ window.GRA_IDENTIFY = (function () {
     sign_in_chooser: { fork: 'yes', screen: 'sign_in_chooser' },
     prompt_unreachable: { fork: 'yes', screen: 'prompt_unreachable' },
     passkey_lost: { fork: 'yes', screen: 'passkey_missing' },
+    no_method: { fork: 'yes', screen: 'no_method' },
     factor_available: { fork: 'yes', screen: 'sign_in_chooser' },
     disabled_unknown: { fork: 'unknown', screen: 'disabled' },
     disabled_policy: { fork: 'unknown', screen: 'disabled', extra: 'disabled_policy' },
