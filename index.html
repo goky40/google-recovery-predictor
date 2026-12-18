@@ -1,127 +1,1147 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827"><title>Google Recovery Predictor</title>
-  <link rel="stylesheet" href="assets/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1420">
+<title>حالة حساب Google — اكتب اللي بيحصلك</title>
+<style>
+:root{
+  --bg:#0d1420;--card:#131e2e;--card2:#0f1826;--line:#24344a;--ink:#e8eef7;--muted:#93a3b8;
+  --accent:#4c8dff;--danger:#f05252;--warn:#f0a92b;--ok:#2fb673;--neutral:#6b7c93;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  line-height:1.6;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 64px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#4c8dff,#7b5cff);display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:0 0 auto}
+.brand b{display:block;font-size:14px;line-height:1.2}
+.brand small{display:block;color:var(--muted);font-size:11px}
+h1{font-size:clamp(22px,5vw,30px);line-height:1.3;margin:0 0 6px;letter-spacing:-.2px}
+p.sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+textarea#q{
+  width:100%;min-height:104px;resize:vertical;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:16px;
+}
+textarea#q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(76,141,255,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:#17243a;border:1px solid var(--line);color:#c8d6e8;border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--accent);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{font:inherit;font-size:15px;border-radius:12px;padding:11px 18px;border:1px solid transparent;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{background:#3f7cf0}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.ghost:hover{color:var(--ink)}
+.hint{color:var(--muted);font-size:12.5px;margin:12px 0 0}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:22px;
+  border-inline-start:5px solid var(--neutral);
+}
+.card[data-tone=danger]{border-inline-start-color:var(--danger)}
+.card[data-tone=warn]{border-inline-start-color:var(--warn)}
+.card[data-tone=ok]{border-inline-start-color:var(--ok)}
+.card[data-tone=neutral]{border-inline-start-color:var(--neutral)}
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pill{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#0d1420;background:#9fb2c9;border-radius:999px;padding:3px 10px;font-weight:700}
+.card[data-tone=danger] .pill{background:var(--danger);color:#fff}
+.card[data-tone=warn] .pill{background:var(--warn);color:#241a00}
+.card[data-tone=ok] .pill{background:var(--ok);color:#04170d}
+.state-name{font-size:12.5px;color:var(--muted)}
+h2#head{font-size:clamp(19px,4.4vw,24px);margin:0 0 8px;line-height:1.35}
+p#now{margin:0 0 16px;color:#cbd8e8;font-size:15px}
+.row{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row .k{color:var(--muted);font-size:12.5px;padding-top:2px}
+.row .v{margin:0;font-size:15px}
+.row .v a{color:var(--accent)}
+.row.when .v{font-weight:600}
+.row.next{background:rgba(76,141,255,.07);border-radius:10px;padding-inline:12px;margin-top:6px}
+.row.next .v{font-weight:700;color:#fff}
+details{margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details>summary{cursor:pointer;padding:12px 0;font-size:14px;color:#c8d6e8;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+ ";color:var(--accent)}
+details[open]>summary::before{content:"– "}
+.detail-body{padding-bottom:14px;font-size:13.5px;color:#c3d1e3}
+.detail-body h4{margin:14px 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.detail-body ul{margin:0;padding-inline-start:18px}
+.detail-body li{margin:5px 0}
+.detail-body a{color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.fact{background:#17243a;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;color:#c8d6e8}
+.correct{display:grid;gap:10px;grid-template-columns:1fr;margin-top:6px}
+.correct label{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
+.correct select{font:inherit;font-size:14px;background:#0f1826;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.toggles{display:flex;flex-wrap:wrap;gap:7px}
+.toggle{font:inherit;font-size:12.5px;background:#0f1826;border:1px solid var(--line);color:#c8d6e8;border-radius:999px;padding:6px 11px;cursor:pointer}
+.toggle[aria-pressed=true]{background:rgba(76,141,255,.16);border-color:var(--accent);color:#fff}
+footer{margin-top:26px;color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 14px}
+footer a{color:var(--muted)}
+.empty{margin-top:18px;color:var(--muted);font-size:14px}
+.answers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.answers:empty{display:none}
+.answers button{font:inherit;font-size:14px;background:#17243a;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
+.answers button:hover{border-color:var(--accent);background:rgba(76,141,255,.14)}
+h2.ask{font-size:15px;margin:6px 0 10px;color:#dbe6f5;font-weight:600}
+.screens{display:grid;gap:8px;grid-template-columns:1fr;margin:0 0 4px}
+.screen{text-align:start;font:inherit;font-size:14px;line-height:1.45;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 13px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.screen:hover{border-color:var(--accent);background:#16233a}
+.screen .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:8px}
+.screen[aria-pressed=true]{border-color:var(--accent);background:rgba(76,141,255,.12)}
+.screens.collapsed .screen{display:none}
+.screens.collapsed .screen.current{display:flex}
+.screen.change{border-style:dashed;color:var(--muted)}
+.group{font-size:12px;letter-spacing:.04em;color:var(--muted);margin:10px 0 2px;font-weight:600}
+.group:first-child{margin-top:0}
+p.or{color:var(--muted);font-size:13px;margin:18px 0 8px}
+@media(min-width:560px){.screens{grid-template-columns:1fr 1fr}}
+html[dir=ltr] .row{grid-template-columns:118px 1fr}
+@media (max-width:560px){
+  .row,html[dir=ltr] .row{grid-template-columns:1fr;gap:2px}
+  .row .k{font-size:12px}
+}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><div class="brand-mark">GR</div><div><strong>Google Recovery Predictor</strong><small data-i18n="tagline">Evidence-based recovery decision support</small></div></div>
-  <div class="top-actions"><span id="dbStatus" class="status-pill">Local mode</span><button id="langBtn" class="btn ghost">العربية</button></div>
-</header>
-<main class="shell">
-  <section class="intro">
-    <div><p class="eyebrow" data-i18n="eyebrow">ACCOUNT ACCESS DECISION ENGINE</p><h1 data-i18n="title">Understand the next recovery route.</h1><p class="sub" data-i18n="subtitle">Enter only what you know. The predictor separates official rules, estimates and community observations.</p></div>
-    <div class="notice"><strong data-i18n="privacyTitle">Privacy by design</strong><span data-i18n="privacyText">Do not enter passwords, verification codes, backup codes, ID numbers or full identity documents.</span></div>
-  </section>
-  <nav class="tabs" aria-label="Sections">
-    <button class="tab active" data-tab="analyze" data-i18n="tabAnalyze">Analyze case</button>
-    <button class="tab" data-tab="whatif" data-i18n="tabWhatIf">What-if simulator</button>
-    <button class="tab" data-tab="history" data-i18n="tabHistory">Attempt timeline</button>
-    <button class="tab" data-tab="rules" data-i18n="tabRules">Rules & sources</button>
-    <button class="tab" data-tab="live" data-i18n="tabLive">Live Google response</button>
-  </nav>
-
-  <section id="panel-analyze" class="panel active">
-    <form id="caseForm" class="form-grid">
-      <div class="form-section"><div class="section-head"><span>01</span><div><h2 data-i18n="accountSection">Account profile</h2><p data-i18n="accountSectionSub">Account type, country and current status</p></div></div>
-        <label><span data-i18n="accountIdentifier">Google account email or username (optional)</span><input id="accountIdentifier" type="text" maxlength="180" autocomplete="off" placeholder="example@gmail.com"></label>
-        <label><span data-i18n="accountType">Account type</span><select id="accountType"><option value="personal" data-i18n="personal">Personal Google Account</option><option value="workspace" data-i18n="workspace">Work / school / organization</option><option value="child" data-i18n="child">Child account</option></select></label>
-        <div class="two"><label><span data-i18n="country">Country associated with account</span><select id="country"></select></label><label><span data-i18n="age">Age range</span><select id="age"><option value="unknown" data-i18n="unknown">Unknown</option><option value="under_min" data-i18n="underMin">Below country minimum</option><option value="at_min" data-i18n="atMin">At / above minimum, under 18</option><option value="adult" data-i18n="adult">18 or older</option></select></label></div>
-        <label><span data-i18n="status">Account status</span><select id="status"><option value="active" data-i18n="active">Active / sign-in problem</option><option value="disabled" data-i18n="disabled">Disabled</option><option value="deleted" data-i18n="deleted">Deleted</option><option value="compromised" data-i18n="compromised">Compromised / changed by someone else</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label>
-        <div class="two"><label><span data-i18n="ageMethod">Age verification method shown by Google</span><select id="ageMethod"><option value="unknown" data-i18n="unknown">Unknown</option><option value="id" data-i18n="governmentId">Government ID</option><option value="credit_card" data-i18n="creditCard">Credit card</option><option value="other" data-i18n="otherMethod">Other method</option><option value="none" data-i18n="noMethodOffered">No method offered</option></select></label><label><span data-i18n="ageOutcome">Age verification outcome</span><select id="ageOutcome"><option value="unknown" data-i18n="unknown">Unknown</option><option value="pending" data-i18n="pending">Pending</option><option value="accepted" data-i18n="accepted">Accepted</option><option value="rejected" data-i18n="rejected">Rejected</option></select></label></div>
-        <div class="two"><label><span data-i18n="disableReason">If disabled: reason</span><select id="disableReason"><option value="unknown" data-i18n="unknown">Unknown</option><option value="age" data-i18n="ageReason">Age requirement</option><option value="policy" data-i18n="policy">Policy / terms</option><option value="security" data-i18n="security">Security / suspicious activity</option></select></label><label><span data-i18n="birthdateEntered">Date birthdate was entered/updated (if known)</span><input id="birthdateDate" type="date"></label></div>
-        <div class="two"><label><span data-i18n="disabledDate">Date account became disabled (if known)</span><input id="disabledDate" type="date"></label><label><span data-i18n="deletedDate">Deletion date (if known)</span><input id="deletedDate" type="date"></label></div>
-        <label><span data-i18n="familyStatus">Family Link / supervision status</span><select id="familyStatus"><option value="unknown" data-i18n="unknown">Unknown</option><option value="none" data-i18n="none">No supervision</option><option value="supervised" data-i18n="supervised">Supervision active</option><option value="parent_unavailable" data-i18n="parentUnavailable">Parent account unavailable</option><option value="family_removed" data-i18n="familyRemoved">Family group removed</option><option value="wants_stop" data-i18n="wantsStop">Wants to stop supervision</option></select></label>
-      </div>
-      <div class="form-section"><div class="section-head"><span>02</span><div><h2 data-i18n="accessSection">Sign-in and recovery factors</h2><p data-i18n="accessSectionSub">What is still accessible right now?</p></div></div>
-        <label><span data-i18n="problem">Main problem</span><select id="problem"><option value="password" data-i18n="forgotPassword">Forgot password</option><option value="2sv" data-i18n="lost2sv">Lost 2-Step Verification</option><option value="both" data-i18n="passwordAnd2sv">Password and 2SV unavailable</option><option value="hacked" data-i18n="hacked">Account hacked / recovery info changed</option><option value="passkey" data-i18n="passkeyProblem">Passkey problem</option><option value="age" data-i18n="ageProblem">Age verification / disablement</option><option value="deleted" data-i18n="deletedProblem">Deleted account</option><option value="other" data-i18n="other">Other sign-in issue</option></select></label>
-        <div class="two"><label><span data-i18n="passwordKnown">Password status</span><select id="passwordKnown"><option value="current" data-i18n="currentKnown">Current password known</option><option value="old" data-i18n="oldKnown">Only an older password known</option><option value="none" data-i18n="notKnown">Not known</option></select></label><label><span data-i18n="lastSuccessful">Last successful sign-in</span><select id="lastSuccessful"><option value="recent" data-i18n="withinWeek">Within 7 days</option><option value="month" data-i18n="withinMonth">Within 30 days</option><option value="older" data-i18n="older">More than 30 days ago</option><option value="never" data-i18n="never">Never on this device</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label></div>
-        <fieldset><legend data-i18n="availableFactors">Recovery / second-step methods you can still access</legend><div class="check-grid" id="factorChecks"></div></fieldset>
-        <label><span data-i18n="selfie">Was a Google recovery selfie video set up before lockout?</span><select id="selfie"><option value="unknown" data-i18n="unknown">Unknown</option><option value="yes" data-i18n="yes">Yes</option><option value="no" data-i18n="no">No</option></select></label>
-        <label><span data-i18n="advanced">Advanced Protection enrolled?</span><select id="advanced"><option value="unknown" data-i18n="unknown">Unknown</option><option value="yes" data-i18n="yes">Yes</option><option value="no" data-i18n="no">No</option></select></label>
-        <div class="two"><label><span data-i18n="recoveryPhoneChanged">Recovery phone changed recently?</span><select id="recoveryPhoneChanged"><option value="no" data-i18n="no">No / unknown</option><option value="yes" data-i18n="yes">Yes</option></select></label><label><span data-i18n="recoveryPhoneChangedDate">Date recovery phone was changed (if known)</span><input id="recoveryPhoneChangedDate" type="date"></label></div>
-        <label><span data-i18n="suspiciousMethodDate">Warning date for a suspicious sign-in method (if any)</span><input id="suspiciousMethodDate" type="date"></label>
-        <div class="two"><label><span data-i18n="recoveryContactInviteDate">Recovery contact invitation date</span><input id="recoveryContactInviteDate" type="date"></label><label><span data-i18n="recoveryContactAcceptedDate">Recovery contact acceptance date</span><input id="recoveryContactAcceptedDate" type="date"></label></div>
-      </div>
-      <div class="form-section"><div class="section-head"><span>03</span><div><h2 data-i18n="deviceSection">Device, browser and location</h2><p data-i18n="deviceSectionSub">Familiarity is a signal, not a pass/fail rule.</p></div></div>
-        <div class="two"><label><span data-i18n="device">Current device</span><select id="device"><option value="android_old" data-i18n="androidOld">Android previously used</option><option value="android_new" data-i18n="androidNew">New Android</option><option value="iphone_old" data-i18n="iphoneOld">iPhone previously used</option><option value="iphone_new" data-i18n="iphoneNew">New iPhone</option><option value="windows_old" data-i18n="windowsOld">Windows PC previously used</option><option value="windows_new" data-i18n="windowsNew">New Windows PC</option><option value="mac_old" data-i18n="macOld">Mac previously used</option><option value="mac_new" data-i18n="macNew">New Mac</option><option value="chromebook" data-i18n="chromebook">Chromebook</option><option value="other" data-i18n="otherDevice">Other device</option></select></label><label><span data-i18n="session">Google session currently signed in?</span><select id="session"><option value="yes" data-i18n="yes">Yes</option><option value="no" data-i18n="no">No</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label></div>
-        <div class="two"><label><span data-i18n="browser">Browser</span><select id="browser"><option value="usual" data-i18n="usualBrowser">Usual browser/profile</option><option value="new" data-i18n="newBrowser">New browser/profile</option><option value="private" data-i18n="privateBrowser">Private / incognito</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label><label><span data-i18n="network">Network</span><select id="network"><option value="home" data-i18n="homeNetwork">Usual home/work Wi-Fi</option><option value="mobile" data-i18n="mobileNetwork">Mobile data</option><option value="public" data-i18n="publicNetwork">Public / new Wi-Fi</option><option value="vpn">VPN / proxy</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label></div>
-        <div class="two"><label><span data-i18n="location">Current country vs usual sign-in country</span><select id="location"><option value="same" data-i18n="sameCountry">Same country</option><option value="different" data-i18n="differentCountry">Different country</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label><label><span data-i18n="countryFamily">Family group country match?</span><select id="familyCountry"><option value="unknown" data-i18n="unknown">Unknown / not applicable</option><option value="same" data-i18n="sameCountry">Same</option><option value="different" data-i18n="differentCountry">Different</option></select></label></div>
-      </div>
-      <div class="form-section"><div class="section-head"><span>04</span><div><h2 data-i18n="attemptSection">Attempts, messages and deadlines</h2><p data-i18n="attemptSectionSub">Record each method separately; don't infer a lockout from a count.</p></div></div>
-        <div class="two"><label><span data-i18n="attemptCount">Approximate recovery attempts</span><select id="attemptCount"><option value="0">0 / first try</option><option value="1-3">1–3</option><option value="4-10">4–10</option><option value="11+">11+</option><option value="unknown" data-i18n="unknown">Unknown</option></select></label><label><span data-i18n="lastError">Latest Google message</span><select id="lastError"><option value="none" data-i18n="noError">No error / not tried</option><option value="could_not_verify">Google couldn't verify it's you</option><option value="too_many">Too many attempts / try later</option><option value="method_unavailable">Verification method unavailable</option><option value="security_hold">Security hold / recovery delayed</option><option value="account_not_found">Couldn't find Google Account</option><option value="disabled">Account disabled</option><option value="other">Other message</option></select></label></div>
-        <div class="two"><label><span data-i18n="holdUntil">Security hold end time shown by Google (if any)</span><input id="holdUntil" type="datetime-local"></label><label><span data-i18n="methodCooldown">Method re-enable time shown by Google (if any)</span><input id="methodUntil" type="datetime-local"></label></div>
-        <label><span data-i18n="lastAttempt">Last attempt date and time (optional)</span><input id="lastAttempt" type="datetime-local"></label>
-        <label><span data-i18n="notes">Notes (do not include secrets)</span><textarea id="notes" rows="2" placeholder="Exact message, device change, or event sequence..."></textarea></label>
-      </div>
-      <div class="form-actions"><button class="btn primary" type="submit" data-i18n="analyzeBtn">Analyze recovery options</button><button class="btn secondary" type="reset" data-i18n="resetBtn">Reset form</button></div>
-    </form>
-    <div id="results" class="results hidden" aria-live="polite"></div>
-  </section>
-
-  <section id="panel-live" class="panel">
-    <div class="section-head"><span>05</span><div><h2 data-i18n="liveTitle">Read a Google response with Chrome</h2><p data-i18n="liveSub">Open Google sign-in or recovery, complete the steps yourself, then import the visible message using the Chrome extension.</p></div></div>
-    <div class="live-reader-card">
-      <p class="live-privacy" data-i18n="livePrivacy">The extension reads only a small set of visible headings and alert messages after your click. It does not read passwords, codes, form values, cookies or network traffic.</p>
-      <p class="live-install"><a href="https://github.com/goky40/google-recovery-predictor/archive/refs/heads/main.zip" target="_blank" rel="noopener" data-i18n="liveDownload">Download Chrome extension files (ZIP)</a><br><span data-i18n="liveInstallInstructions">After extraction, open chrome://extensions, enable Developer mode, choose Load unpacked, and select the chrome-extension folder.</span></p>
-      <div class="bookmarklet-box">
-        <h3 data-i18n="bookmarkletTitle">One-click account-status checker</h3>
-        <p data-i18n="bookmarkletSub">Copy the checker once, save it as a Chrome bookmark, then click that bookmark whenever a Google account page is open.</p>
-        <div class="bookmarklet-actions">
-          <button id="copyBookmarklet" type="button" class="btn primary bookmarklet-copy" data-i18n="bookmarkletCopy">Copy account-status checker code</button>
-          <a id="dragBookmarklet" class="btn secondary bookmarklet-drag" href="#" draggable="true" data-i18n="bookmarkletDrag">Drag this to the bookmarks bar</a>
-        </div>
-        <p id="bookmarkletStatus" class="meta" role="status" aria-live="polite"></p>
-        <details class="bookmarklet-manual">
-          <summary data-i18n="bookmarkletShowCode">Show code / manual setup</summary>
-          <textarea id="bookmarkletCode" rows="3" readonly spellcheck="false" aria-label="Bookmarklet code"></textarea>
-        </details>
-        <small data-i18n="bookmarkletHint">One-time setup: drag the link above to Chrome's bookmarks bar. Or create a new bookmark and paste the copied code into its URL field. After that, click the saved bookmark on a Google page.</small>
-      </div>
-      <div class="live-actions">
-        <button id="openGoogleRecovery" class="btn secondary" data-i18n="liveOpen">Open Google recovery page</button>
-        <button id="importGoogleResponse" class="btn primary" data-i18n="liveImport">Import latest response from Chrome</button>
-        <button id="clearGoogleResponse" class="btn ghost" data-i18n="liveClear">Clear imported response</button>
-      </div>
-      <div id="liveStatus" class="live-status" role="status" aria-live="polite" data-i18n="liveIdle">Waiting for a response from the Chrome extension.</div>
-      <div id="liveCaptureCard" class="live-capture hidden">
-        <div id="liveIdentifiersWrap" class="hidden"><label><span data-i18n="liveIdentifiers">Visible email addresses (choose the account you are checking)</span><select id="liveIdentifier"><option value="">—</option></select></label></div>
-        <details id="liveEvidenceWrap" class="live-evidence hidden"><summary data-i18n="liveSignals">Detected status evidence</summary><pre id="liveEvidence"></pre></details>
-        <div class="live-capture-head"><strong id="liveCategory"></strong><span class="meta">Chrome extension</span></div>
-        <p id="liveSummary"></p>
-        <blockquote id="liveMessage"></blockquote>
-        <small id="liveMeta" class="meta"></small>
-        <div class="live-actions"><button id="applyGoogleResponse" class="btn primary" disabled data-i18n="liveApply">Apply supported findings to current case</button></div>
-        <p class="meta" data-i18n="liveApplyNote">Only supported fields will be updated. An “account not found” message is not treated as proof of deletion.</p>
-      </div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">GR</div>
+      <div><b id="brandName">Google Recovery Predictor</b><small id="brandSub">حالة الحساب — بالكتابة</small></div>
     </div>
-  </section>
+    <button id="langBtn" class="btn ghost" type="button">EN</button>
+  </header>
 
-  <section id="panel-whatif" class="panel">
-    <div class="section-head"><span>↔</span><div><h2 data-i18n="whatifTitle">What-if simulator</h2><p data-i18n="whatifSub">Change one condition on a copy of the last analyzed case. Your original case stays unchanged.</p></div></div>
-    <div id="whatifEmpty" class="empty" data-i18n="analyzeFirst">Analyze a case first to enable simulation.</div>
-    <div id="whatifControls" class="hidden"><div class="sim-grid">
-      <label><span data-i18n="simDevice">Simulated device</span><select id="simDevice"><option value="keep" data-i18n="keepCurrent">Keep current</option><option value="familiar">Previously used device</option><option value="new">New device</option></select></label>
-      <label><span data-i18n="simNetwork">Simulated network</span><select id="simNetwork"><option value="keep" data-i18n="keepCurrent">Keep current</option><option value="home">Usual home/work network</option><option value="mobile">Mobile data</option><option value="vpn">VPN / proxy</option></select></label>
-      <label><span data-i18n="simFactor">Newly available method</span><select id="simFactor"><option value="none" data-i18n="noChange">No change</option><option value="prompt">Google Prompt</option><option value="passkey">Passkey</option><option value="phone">Recovery / 2SV phone</option><option value="email">Recovery email</option><option value="backup">Backup code</option><option value="security_key">Security key</option></select></label>
-      <label><span data-i18n="simHold">Security hold</span><select id="simHold"><option value="keep" data-i18n="keepCurrent">Keep current</option><option value="clear">Hold ended</option><option value="active">Hold still active</option></select></label>
-    </div><button id="runSimulation" class="btn primary" data-i18n="simulateBtn">Compare scenario</button><div id="simulationResult" class="sim-result"></div></div>
-  </section>
+  <main>
+    <h1 id="title">اكتب اللي بيحصلك</h1>
+    <p class="sub" id="subtitle">وأنا أقولك الحالة، واللي هيحصل، والخطوة الجاية — في مكان واحد.</p>
 
-  <section id="panel-history" class="panel">
-    <div class="section-head"><span>03</span><div><h2 data-i18n="timelineTitle">Attempt timeline</h2><p data-i18n="timelineSub">Keep recovery attempts, verification failures and security holds as separate events.</p></div></div>
-    <form id="eventForm" class="event-form"><label><span data-i18n="eventType">Event type</span><select id="eventType"><option value="recovery" data-i18n="eventTypeRecovery">Recovery attempt</option><option value="verification" data-i18n="eventTypeVerification">Verification attempt</option><option value="hold" data-i18n="eventTypeHold">Security hold</option><option value="method" data-i18n="eventTypeMethod">Method unavailable / re-enabled</option><option value="age" data-i18n="eventTypeAge">Age / Family Link event</option><option value="account" data-i18n="eventTypeAccount">Account status change</option></select></label><label><span data-i18n="eventDate">Date and time</span><input id="eventDate" type="datetime-local" required></label><label><span data-i18n="eventResult">Result / exact message</span><input id="eventResult" required placeholder="e.g. Google couldn't verify it's you"></label><label><span data-i18n="eventMethod">Method (if relevant)</span><select id="eventMethod"><option value="unknown">Unknown / N/A</option><option value="password">Password</option><option value="phone">Phone / SMS</option><option value="email">Recovery email</option><option value="prompt">Google Prompt</option><option value="passkey">Passkey</option><option value="authenticator">Authenticator</option><option value="backup">Backup code</option><option value="security_key">Security key</option><option value="recovery_form">Account recovery form</option></select></label><button class="btn primary" type="submit" data-i18n="addEvent">Add event</button></form>
-    <div id="timeline" class="timeline empty" data-i18n="noEvents">No events recorded yet.</div>
-    <div class="inline-actions"><button id="exportData" class="btn secondary" data-i18n="exportBtn">Export data (JSON)</button><button id="clearEvents" class="btn danger" data-i18n="clearEvents">Clear events</button></div>
-  </section>
+    <h2 class="ask" id="askTitle">إيه اللي جوجل بتظهرهولك لما تحاول تدخل؟</h2>
+    <div class="screens" id="screens"></div>
 
-  <section id="panel-rules" class="panel">
-    <div class="section-head"><span>04</span><div><h2 data-i18n="rulesTitle">Rule registry & source quality</h2><p data-i18n="rulesSub">Official policy is separated from estimates and community observations.</p></div></div>
-    <div id="rulesList" class="rules-list"></div>
-  </section>
-  <footer><span>GRA Predictor · MVP 0.1.0</span><span data-i18n="footerNote">Independent decision-support tool. Not affiliated with Google.</span></footer>
-</main>
-<script src="assets/rules.js"></script><script src="assets/engine.js"></script><script src="assets/bookmarklet.js"></script><script src="assets/app.js"></script>
-</body></html>
+    <p class="or" id="orText">أو اكتب اللي بيحصلك بكلامك</p>
+    <textarea id="q" rows="3" spellcheck="false"></textarea>
+    <div class="chips" id="chips"></div>
+
+    <div class="actions">
+      <button id="go" class="btn primary" type="button">اعرف الحالة</button>
+      <button id="reset" class="btn ghost" type="button">مسح</button>
+    </div>
+    <p class="hint" id="hint">متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.</p>
+
+    <section id="out" hidden>
+      <article class="card" id="card" data-tone="neutral">
+        <div class="card-top">
+          <span class="pill" id="pill">الحالة</span>
+          <span class="state-name" id="stateName"></span>
+        </div>
+        <h2 id="head"></h2>
+        <p id="now"></p>
+        <div class="row"><div class="k" id="kWill">اللي هيحصل</div><p class="v" id="will"></p></div>
+        <div class="row when"><div class="k" id="kWhen">الميعاد</div><p class="v" id="when"></p></div>
+        <div class="row next"><div class="k" id="kNext">الخطوة الجاية</div><p class="v" id="next"></p></div>
+        <div class="answers" id="answers"></div>
+      </article>
+
+      <details id="detCorrect">
+        <summary id="sumCorrect">ظبط الحالة لو فهمتها غلط</summary>
+        <div class="detail-body">
+          <div class="facts" id="facts"></div>
+          <div class="correct">
+            <label><span id="lStatus">حالة الحساب</span>
+              <select id="cStatus">
+                <option value="active">شغال / مشكلة دخول</option>
+                <option value="disabled">معطّل</option>
+                <option value="deleted">محذوف</option>
+                <option value="compromised">متحكم فيه حد تاني</option>
+                <option value="unknown">مش عارف</option>
+              </select>
+            </label>
+            <label><span id="lError">آخر رسالة من Google</span>
+              <select id="cError">
+                <option value="none">مفيش / لسه مجربتش</option>
+                <option value="could_not_verify">مش قادرة تتأكد إنه إنت</option>
+                <option value="too_many">محاولات كتير / جرب بعدين</option>
+                <option value="method_unavailable">وسيلة التحقق مش متاحة</option>
+                <option value="security_hold">تأخير أمني / Security Hold</option>
+                <option value="account_not_found">مش لاقية الحساب</option>
+                <option value="disabled">الحساب معطّل</option>
+              </select>
+            </label>
+            <div>
+              <span id="lFactors" style="font-size:12.5px;color:var(--muted)">اللي لسه معاك</span>
+              <div class="toggles" id="cFactors"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details id="detMore">
+        <summary id="sumMore">التفاصيل والمصادر</summary>
+        <div class="detail-body" id="more"></div>
+      </details>
+
+      <details id="detAll">
+        <summary id="sumAll">كل الحالات — وإيه اللي بيحصل في كل واحدة</summary>
+        <div class="detail-body" id="allStates"></div>
+      </details>
+    </section>
+
+    <p class="empty" id="emptyState">لسه مفيش حاجة مكتوبة.</p>
+  </main>
+
+  <footer>
+    <span id="footNote">أداة مساعدة مستقلة — مش تابعة لـ Google.</span>
+    <a href="details.html" id="footFull">الصفحة الكاملة (كل الخيارات والخط الزمني)</a>
+  </footer>
+</div>
+
+<script src="assets/rules.js"></script>
+<script id="gra-intake">
+/* Free text -> facts -> one state (or one question). No DOM here, so tests run it directly. */
+window.GRA_INTAKE = (function () {
+  var AR_DIGITS = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4', '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9' };
+
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0660-\u0669]/g, function (d) { return AR_DIGITS[d]; })
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  }
+
+  /* ---------------- the facts ---------------- */
+
+  var STEP_KEYS = ['passkey', 'security_key', 'authenticator', 'sms', 'prompt',
+    'backup_codes', 'recovery_email', 'recovery_phone', 'recovery_contact', 'selfie', 'signed_in_device'];
+
+  /* Methods that only work from the device that holds them. */
+  var DEVICE_BOUND = { passkey: 1, authenticator: 1, prompt: 1 };
+
+  var RX = {
+    workspace: /(workspace|ورك سبيس|حساب الشركه|حساب الشغل|حساب المدرسه|حساب الجامعه|ايميل الشركه|ايميل الشغل|organization|org account|الادمن|admin)/,
+    child: /(حساب ابني|حساب بنتي|ابني|بنتي|طفل|عيل|family link|فاميلي لينك|اشراف ولي|supervis)/,
+    deleted: /(اتحذف|انحذف|محذوف|مسحت الحساب|حذفت الحساب|حذف الحساب|deleted)/,
+    disabled: /(اتقفل|مقفول|معطل|اتعطل|موقوف|موقفه|disabled|suspended|deactivated)/,
+    compromised: /(هكر|هاكر|اتسرق|اتخترق|اتخترقت|حد غير|غيروا|غيرت بيانات|اتغيرت بيانات|hacked|compromis|someone changed|تغير الباسورد من غيري)/,
+    age: /(السن|العمر|تاريخ الميلاد|age verification|اثبات العمر|اثبت العمر|اقل من \d+|عمره \d+)/,
+    policy: /(سياسه|سياسه الاستخدام|شروط|terms|policy|انتهاك)/,
+    notFound: /(مش لاقي الحساب|مش لاقيه الحساب|الحساب مش موجود|couldn.t find|couldnt find|not found|مش موجود)/,
+    notVerified: /(مش قادره تتاكد|مش قادر يتاكد|مش متاكد|couldn.t verify|couldnt verify|verify it.s you|مش قادره تاكد)/,
+    hold: /(تاخير امني|security hold|مؤجل|ماجل|قيد المراجعه|مراجعه امنيه|مستني رد)/,
+    recChanged: /(غيرت رقم الاسترداد|غيرت ايميل الاسترداد|رقم استرداد جديد|ايميل استرداد جديد|recovery (phone|email) changed|changed my recovery|لسه مغيره|من يومين غيرت)/,
+    newDevice: /(جهاز جديد|تليفون جديد|new device|new phone|جهاز مش معروف|unrecognized device|this device isn.t recognized)/,
+    block: /(محاولات كتير|محاولات كثيره|كترت المحاولات|تعذر اتمام|غير متاح نتيجه|اخفاق|too many attempts|too many failed|try again in a few hours|بضع ساعات)/,
+    netNo: /(مش وثقين|مش واثقين|غير موثوق|مش موثوق|untrusted|not trusted|doesn.t trust|doesnt trust)/,
+    netYes: /(شبكه معتاده|نفس الشبكه|شبكه البيت|same network|trusted network|home wi-?fi)/,
+    reset: /(اتفرمط|اتفرمت|فرمط|فرمت|فورمات|ضبط المصنع|رجعت ضبط|مسحت التليفون|مسحت الموبايل|مسحت الجهاز|اتمسح التليفون|اتمسح الموبايل|اتمسح الجهاز|الجهاز ضاع|ضاع الجهاز|فقدت الجهاز|factory reset|formatted|wiped|reset (my |the )?(phone|device|computer|laptop)|restored my phone|reinstalled|new phone|new device|تليفون جديد|موبايل جديد|جهاز جديد)/,
+    phoneLost: /(ضاع الموبايل|الموبايل ضاع|مش معايا الموبايل|مش معايا التليفون|مش معايا الرقم|فقدت الموبايل|lost my phone|phone is gone|no phone)/,
+    pwYes: /(معايا كلمه السر|معايا الباسورد|معايا الباص|فاكر الباسورد|فاكر كلمه السر|الباسورد فاكره|فاكره كويس|عارف الباسورد|الباسورد معايا|i know the password|i have the password|password is fine|remember (my |the )?password)/,
+    pwNo: /(نسيت الباسورد|نسيت كلمه السر|نسيت كلمه المرور|مش فاكر الباسورد|مش فاكر كلمه السر|باسورد غلط|كلمه السر غلط|forgot (my |the )?password|password is wrong)/,
+    noOther: /(مفيش طريقه تانيه|مفيش خيار تاني|مفيش وسيله تانيه|مفيش حاجه تانيه|مش ظاهر اصلا|مش ظاهر في البوابه|مش ظاهرلي حاجه|مفيش حاجه ظاهره|مفيش اي طريقه|no other option|no other way|nothing else|nothing shows|doesn.t show any)/,
+    someOther: /(فيه خيار تاني|فيه طريقه تانيه|فيه وسيله تانيه|في طريقه تانيه|other options|another option|فيه اختيارات)/,
+    onDevice: /(علي التليفون|علي الموبايل|علي الجهاز|علي اللاب|on my phone|on this device|on my device)/,
+    codeMissing: /(الكود مش واصل|مش واصل الكود|مش بترسل كود|الكود مش بيوصل|didn.t get the code|cant get the code|no code)/,
+    twoStep: /(التحقق بخطوتين|خطوتين|التحقق الثانوي|2sv|2fa|two.step|two step|two.factor|two factor)/,
+    demand: /(عايزاني|عاوزاني|عايز مني|بيطلب مني|بتطلب مني|مطلوب مني|لازم اجيب|محتاج اجيب|بيقولي اجيب|بتقولي اجيب|منتظرني|بيطلب|بتطلب|asks? (me )?for|asking (me )?for|wants me to|requires?|prompts? me)/,
+    neg: /(مفيش|مش معايا|مش معي|مش عندي|ضاع|اتمسح|بطل|مش متاح|مش شغال|مش فاكر|مش لاقي|لاغي|gone|lost|not available|don.t have|dont have|no longer|removed|not set up)/
+  };
+
+  /* Each method: how people name it, and what "gone" looks like for it. */
+  var STEPS = [
+    { key: 'passkey', re: /(passkey|باس كي|باسكي)/,
+      neg: /(مفيش|مش معايا|مش عندي|ضاع|اتمسح|مش موجود|مش متاح|لاغي|removed|no|without)\s*(ال)?(passkey|باس كي|باسكي)|(passkey|باس كي|باسكي)\s*(ضاع|اتمسح|مش موجود|مش متاح|مش شغال|مش بيفتح|مش بيشتغل|مش بيظهر|gone|lost|doesn.t work|not working)/ },
+    { key: 'security_key', re: /(مفتاح امان|security key|مفتاح حمايه)/, demand: true },
+    { key: 'authenticator', re: /(authenticator|تطبيق المصادقه|جوجل اوتنتيكيتور)/ },
+    { key: 'sms', re: /(sms|كود علي الرقم|رساله علي الرقم|text message|الموبايل بتاع التحقق|موبايل التحقق|رقم التحقق|تليفون التحقق|كود برساله)/ },
+    { key: 'prompt', re: /(google prompt|برومبت|الاشعار علي الموبايل)/ },
+    { key: 'backup_codes', re: /(رموز احتياطيه|اكواد احتياطيه|رموز استرداد|اكواد استرداد|backup code)/ },
+    { key: 'recovery_email', re: /(ايميل بديل|بريد بديل|ايميل الاسترداد|recovery email|ايميل تاني|الايميل التاني)/ },
+    { key: 'recovery_phone', re: /(رقم تاني|رقم بديل|رقم الاسترداد|recovery phone|الرقم المسجل)/ },
+    { key: 'recovery_contact', re: /(جهه اتصال|recovery contact|كود من شخص|اطلب كود من)/ },
+    { key: 'selfie', re: /(فيديو سيلفي|سيلفي|selfie video)/ },
+    { key: 'signed_in_device', re: /(لسه داخل|لسه مفتوح|فيه جهاز داخل|الجهاز لسه داخل|مفتوح علي التليفون|signed in|فيه تليفون داخل|لابتوب.*داخل)/ }
+  ];
+
+  function blank() {
+    var steps = {};
+    STEP_KEYS.forEach(function (k) { steps[k] = 'unknown'; });
+    return {
+      accountType: 'personal', status: 'unknown', disableReason: 'unknown', deleteAgeDays: null,
+      passwordKnown: 'unknown', steps: steps, deviceReset: 'unknown', phoneLost: 'unknown',
+      networkTrusted: 'unknown', attemptBlock: 'unknown', otherMethodsOffered: 'unknown',
+      holdSeen: 'unknown', notFound: 'unknown', notVerified: 'unknown', googleAsksFor: '',
+      recoveryChanged: 'unknown', newDevice: 'unknown',
+      deletedDate: '', disabledDate: '', birthdateDate: '', holdUntil: '', notes: '', signal: false
+    };
+  }
+
+  function daysAgo(n, now) {
+    return new Date(now.getTime() - n * 86400000).toISOString().slice(0, 10);
+  }
+
+  function relativeDays(t) {
+    var m;
+    if (/(امبارح|امس)/.test(t)) return 1;
+    if (/يومين/.test(t)) return 2;
+    if (/اسبوعين/.test(t)) return 14;
+    if (/شهرين/.test(t)) return 60;
+    if ((m = t.match(/من (\d+) (يوم|ايام)/)) || (m = t.match(/بقاله (\d+) (يوم|ايام)/)) || (m = t.match(/(\d+) (يوم|ايام) اللي فاتوا/))) return parseInt(m[1], 10);
+    if (/من اسبوع|بقاله اسبوع/.test(t)) return 7;
+    if ((m = t.match(/من (\d+) (اسبوع|اسابيع)/)) || (m = t.match(/بقاله (\d+) (اسبوع|اسابيع)/))) return 7 * parseInt(m[1], 10);
+    if (/من شهر|بقاله شهر/.test(t)) return 30;
+    if ((m = t.match(/من (\d+) (شهر|شهور)/)) || (m = t.match(/بقاله (\d+) (شهر|شهور)/))) return 30 * parseInt(m[1], 10);
+    return null;
+  }
+
+  /* A negation only counts when it sits right next to the thing it negates. */
+  function negBefore(t, idx) {
+    return RX.neg.test(t.slice(Math.max(0, idx - 14), idx));
+  }
+
+  function facts(text, now) {
+    now = now || new Date();
+    var t = norm(text);
+    var f = blank();
+    if (!t.trim()) return f;
+
+    f.signal = RX.workspace.test(t) || RX.child.test(t) || RX.deleted.test(t) || RX.disabled.test(t)
+      || RX.compromised.test(t) || RX.age.test(t) || RX.policy.test(t) || RX.notFound.test(t)
+      || RX.notVerified.test(t) || RX.hold.test(t) || RX.block.test(t) || RX.reset.test(t)
+      || RX.phoneLost.test(t) || RX.netNo.test(t) || RX.pwYes.test(t) || RX.pwNo.test(t)
+      || RX.noOther.test(t) || RX.codeMissing.test(t) || RX.twoStep.test(t) || RX.recChanged.test(t) || RX.newDevice.test(t)
+      || STEPS.some(function (x) { return x.re.test(t); });
+
+    if (RX.workspace.test(t)) f.accountType = 'workspace';
+    else if (RX.child.test(t)) f.accountType = 'child';
+
+    if (RX.deleted.test(t)) f.status = 'deleted';
+    if (RX.disabled.test(t)) { if (f.status !== 'deleted') f.status = 'disabled'; }
+    if (RX.compromised.test(t)) { if (f.status !== 'deleted') f.status = 'compromised'; }
+    if (RX.age.test(t)) f.disableReason = 'age';
+    if (RX.policy.test(t)) f.disableReason = 'policy';
+    if (RX.notFound.test(t)) f.notFound = 'yes';
+    if (RX.notVerified.test(t)) f.notVerified = 'yes';
+    if (RX.hold.test(t)) f.holdSeen = 'yes';
+    if (RX.recChanged.test(t)) f.recoveryChanged = 'yes';
+    if (RX.newDevice.test(t)) f.newDevice = 'yes';
+    if (RX.block.test(t)) f.attemptBlock = 'yes';
+    if (RX.reset.test(t)) f.deviceReset = 'yes';
+    else if (RX.onDevice.test(t) && /(passkey|باس كي|باسكي)/.test(t)) f.deviceReset = 'no';
+    if (RX.phoneLost.test(t)) f.phoneLost = 'yes';
+    if (RX.netNo.test(t)) f.networkTrusted = 'no';
+    else if (RX.netYes.test(t)) f.networkTrusted = 'yes';
+    if (RX.noOther.test(t)) f.otherMethodsOffered = 'none';
+    else if (RX.someOther.test(t)) f.otherMethodsOffered = 'some';
+    if (RX.pwYes.test(t)) f.passwordKnown = 'yes';
+    else if (RX.pwNo.test(t)) f.passwordKnown = 'no';
+
+    if (f.status === 'unknown' && !RX.deleted.test(t) && !RX.disabled.test(t) && !RX.compromised.test(t)
+        && (RX.pwNo.test(t) || RX.block.test(t) || RX.notVerified.test(t))) f.status = 'active';
+
+    STEPS.forEach(function (s) {
+      var m = s.re.exec(t);
+      if (!m) return;
+      var near = t.slice(Math.max(0, m.index - 35), m.index + m[0].length + 35);
+      if (s.demand && RX.demand.test(near)) { f.googleAsksFor = s.key; f.steps[s.key] = 'lost'; return; }
+      if (s.neg && s.neg.test(near)) { f.steps[s.key] = 'lost'; return; }
+      if (!s.neg && RX.neg.test(near) && negBefore(t, m.index)) { f.steps[s.key] = 'lost'; return; }
+      f.steps[s.key] = 'yes';
+    });
+
+    /* A passkey or authenticator on a device that was reset is no longer usable,
+       but the account still has it. Keep the fact, mark it gone. */
+    if (f.deviceReset === 'yes') {
+      ['passkey', 'authenticator', 'prompt'].forEach(function (k) {
+        if (f.steps[k] === 'yes') f.steps[k] = 'lost';
+      });
+    }
+    if (f.phoneLost === 'yes' && f.steps.sms === 'yes') f.steps.sms = 'lost';
+    if (RX.codeMissing.test(t) && f.steps.sms === 'unknown') f.steps.sms = 'lost';
+    /* "2SV was on that phone" with nothing named: the phone is the method. */
+    if (RX.twoStep.test(t) && !STEP_KEYS.some(function (k) { return f.steps[k] === 'yes' || f.steps[k] === 'lost'; })) {
+      f.steps.prompt = f.deviceReset === 'yes' ? 'lost' : 'unknown';
+    }
+
+    var rel = relativeDays(t);
+    if (rel !== null) {
+      f.deleteAgeDays = rel;
+      if (f.status === 'deleted') f.deletedDate = daysAgo(rel, now);
+      if (f.status === 'disabled') f.disabledDate = daysAgo(rel, now);
+      if (f.disableReason === 'age') f.birthdateDate = daysAgo(rel, now);
+    }
+    if (f.accountType === 'child' && f.disableReason === 'unknown') f.disableReason = 'age';
+    return f;
+  }
+
+  /* Which methods can actually be used right now. */
+  function usableSteps(f) {
+    var out = [];
+    STEP_KEYS.forEach(function (k) {
+      if (f.steps[k] !== 'yes') return;
+      if (DEVICE_BOUND[k] && f.deviceReset === 'yes') return;
+      if (k === 'sms' && f.phoneLost === 'yes') return;
+      out.push(k);
+    });
+    return out;
+  }
+
+  function heldSteps(f) {
+    var out = [];
+    STEP_KEYS.forEach(function (k) { if (f.steps[k] === 'yes' || f.steps[k] === 'lost') out.push(k); });
+    return out;
+  }
+
+  /* ---------------- the questions: one fact each ---------------- */
+
+  var QUESTIONS = {
+    status: {
+      ar: { q: 'الحساب شغال ولا معطّل/محذوف؟', why: 'الإجابة دي بتحدد الطريق كله.', opts: [['active', 'شغال'], ['disabled', 'معطّل'], ['deleted', 'محذوف'], ['unknown', 'مش متأكد']] },
+      en: { q: 'Is the account working, disabled, or deleted?', why: 'This answer decides the whole route.', opts: [['active', 'Working'], ['disabled', 'Disabled'], ['deleted', 'Deleted'], ['unknown', 'Not sure']] }
+    },
+    password: {
+      ar: { q: 'الباسورد معاك؟', why: 'لو معاك، المشكلة في الخطوة التانية بس.', opts: [['yes', 'معايا'], ['no', 'مش فاكرها']] },
+      en: { q: 'Do you know the password?', why: 'If you do, only the second step is in the way.', opts: [['yes', 'I know it'], ['no', 'I do not']] }
+    },
+    deviceReset: {
+      ar: { q: 'الجهاز اللي عليه الـ passkey لسه معاك؟', why: 'لو اتعمله فورمات أو ضاع، الـ passkey مش هيفتح.', opts: [['reset', 'لأ، اتعمله فورمات أو ضاع'], ['kept', 'أيوه، معايا'], ['unknown', 'مش عارف']] },
+      en: { q: 'Do you still have the device that holds the passkey?', why: 'If it was reset or lost, the passkey will not open anything.', opts: [['reset', 'No, it was reset or lost'], ['kept', 'Yes, I have it'], ['unknown', 'Not sure']] }
+    },
+    secondSteps: {
+      ar: { q: 'فيه أي طريقة تحقق تانية على الحساب؟', why: 'أي واحدة منها تعدّيك من غير استرداد.', opts: [['backup_codes', 'رموز احتياطية'], ['recovery_email', 'إيميل استرداد'], ['recovery_phone', 'رقم استرداد'], ['signed_in_device', 'جهاز لسه داخل'], ['none', 'مفيش حاجة تانية']] },
+      en: { q: 'Does the account have any other verification method?', why: 'Any one of them gets you in without recovery.', opts: [['backup_codes', 'Backup codes'], ['recovery_email', 'Recovery email'], ['recovery_phone', 'Recovery phone'], ['signed_in_device', 'A device still signed in'], ['none', 'Nothing else']] }
+    }
+  };
+
+  QUESTIONS.whichStep = {
+    ar: { q: 'جوجل بتطلب منك إيه بالظبط؟', why: 'كل وسيلة ليها خطوة جاية مختلفة.', opts: [['passkey', 'Passkey'], ['security_key', 'مفتاح أمان'], ['authenticator', 'Authenticator'], ['sms', 'كود SMS'], ['prompt', 'Google Prompt']] },
+    en: { q: 'What exactly is Google asking you for?', why: 'Each method has a different next step.', opts: [['passkey', 'Passkey'], ['security_key', 'Security key'], ['authenticator', 'Authenticator'], ['sms', 'SMS code'], ['prompt', 'Google prompt']] }
+  };
+  QUESTIONS.whichOther = {
+    ar: { q: 'إيه اللي ظاهر في «تجربة طريقة أخرى»؟', why: 'أي طريقة موجودة فيها تعدّيك من غير استرداد.', opts: [['none', 'مفيش أي حاجة تانية'], ['backup_codes', 'رموز احتياطية'], ['recovery_email', 'إيميل استرداد'], ['recovery_phone', 'رقم استرداد'], ['signed_in_device', 'جهاز لسه داخل']] },
+    en: { q: 'What is listed under "Try another way"?', why: 'Any method in that list gets you in without recovery.', opts: [['none', 'Nothing else'], ['backup_codes', 'Backup codes'], ['recovery_email', 'Recovery email'], ['recovery_phone', 'Recovery phone'], ['signed_in_device', 'A device still signed in']] }
+  };
+
+  /* ---------------- the screens people actually see ---------------- */
+
+  var GROUPS = {
+    signin: { ar: 'مش قادر تدخل', en: 'You cannot sign in' },
+    stopped: { ar: 'جوجل وقفت المحاولة', en: 'Google stopped the attempt' },
+    account: { ar: 'الحساب نفسه', en: 'The account itself' },
+    recovery: { ar: 'بعد ما بدأت الاسترداد', en: 'After recovery started' }
+  };
+
+  var SCREENS = [
+    { id: 'too_many', g: 'stopped',
+      ar: 'تعذّر إتمام محاولات كثيرة — جرّب بعد بضع ساعات',
+      en: 'Too many attempts — try again in a few hours',
+      apply: function (f) { f.attemptBlock = 'yes'; f.status = 'active'; } },
+    { id: 'not_verified', g: 'stopped',
+      ar: 'تعذّر التحقق من أن هذا الحساب ملك لك',
+      en: 'Google could not verify this account belongs to you',
+      apply: function (f) { f.notVerified = 'yes'; } },
+    { id: 'hold', g: 'stopped',
+      ar: 'طلبك قيد المراجعة / تأخير أمني',
+      en: 'Your request is under review / security hold',
+      apply: function (f) { f.holdSeen = 'yes'; } },
+    { id: 'wait_7d', g: 'stopped',
+      ar: 'غيّرت رقم أو إيميل الاسترداد قريب',
+      en: 'You changed the recovery phone or email recently',
+      apply: function (f) { f.recoveryChanged = 'yes'; } },
+    { id: 'account_not_found', g: 'stopped',
+      ar: 'مش لاقي حسابك — الحساب مش موجود',
+      en: 'Could not find your Google Account',
+      apply: function (f) { f.notFound = 'yes'; } },
+
+    { id: 'wrong_password', g: 'signin',
+      ar: 'باسورد غلط — من غير أي تحقق تاني',
+      en: 'Wrong password — with no second step',
+      apply: function (f) { f.passwordKnown = 'no'; f.status = 'active'; } },
+    { id: 'second_step', g: 'signin',
+      ar: 'خطوة تحقق تانية — جوجل بتطلب passkey أو مفتاح أو كود',
+      en: 'A second step — Google asks for a passkey, a key or a code',
+      ask: 'whichStep' },
+    { id: 'try_another', g: 'signin',
+      ar: '«تجربة طريقة أخرى» — إيه اللي ظاهر في القائمة؟',
+      en: '"Try another way" — what is in the list?',
+      ask: 'whichOther' },
+    { id: 'passkey_missing', g: 'signin',
+      ar: 'الـ passkey مش بيظهر خالص على الجهاز',
+      en: 'The passkey does not show up on the device at all',
+      apply: function (f) { f.steps.passkey = 'lost'; } },
+    { id: 'new_device', g: 'signin',
+      ar: 'جهاز جديد — جوجل بتتأكد إنه إنت',
+      en: 'A new device — Google wants to confirm it is you',
+      apply: function (f) { f.newDevice = 'yes'; f.status = 'active'; } },
+
+    { id: 'disabled', g: 'account',
+      ar: 'تم تعطيل حسابك',
+      en: 'Your account has been disabled',
+      apply: function (f) { f.status = 'disabled'; } },
+    { id: 'deleted', g: 'account',
+      ar: 'الحساب اتحذف',
+      en: 'The account was deleted',
+      apply: function (f) { f.status = 'deleted'; } },
+    { id: 'changed', g: 'account',
+      ar: 'تم تغيير معلومات الحساب',
+      en: 'Your account information was changed',
+      apply: function (f) { f.status = 'compromised'; } },
+    { id: 'workspace', g: 'account',
+      ar: 'حساب شغل أو مدرسة',
+      en: 'A work or school account',
+      apply: function (f) { f.accountType = 'workspace'; } },
+    { id: 'age', g: 'account',
+      ar: 'جوجل بتطلب تأكيد السن',
+      en: 'Google asks you to confirm your age',
+      apply: function (f) { f.disableReason = 'age'; f.status = 'disabled'; } },
+
+    { id: 'recovery_contact', g: 'recovery',
+      ar: 'جوجل بتقول اطلب كود من شخص وثّقته',
+      en: 'Google says to ask a trusted contact for a code',
+      apply: function (f) { f.steps.recovery_contact = 'yes'; } },
+    { id: 'selfie', g: 'recovery',
+      ar: 'جوجل بتطلب منك فيديو سيلفي',
+      en: 'Google asks for a selfie video',
+      apply: function (f) { f.steps.selfie = 'yes'; } }
+  ];
+
+  function applyScreen(f, id) {
+    var sc = null;
+    SCREENS.forEach(function (x) { if (x.id === id) sc = x; });
+    if (!sc) return null;
+    f.signal = true;
+    if (sc.apply) sc.apply(f);
+    return sc.ask || null;
+  }
+
+  function answer(f, qid, key) {
+    f.signal = true;
+    if (qid === 'status') {
+      if (key === 'unknown') f.status = 'unknown';
+      else f.status = key;
+    } else if (qid === 'password') {
+      f.passwordKnown = key;
+    } else if (qid === 'deviceReset') {
+      if (key === 'reset') { f.deviceReset = 'yes'; if (f.steps.passkey === 'yes') f.steps.passkey = 'lost'; }
+      else if (key === 'kept') { f.deviceReset = 'no'; if (f.steps.passkey === 'lost') f.steps.passkey = 'yes'; }
+      else f.deviceReset = 'unknown';
+    } else if (qid === 'whichStep') {
+      f.steps[key] = 'lost';
+    } else if (qid === 'whichOther') {
+      if (key === 'none') f.otherMethodsOffered = 'none';
+      else f.steps[key] = 'yes';
+    } else if (qid === 'secondSteps') {
+      if (key === 'none') f.otherMethodsOffered = 'none';
+      else f.steps[key] = 'yes';
+    }
+    return f;
+  }
+
+  /* ---------------- facts -> one state, or one question ---------------- */
+
+  function derive(f) {
+    if (!f.signal) return { question: 'status' };
+    if (f.accountType === 'workspace') return { state: 'workspace' };
+    if (f.status === 'deleted') return { state: (f.deleteAgeDays !== null && f.deleteAgeDays > 30) ? 'deleted_old' : 'deleted_recent' };
+    if (f.disableReason === 'age') return { state: 'age' };
+    if (f.status === 'disabled') return { state: f.disableReason === 'policy' ? 'disabled_policy' : 'disabled_unknown' };
+    if (f.notFound === 'yes') return { state: 'account_not_found' };
+    if (f.attemptBlock === 'yes') return { state: 'too_many', underlying: underlyingState(f) };
+    if (f.status === 'compromised') return { state: 'hacked' };
+    if (f.holdSeen === 'yes') return { state: 'hold' };
+    if (f.recoveryChanged === 'yes') return { state: 'wait_7d' };
+
+    var usable = usableSteps(f);
+    if (usable.length) return { state: 'factor_available', usable: usable };
+
+    var held = heldSteps(f);
+    if (f.notVerified === 'yes' && !held.length) return { state: 'not_verified' };
+
+    /* The account has a passkey and nothing usable: was it on a device that is gone? */
+    if (f.steps.passkey === 'yes' || f.steps.passkey === 'lost') {
+      if (f.deviceReset === 'unknown' && f.otherMethodsOffered !== 'some') return { question: 'deviceReset' };
+      return { state: 'passkey_lost' };
+    }
+    if (held.length) return { state: 'lost_2sv' };
+    if (f.otherMethodsOffered === 'none' && f.passwordKnown === 'unknown') return { question: 'whichStep' };
+    if (f.passwordKnown === 'no') return { state: 'password' };
+    if (f.newDevice === 'yes') return { question: 'secondSteps' };
+    if (f.passwordKnown === 'yes') return { question: 'secondSteps' };
+    if (f.status === 'active') return { question: 'password' };
+    return { question: 'status' };
+  }
+
+  function underlyingState(f) {
+    var usable = usableSteps(f);
+    if (usable.length) return 'factor_available';
+    if (f.steps.passkey === 'yes' || f.steps.passkey === 'lost') return 'passkey_lost';
+    if (heldSteps(f).length) return 'lost_2sv';
+    if (f.passwordKnown === 'no') return 'password';
+    return '';
+  }
+
+  function statusOf(f) {
+    var d = derive(f);
+    return d.state || 'question';
+  }
+
+  return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS };
+})();
+</script>
+<script id="gra-ui">
+(function () {
+  var I = window.GRA_INTAKE, R = window.GRA_RULES;
+  var $ = function (s) { return document.querySelector(s); };
+  var lang = 'ar';
+  var fields = null;
+  var lastParse = null;
+  var STORE = 'gra_status_v1';
+
+  var T = {
+    ar: {
+      askTitle: 'إيه اللي جوجل بتظهرهولك لما تحاول تدخل؟', orText: 'أو اكتب اللي بيحصلك بكلامك',
+      brandSub: 'حالة الحساب — بالكتابة', title: 'اكتب اللي بيحصلك', subtitle: 'وأنا أقولك الحالة، واللي هيحصل، والخطوة الجاية — في مكان واحد.',
+      placeholder: 'مثال: نسيت باسورد حسابي ومش معايا الموبايل اللي كان مسجل، وجربت كتير وGoogle بتقول مش قادرة تتأكد إني أنا',
+      go: 'اعرف الحالة', reset: 'مسح', pill: 'الحالة', kWill: 'اللي هيحصل', kWhen: 'الميعاد', kNext: 'الخطوة الجاية',
+      hint: 'متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.',
+      empty: 'لسه مفيش حاجة مكتوبة.', sumCorrect: 'ظبط الحالة لو فهمتها غلط', sumMore: 'التفاصيل والمصادر', sumAll: 'كل الحالات — وإيه اللي بيحصل في كل واحدة',
+      lProblem: 'المشكلة', lStatus: 'حالة الحساب', lError: 'آخر رسالة من Google', lFactors: 'اللي لسه معاك',
+      facts: 'فهمت من كلامك', routes: 'الطرق المحتملة', timers: 'المواعيد', notes: 'ملاحظات', warns: 'تحذيرات', src: 'المصادر الرسمية',
+      foot: 'أداة مساعدة مستقلة — مش تابعة لـ Google.', full: 'الصفحة الكاملة (كل الخيارات والخط الزمني)',
+      chips: ['نسيت الباسورد', 'مش معايا الموبايل بتاع التحقق', 'passkey على جهاز اتعمل له فورمات', 'جوجل بتقول محاولات كثيرة.. جرب بعد بضع ساعات', 'الحساب معطّل', 'الحساب اتحذف من كام يوم', 'حد غيّر بيانات حسابي', 'Google بتقول مش قادرة تتأكد إني أنا']
+    },
+    en: {
+      askTitle: 'What does Google show you when you try to sign in?', orText: 'Or type what is happening in your own words',
+      brandSub: 'Account state — by typing', title: 'Type what is happening', subtitle: 'You get the state, what will happen, and the next step — in one place.',
+      placeholder: 'Example: I forgot my password, the phone that had the code is gone, I tried many times and Google says it cannot verify it is me',
+      go: 'Show the state', reset: 'Clear', pill: 'State', kWill: 'What will happen', kWhen: 'Timing', kNext: 'Next step',
+      hint: 'Do not type passwords, verification codes or card numbers. This text stays in your browser only.',
+      empty: 'Nothing typed yet.', sumCorrect: 'Correct it if I read it wrong', sumMore: 'Details and sources', sumAll: 'All states — and what happens in each',
+      lProblem: 'Problem', lStatus: 'Account state', lError: 'Last Google message', lFactors: 'What you still have',
+      facts: 'Read from your text', routes: 'Possible routes', timers: 'Timing', notes: 'Notes', warns: 'Warnings', src: 'Official sources',
+      foot: 'Independent helper — not affiliated with Google.', full: 'Full page (every option and the timeline)',
+      chips: ['I forgot my password', 'The 2SV phone is gone', 'My passkey was on a reset phone', 'Google says too many attempts, try again in a few hours', 'My account is disabled', 'My account was deleted a few days ago', 'Someone changed my account info', 'Google says it cannot verify it is me']
+    }
+  };
+
+  var STATE_NAMES = {
+    workspace: { ar: 'حساب مؤسسة', en: 'Organization account' },
+    deleted_recent: { ar: 'حساب محذوف حديثًا', en: 'Recently deleted' },
+    deleted_old: { ar: 'حساب محذوف من فترة', en: 'Older deletion' },
+    age: { ar: 'تعطيل بسبب السن', en: 'Age disablement' },
+    disabled_policy: { ar: 'تعطيل بسبب السياسات', en: 'Policy disablement' },
+    disabled_unknown: { ar: 'حساب معطّل', en: 'Disabled account' },
+    hold: { ar: 'تأخير أمني', en: 'Security hold' },
+    wait_7d: { ar: 'استنى 7 أيام', en: 'Wait 7 days' },
+    too_many: { ar: 'محاولات كتير', en: 'Too many attempts' },
+    account_not_found: { ar: 'الحساب مش موجود', en: 'Account not found' },
+    hacked: { ar: 'حساب مخترق', en: 'Compromised account' },
+    passkey_lost: { ar: 'باسكي راح مع فورمات الجهاز', en: 'Passkey lost with a reset device' },
+    lost_2sv: { ar: 'فقدان التحقق بخطوتين', en: 'Lost 2-Step Verification' },
+    not_verified: { ar: 'Google مش قادرة تتأكد', en: 'Google could not verify' },
+    factor_available: { ar: 'وسيلة دخول متاحة', en: 'A way in is available' },
+    password: { ar: 'نسيان الباسورد', en: 'Forgotten password' },
+  };
+
+  var STATES = {
+    password: { tone: 'ok', link: 'https://support.google.com/accounts/answer/7682439',
+      ar: { head: 'نسيت الباسورد — والحساب مش متعطّل', now: 'مفيش حاجة في كلامك بتقول إن الحساب متعطّل.', will: 'الاسترداد بيسأل أسئلة عن الحساب، والغلط مش بيقفل العملية.', when: 'غالبًا بيخلص في نفس الجلسة.', next: 'ابدأ استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتستخدمهم عادة.' },
+      en: { head: 'Forgotten password — the account is not disabled', now: 'Nothing you wrote says the account is disabled.', will: 'Recovery asks questions about the account, and a wrong answer does not end the process.', when: 'Usually in the same session.', next: 'Start account recovery from the device, browser and network you normally use.' } },
+    factor_available: { tone: 'ok', link: 'https://myaccount.google.com/security',
+      ar: { head: 'فيه وسيلة لسه معاك', now: 'فيه جهاز لسه داخل أو وسيلة تحقق متاحة.', will: 'ده أسرع طريق للدخول، من غير استرداد.', when: 'دلوقتي.', next: 'ادخل من الوسيلة دي وغيّر الباسورد من إعدادات الأمان.' },
+      en: { head: 'You still have a way in', now: 'A device is still signed in, or a verification method is available.', will: 'That is the fastest route in, with no recovery.', when: 'Now.', next: 'Sign in with it and change the password from security settings.' } },
+    lost_2sv: { tone: 'warn', link: 'https://support.google.com/accounts/answer/185834',
+      ar: { head: 'المشكلة في الخطوة التانية مش الباسورد', now: 'محتاج تحقق تاني ومفيش وسيلة متاحة دلوقتي.', will: 'مفيش وسيلة بديلة، فجوجل بتقول التحقق ممكن ياخد من 3 لـ 5 أيام عمل.', when: 'من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.', next: 'جرّب من جهاز معتاد، وشوف أي وسيلة تانية (جهاز داخل، رمز احتياطي، مفتاح).' },
+      en: { head: 'The block is the second step, not the password', now: 'A second step is required and no method is available right now.', will: 'With no other second step, Google says verification can take 3 to 5 business days.', when: '3 to 5 business days — an official estimate, not a guaranteed date.', next: 'Try from a familiar device and check for any alternative (a signed-in device, a backup code, a key).' } },
+    passkey_lost: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
+      ar: { head: 'الـ passkey راح مع الجهاز — والخطوة التانية مقفولة', now: 'الباسورد معاك، واللي واقفك هو التحقق التاني: الـ passkey كان على الجهاز اللي اتعمل له فورمات، و«Try another way» مفيهوش طريقة تانية، وجوجل كمان مش واثقة في الشبكة.', will: 'مفيش طريقة تانية تعدّيك، فالطريق هو استرداد الحساب. جوجل بتقول ممكن ياخد من 3 لـ 5 أيام عمل، ومفيش ضمان إنه ينجح.', when: 'من 3 لـ 5 أيام عمل من بداية الاسترداد — تقدير، مش ميعاد مضمون.', next: 'جرّب الأول من جهاز أو شبكة اعتدت تدخل منهم (لابتوب قديم، واي فاي البيت). لو مش نافع، ابدأ استرداد الحساب.' },
+      en: { head: 'The passkey went with the device — the second step is blocked', now: 'You know the password. The block is the second step: the passkey lived on the device that was reset, "Try another way" shows no other method, and Google does not trust the network either.', will: 'No other method will let you in, so the route is account recovery. Google says it can take 3 to 5 business days, and success is not guaranteed.', when: '3 to 5 business days from when recovery starts — an estimate, not a guaranteed date.', next: 'First try from a device or network you normally sign in from (an old laptop, your home Wi-Fi). If that fails, start account recovery.' } },
+    too_many: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7299973',
+      ar: { head: 'الاسترداد مقفول مؤقتًا بعد محاولات كتير', now: 'جوجل بتقول: «غير متاح نتيجة إخفاق العديد من المحاولات — جرّب تاني بعد بضع ساعات».', will: 'ده بلوك مؤقت، مش حكم نهائي على الحساب. أي محاولة قبل ما المدة تعدّي بترجّعك لنفس الرسالة.', when: 'بضع ساعات — مفيش مدة رسمية معلنة.', next: 'سيبها كام ساعة من غير محاولات، وارجع من نفس الجهاز والمتصفح والشبكة.' },
+      en: { head: 'Recovery is paused after too many attempts', now: 'Google says the option is unavailable because of many failed attempts, and asks you to try again in a few hours.', will: 'This is a temporary block, not a verdict on the account. Any attempt before the wait ends lands you on the same message.', when: 'A few hours — no official duration is published.', next: 'Leave it for a few hours without attempts, then come back from the same device, browser and network.' } },
+    wait_7d: { tone: 'warn', link: 'https://support.google.com/accounts/answer/183723',
+      ar: { head: 'لسه بدري — استنى 7 أيام', now: 'معلومات الاسترداد اتغيرت قريب.', will: 'جوجل بتبعت الرموز على المعلومات القديمة 7 أيام، والرقم الجديد ممكن ياخد لحد 7 أيام يفعّل.', when: 'لحد 7 أيام من تاريخ التغيير.', next: 'استنى المدة، وبعدها جرّب من جهاز وشبكة اعتدت تدخل منهم.' },
+      en: { head: 'Not yet — wait 7 days', now: 'The recovery information changed recently.', will: 'Google keeps sending codes to the old details for 7 days, and a new recovery phone can take up to 7 days to take effect.', when: 'Up to 7 days from the change.', next: 'Wait it out, then try from a device and network you normally use.' } },
+    hold: { tone: 'warn', link: 'https://support.google.com/accounts/answer/9412469',
+      ar: { head: 'فيه تأخير أمني (Security Hold)', now: 'جوجل أوقفت طلب الاسترداد لحد ما تراجع الحساب.', will: 'التأخير ممكن يكون ساعات أو أيام.', when: 'الميعاد اللي جوجل عرضته هو المرجع — مفيش مدة ثابتة.', next: 'استنى الميعاد ده من غير محاولات جديدة.' },
+      en: { head: 'A security hold is active', now: 'Google paused the recovery request while it reviews the account.', will: 'A hold can last hours or days.', when: 'The deadline Google showed is the reference — there is no fixed duration.', next: 'Wait for that deadline without new attempts.' } },
+    not_verified: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7682439',
+      ar: { head: 'جوجل مش قادرة تتأكد إنه إنت', now: 'الإجابات مش مطابقة كفاية، وده مش معناه إن الحساب خلص.', will: 'تقدر تجرب تاني، والغلط مش بيقفل العملية.', when: 'مفيش ميعاد.', next: 'ارجع للاسترداد من جهاز ومتصفح وشبكة معتادين، واكتب بيانات أقدم وأدق.' },
+      en: { head: 'Google could not verify it is you', now: 'The answers did not match well enough — that is not the end of the account.', will: 'You can try again, and wrong answers do not end the process.', when: 'No deadline.', next: 'Retry from a device, browser and network you normally use, and give older, more exact details.' } },
+    account_not_found: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7682439',
+      ar: { head: 'جوجل مش لاقية الحساب', now: 'الرسالة دي مش دليل إن الحساب اتحذف.', will: 'غالبًا الإيميل مكتوب غلط، أو مش حساب جوجل أصلًا.', when: 'مفيش ميعاد — دي مشكلة إدخال.', next: 'اتأكد من الإيميل حرف بحرف، وجرّب من صفحة تسجيل الدخول.' },
+      en: { head: 'Google cannot find the account', now: 'This message is not proof the account was deleted.', will: 'Usually the address is mistyped, or it is not a Google account at all.', when: 'No timing — this is an input problem.', next: 'Check the address character by character and try from the sign-in page.' } },
+    hacked: { tone: 'danger', link: 'https://support.google.com/accounts/answer/6294825',
+      ar: { head: 'حد تاني متحكم في الحساب', now: 'بيانات أو وسائل استرداد اتغيرت من غيرك.', will: 'الطريق هو استرداد حساب مخترق، وبعده مراجعة الأجهزة ووسائل الاسترداد.', when: 'لو ظهر إشعار بوسيلة دخول مريبة، عندك 30 يوم من تاريخه تأكدها.', next: 'افتح صفحة الحساب المخترق وابدأ الاسترداد.' },
+      en: { head: 'Someone else controls the account', now: 'Account details or recovery methods changed without you.', will: 'Use the hacked-account recovery route, then review devices and recovery methods.', when: 'If Google warned about a suspicious sign-in method, you have 30 days from that warning to confirm it.', next: 'Open the hacked account page and start recovery.' } },
+    deleted_recent: { tone: 'warn', link: 'https://support.google.com/accounts/answer/6236295',
+      ar: { head: 'الحساب محذوف — والفرصة لسه موجودة', now: 'الحذف حصل قريب.', will: 'الحساب المحذوف حديثًا ممكن يترجع لو دخلت فلو الاسترداد بسرعة. مفيش مدة مضمونة.', when: 'مفيش مدة مضمونة — كل يوم بيقلل الفرصة.', next: 'افتح صفحة استرداد الحساب المحذوف وجرّب.' },
+      en: { head: 'The account is deleted — there is still a chance', now: 'The deletion is recent.', will: 'A recently deleted account may be recoverable if you go through the deleted-account flow quickly. No window is guaranteed.', when: 'No guaranteed window — every day lowers the chance.', next: 'Open the recently deleted account page and try.' } },
+    deleted_old: { tone: 'danger', link: 'https://support.google.com/accounts/answer/6236295',
+      ar: { head: 'الحساب محذوف من فترة', now: 'الحذف عدّى 30 يوم.', will: 'ممكن ميرجعش، ومفيش ضمان.', when: 'مفيش مدة مضمونة.', next: 'جرّب الفلو الرسمي مرة واحدة، ومتبنيش عليه حاجة مهمة.' },
+      en: { head: 'The account was deleted a while ago', now: 'The deletion is older than 30 days.', will: 'It may not be recoverable, and there is no guarantee.', when: 'No guaranteed window.', next: 'Try the official flow once, and do not depend on it.' } },
+    disabled_unknown: { tone: 'danger', link: 'https://support.google.com/accounts/answer/40695',
+      ar: { head: 'الحساب متعطّل', now: 'التعطيل مش مشكلة باسورد.', will: 'الطريق هو الصفحة اللي ظهرتلك: السبب، وبعده الاستئناف لو موجود.', when: 'على حسب رد جوجل.', next: 'افتح الصفحة اللي ظهرتلك واقرأ السبب بالظبط.' },
+      en: { head: 'The account is disabled', now: 'A disablement is not a password problem.', will: 'The route is the page Google showed: the reason, then the appeal if offered.', when: 'Whatever Google replies.', next: 'Open the page you saw and read the exact reason.' } },
+    disabled_policy: { tone: 'danger', link: 'https://support.google.com/accounts/answer/40695',
+      ar: { head: 'الحساب متعطّل بسبب السياسات', now: 'التعطيل مش مشكلة باسورد، فمش هيتحل باسترداد الحساب.', will: 'الطريق هو الاستئناف أو السبب المكتوب في صفحة التعطيل.', when: 'على حسب رد جوجل.', next: 'اقرأ السبب واستخدم زرار الاستئناف لو موجود.' },
+      en: { head: 'The account is disabled over policy', now: 'This is not a password problem, so recovery will not clear it.', will: 'The route is the appeal, or the reason printed on the disabled page.', when: 'Whatever Google replies.', next: 'Read the reason and use the appeal button if it is there.' } },
+    age: { tone: 'warn', link: 'https://support.google.com/accounts/answer/1333913',
+      ar: { head: 'الحساب متعطّل بسبب السن', now: 'جوجل عايزة تتأكد من السن أو من إشراف ولي الأمر.', will: 'عندك 14 يوم من إدخال تاريخ الميلاد، ولو الحساب فضل معطّل بياناته بتتحذف بعد 30 يوم.', when: 'محتاج تاريخ الميلاد وتاريخ التعطيل — سيبهم في «ظبط الحالة».', next: 'استخدم وسيلة إثبات السن اللي جوجل عرضتها (هوية أو بطاقة). متبعتش مستندات على الإيميل.' },
+      en: { head: 'The account is disabled over age', now: 'Google needs your age verified, or parent supervision set up.', will: 'You get 14 days from the birthdate entry, and if the account stays disabled its information is deleted 30 days after disablement.', when: 'Add the birthdate and disablement dates under "Correct it".', next: 'Use the age method Google shows (ID or card). Never email documents.' } },
+    workspace: { tone: 'neutral', link: 'https://support.google.com/accounts/answer/7682439',
+      ar: { head: 'الحساب تابع لشركة أو مدرسة', now: 'الأدمن بتاع المؤسسة هو اللي بيتحكم في الحساب.', will: 'الرجوع بيحصل عن طريق الأدمن، مش من استرداد جوجل.', when: 'على حسب الأدمن — مفيش ميعاد من جوجل.', next: 'كلّم الـ IT أو الأدمن واطلب إعادة تعيين الباسورد.' },
+      en: { head: 'This is a work or school account', now: 'The organization administrator controls this account.', will: 'Access comes back through the administrator, not Google recovery.', when: 'Whatever the administrator sets — Google gives no date.', next: 'Contact your IT administrator and ask for a password reset.' } },
+  };
+
+  var STATE_SOURCES = {
+    password: ['REC-001', 'REC-002'],
+    factor_available: ['REC-002'],
+    lost_2sv: ['2SV-001', 'REC-002'],
+    passkey_lost: ['2SV-001', 'REC-002'],
+    too_many: ['REC-001', 'REC-002'],
+    hold: ['HOLD-001'],
+    wait_7d: ['REC-005'],
+    not_verified: ['REC-001', 'REC-002'],
+    account_not_found: ['REC-001'],
+    hacked: ['HACK-001', 'HACK-002'],
+    deleted_recent: ['REC-003'],
+    deleted_old: ['REC-003'],
+    disabled_unknown: [],
+    disabled_policy: [],
+    age: ['AGE-001', 'AGE-002'],
+    workspace: ['REC-001']
+  };
+  var STATE_LINKS = {
+    passkey_lost: [
+      { href: 'https://support.google.com/accounts/answer/13548313', ar: 'Sign in with a passkey — الصفحة الرسمية', en: 'Sign in with a passkey — official page' },
+      { href: 'https://accounts.google.com/signin/recovery', ar: 'صفحة استرداد الحساب', en: 'Account recovery page' }
+    ],
+    too_many: [
+      { href: 'https://accounts.google.com/signin/recovery', ar: 'صفحة استرداد الحساب', en: 'Account recovery page' }
+    ],
+    disabled_unknown: [
+      { href: 'https://support.google.com/accounts/answer/40695', ar: 'الحساب المعطّل — الصفحة الرسمية', en: 'Disabled account — official page' }
+    ],
+    disabled_policy: [
+      { href: 'https://support.google.com/accounts/answer/40695', ar: 'الحساب المعطّل — الصفحة الرسمية', en: 'Disabled account — official page' }
+    ],
+    age: [
+      { href: 'https://support.google.com/accounts/answer/1333913', ar: 'متطلبات السن — الصفحة الرسمية', en: 'Age requirements — official page' }
+    ],
+    deleted_recent: [
+      { href: 'https://support.google.com/accounts/answer/6236295', ar: 'استرداد حساب محذوف — الصفحة الرسمية', en: 'Recently deleted account — official page' }
+    ],
+    deleted_old: [
+      { href: 'https://support.google.com/accounts/answer/6236295', ar: 'استرداد حساب محذوف — الصفحة الرسمية', en: 'Recently deleted account — official page' }
+    ]
+  };
+
+  var EXTRAS = {
+    too_many: {
+      ar: { title: 'اللي يهمك تعرفه هنا', items: [
+        'خيار إرسال كود على نفس الجيميل اللي بتحاول تسترده مش هيفيدك إلا لو تقدر تفتح الجيميل ده من جهاز تاني لسه داخل بالحساب، أو من تطبيق بريد عليه الحساب.',
+        '«تجربة طريقة أخرى» مش بتلغي البلوك — بترجعك للاختيارات التانية.',
+        'لو المشكلة الأصلية إن الـ passkey راح مع فورمات الجهاز، أو مفيش وسيلة تانية: بعد ما البلوك يعدّي، الطريق هو استرداد الحساب (3 لـ 5 أيام عمل).',
+        'لما ترجع، استخدم نفس الجهاز والمتصفح والشبكة اللي بتدخل منهم عادة — جوجل بتوصي بكده.'
+      ] },
+      en: { title: 'What matters here', items: [
+        'The option to send a code to the same Gmail you are trying to recover only helps if you can open that inbox from another device still signed in to the account, or from a mail app that has it.',
+        '"Try another way" does not lift the block — it takes you back to the other sign-in choices.',
+        'If the original problem is a passkey lost with a reset device, or no other method: once the block clears, the route is account recovery (3 to 5 business days).',
+        'When you come back, use the device, browser and network you normally sign in from — Google recommends this.'
+      ] }
+    },
+    passkey_lost: {
+      ar: { title: 'اللي بيساعد في استرداد الحساب', items: [
+        'استخدم جهاز ومتصفح ومكان اعتدت تدخل منهم — جوجل بتوصي بكده.',
+        'جاوب على أكبر عدد من الأسئلة؛ الإجابة الغلط مش بتخرجك من العملية.',
+        'لو اتسألت عن آخر باسورد فاكره، اكتب الأحدث، وبعده اللي قبله.',
+        'اكتب إيميل تقدر تفتحه دلوقتي (إيميل استرداد أو إيميل بديل).',
+        'لو الـ passkey متزامن في Google Password Manager، أي جهاز تاني لسه داخل بالحساب ممكن يعرضه — جوجل بتحسب «passkey على جهاز تاني» من وسايل الدخول.',
+        'بص في الـ Spam على رسالة بعنوان "Your Google support inquiry".',
+        'مفيش زرار بيتخطى التحقق التاني، ومفيش مدة مضمونة.'
+      ] },
+      en: { title: 'What helps in account recovery', items: [
+        'Use a device, browser and place you normally sign in from — Google recommends this.',
+        'Answer as many questions as you can; a wrong answer does not end the process.',
+        'If asked for your last password, enter the most recent one you remember, then an older one.',
+        'Enter an email you can open right now (a recovery or alternate email).',
+        'If the passkey is synced in Google Password Manager, any device still signed in to the account can offer it — Google lists "a passkey created on another device" as a way in.',
+        'Check spam for a message titled "Your Google support inquiry".',
+        'There is no button that skips the second step, and no guaranteed timeline.'
+      ] }
+    }
+  };
+
+  function el(id) { return document.getElementById(id); }
+  function fmtDate(iso) { try { return new Date(iso + 'T12:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return iso; } }
+
+  function whenFor(key, f) {
+    var s = STATES[key][lang];
+    if (key === 'age') {
+      var bits = [];
+      if (f.birthdateDate) bits.push((lang === 'ar' ? 'آخر يوم لإثبات السن: ' : 'Age deadline: ') + fmtDate(addDays(f.birthdateDate, 14)));
+      if (f.disabledDate) bits.push((lang === 'ar' ? 'بداية حذف البيانات: ' : 'Data deletion starts: ') + fmtDate(addDays(f.disabledDate, 30)));
+      return bits.length ? bits.join(' · ') : s.when;
+    }
+    if (key === 'hold' && f.holdUntil) return (lang === 'ar' ? 'الميعاد اللي Google عرضته: ' : 'Deadline Google showed: ') + String(f.holdUntil).replace('T', ' ');
+    return s.when;
+  }
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+
+  var STEP_LABELS = {
+    passkey: ['Passkey', 'Passkey'],
+    security_key: ['مفتاح أمان', 'Security key'],
+    authenticator: ['Authenticator', 'Authenticator'],
+    sms: ['كود SMS', 'SMS code'],
+    prompt: ['Google Prompt', 'Google Prompt'],
+    backup_codes: ['رموز احتياطية', 'Backup codes'],
+    recovery_email: ['إيميل استرداد', 'Recovery email'],
+    recovery_phone: ['رقم استرداد', 'Recovery phone'],
+    recovery_contact: ['جهة اتصال', 'Recovery contact'],
+    selfie: ['فيديو سيلفي', 'Selfie video'],
+    signed_in_device: ['جهاز لسه داخل', 'A device still signed in']
+  };
+
+  function factList(f) {
+    var out = [];
+    var L = function (p) { return p[lang === 'ar' ? 0 : 1]; };
+    var st = { active: ['الحساب شغال', 'Account active'], disabled: ['الحساب معطّل', 'Disabled'], deleted: ['محذوف', 'Deleted'], compromised: ['متحكم فيه حد تاني', 'Compromised'] };
+    if (st[f.status]) out.push(L(st[f.status]));
+    if (f.passwordKnown === 'yes') out.push(lang === 'ar' ? 'الباسورد معاك' : 'Password known');
+    if (f.passwordKnown === 'no') out.push(lang === 'ar' ? 'الباسورد مش معاك' : 'Password not known');
+    I.STEP_KEYS.forEach(function (k) {
+      if (f.steps[k] === 'yes') out.push(L(STEP_LABELS[k]));
+      else if (f.steps[k] === 'lost') out.push(L(STEP_LABELS[k]) + (lang === 'ar' ? ' — ضايع/مش متاح' : ' — gone'));
+    });
+    if (f.deviceReset === 'yes') out.push(lang === 'ar' ? 'الجهاز اتعمل له فورمات/اتغير' : 'Device reset or replaced');
+    if (f.networkTrusted === 'no') out.push(lang === 'ar' ? 'الشبكة مش موثوقة عند جوجل' : 'Network not trusted by Google');
+    if (f.attemptBlock === 'yes') out.push(lang === 'ar' ? 'بلوك محاولات كتير' : 'Too-many-attempts block');
+    if (f.otherMethodsOffered === 'none') out.push(lang === 'ar' ? 'Try another way مفيهوش حاجة' : 'Try another way shows nothing');
+    if (f.holdSeen === 'yes') out.push(lang === 'ar' ? 'تأخير أمني' : 'Security hold');
+    if (f.accountType === 'workspace') out.push(lang === 'ar' ? 'حساب مؤسسة' : 'Organization account');
+    if (f.accountType === 'child') out.push(lang === 'ar' ? 'حساب طفل' : 'Child account');
+    if (f.deletedDate) out.push((lang === 'ar' ? 'الحذف: ' : 'Deleted: ') + f.deletedDate);
+    if (f.disabledDate) out.push((lang === 'ar' ? 'التعطيل: ' : 'Disabled: ') + f.disabledDate);
+    if (f.birthdateDate) out.push((lang === 'ar' ? 'تاريخ الميلاد اتسجل: ' : 'Birthdate entered: ') + f.birthdateDate);
+    return out;
+  }
+
+  function render() {
+    var t = T[lang];
+    el('brandSub').textContent = t.brandSub;
+    el('askTitle').textContent = t.askTitle;
+    el('orText').textContent = t.orText;
+    el('title').textContent = t.title;
+    el('subtitle').textContent = t.subtitle;
+    el('q').placeholder = t.placeholder;
+    el('go').textContent = t.go;
+    el('reset').textContent = t.reset;
+    el('hint').textContent = t.hint;
+    el('emptyState').textContent = t.empty;
+    el('sumCorrect').textContent = t.sumCorrect;
+    el('sumMore').textContent = t.sumMore;
+    el('sumAll').textContent = t.sumAll;
+    el('kWill').textContent = t.kWill;
+    el('kWhen').textContent = t.kWhen;
+    el('kNext').textContent = t.kNext;
+    el('lStatus').textContent = t.lStatus;
+    el('lError').textContent = t.lError;
+    el('lFactors').textContent = t.lFactors;
+    el('footNote').textContent = t.foot;
+    el('footFull').textContent = t.full;
+    el('pill').textContent = t.pill;
+    el('langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    el('chips').innerHTML = '';
+    t.chips.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = c;
+      b.onclick = function () { var q = el('q'); q.value = q.value ? q.value + '، ' + c : c; update(); };
+      el('chips').appendChild(b);
+    });
+
+    renderScreens();
+    renderAllStates();
+    if (fields) draw();
+  }
+
+  function renderAllStates() {
+    var box = el('allStates');
+    box.innerHTML = '';
+    Object.keys(STATES).forEach(function (k) {
+      var row = document.createElement('div');
+      row.style.margin = '0 0 9px';
+      var b = document.createElement('b');
+      b.textContent = STATE_NAMES[k][lang];
+      row.appendChild(b);
+      row.appendChild(document.createTextNode(' — ' + STATES[k][lang].will));
+      box.appendChild(row);
+    });
+  }
+
+  function update() {
+    var text = el('q').value.trim();
+    try { localStorage.setItem(STORE, JSON.stringify({ text: text, lang: lang })); } catch (e) {}
+    if (!text) { fields = null; pending = null; el('out').hidden = true; el('emptyState').hidden = false; return; }
+    pending = null; picked = '';
+    renderScreens();
+    fields = I.facts(text);
+    el('emptyState').hidden = true;
+    el('out').hidden = false;
+    draw();
+  }
+
+  var pending = null;
+  var picked = '';
+
+  function renderScreens() {
+    var box = el('screens');
+    box.innerHTML = '';
+    box.className = picked ? 'screens collapsed' : 'screens';
+    if (picked) {
+      var cur = null;
+      I.SCREENS.forEach(function (x) { if (x.id === picked) cur = x; });
+      if (cur) {
+        var cb = document.createElement('button');
+        cb.type = 'button'; cb.className = 'screen current'; cb.setAttribute('aria-pressed', 'true');
+        var cd = document.createElement('span'); cd.className = 'dot';
+        var ct = document.createElement('span'); ct.textContent = cur[lang];
+        cb.appendChild(cd); cb.appendChild(ct);
+        box.appendChild(cb);
+        var ch = document.createElement('button');
+        ch.type = 'button'; ch.className = 'screen change';
+        ch.textContent = lang === 'ar' ? 'مش ده اللي ظاهر؟ غيّر الحالة' : 'Not this one? Change it';
+        ch.onclick = function () { picked = ''; renderScreens(); };
+        box.appendChild(ch);
+      }
+      return;
+    }
+    ['signin', 'stopped', 'account', 'recovery'].forEach(function (g) {
+      var items = I.SCREENS.filter(function (x) { return x.g === g; });
+      if (!items.length) return;
+      var h = document.createElement('div');
+      h.className = 'group';
+      h.textContent = I.GROUPS[g][lang];
+      box.appendChild(h);
+      items.forEach(function (sc) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'screen';
+        b.setAttribute('aria-pressed', 'false');
+        var dot = document.createElement('span'); dot.className = 'dot';
+        var tx = document.createElement('span'); tx.textContent = sc[lang];
+        b.appendChild(dot); b.appendChild(tx);
+        b.onclick = function () { pickScreen(sc.id); };
+        box.appendChild(b);
+      });
+    });
+  }
+
+  function pickScreen(id) {
+    fields = I.blank();
+    picked = id;
+    pending = I.applyScreen(fields, id);
+    el('q').value = '';
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    el('emptyState').hidden = true;
+    el('out').hidden = false;
+    renderScreens();
+    draw();
+    try { el('card').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+  }
+
+  function draw() {
+    if (pending) return drawQuestion(pending);
+    var d = I.derive(fields);
+    el('answers').innerHTML = '';
+    if (d.question) return drawQuestion(d.question);
+    drawState(d.state, d);
+  }
+
+  function drawQuestion(qid) {
+    var q = I.QUESTIONS[qid][lang];
+    el('card').setAttribute('data-tone', 'neutral');
+    el('stateName').textContent = lang === 'ar' ? 'سؤال واحد' : 'One question';
+    el('head').textContent = q.q;
+    el('now').textContent = q.why;
+    el('will').textContent = lang === 'ar' ? 'الإجابة بتحدد الحالة والخطوة الجاية.' : 'The answer sets the state and the next step.';
+    el('when').textContent = '—';
+    el('next').textContent = '—';
+    el('kWill').textContent = T[lang].kWill;
+    el('kWhen').textContent = T[lang].kWhen;
+    el('kNext').textContent = T[lang].kNext;
+    var rows = document.querySelectorAll('.row.when, .row.next');
+    for (var ri = 0; ri < rows.length; ri++) rows[ri].style.display = 'none';
+    var box = el('answers');
+    q.opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o[1];
+      b.onclick = function () { I.answer(fields, qid, o[0]); pending = null; draw(); };
+      box.appendChild(b);
+    });
+    renderFacts();
+  }
+
+  function drawState(key, d) {
+    var rows = document.querySelectorAll('.row.when, .row.next');
+    for (var ri = 0; ri < rows.length; ri++) rows[ri].style.display = '';
+    var st = STATES[key];
+    var s = st[lang];
+    el('card').setAttribute('data-tone', st.tone);
+    el('stateName').textContent = STATE_NAMES[key][lang];
+    el('head').textContent = s.head;
+    el('now').textContent = s.now;
+    el('will').textContent = s.will;
+    el('when').textContent = whenFor(key, fields);
+    el('next').innerHTML = '';
+    el('next').appendChild(document.createTextNode(s.next));
+    if (st.link) {
+      el('next').appendChild(document.createElement('br'));
+      var a = document.createElement('a');
+      a.href = st.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = lang === 'ar' ? 'الصفحة الرسمية ↗' : 'Official page ↗';
+      el('next').appendChild(a);
+    }
+
+    renderFacts();
+    syncControls();
+    renderFactorToggles();
+    drawDetails();
+  }
+
+  function renderFacts() {
+    var facts = factList(fields);
+    el('facts').innerHTML = '';
+    if (!facts.length) return;
+    var lbl = document.createElement('span');
+    lbl.className = 'fact'; lbl.style.background = 'transparent'; lbl.style.borderColor = 'transparent';
+    lbl.textContent = T[lang].facts + ':';
+    el('facts').appendChild(lbl);
+    facts.forEach(function (x) { var sp = document.createElement('span'); sp.className = 'fact'; sp.textContent = x; el('facts').appendChild(sp); });
+  }
+
+  function syncControls() {
+    var st = { active: 'active', disabled: 'disabled', deleted: 'deleted', compromised: 'compromised', unknown: 'unknown' };
+    el('cStatus').value = st[fields.status] || 'unknown';
+    el('cError').value = fields.attemptBlock === 'yes' ? 'too_many'
+      : fields.holdSeen === 'yes' ? 'security_hold'
+      : fields.notFound === 'yes' ? 'account_not_found'
+      : fields.notVerified === 'yes' ? 'could_not_verify'
+      : fields.otherMethodsOffered === 'none' ? 'method_unavailable' : 'none';
+  }
+
+  var TOGGLE_KEYS = ['passkey', 'security_key', 'authenticator', 'sms', 'backup_codes', 'recovery_email', 'recovery_phone', 'signed_in_device'];
+  function renderFactorToggles() {
+    var box = el('cFactors');
+    box.innerHTML = '';
+    TOGGLE_KEYS.forEach(function (k) {
+      var on = fields.steps[k] === 'yes';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'toggle'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = STEP_LABELS[k][lang === 'ar' ? 0 : 1];
+      b.onclick = function () {
+        fields.steps[k] = fields.steps[k] === 'yes' ? 'unknown' : 'yes';
+        draw();
+      };
+      box.appendChild(b);
+    });
+
+    function flag(field, ar, en) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'toggle';
+      b.setAttribute('aria-pressed', fields[field] === 'yes' ? 'true' : 'false');
+      b.textContent = lang === 'ar' ? ar : en;
+      b.onclick = function () {
+        fields[field] = fields[field] === 'yes' ? 'unknown' : 'yes';
+        if (field === 'deviceReset' && fields[field] === 'yes') {
+          ['passkey', 'authenticator', 'prompt'].forEach(function (k) { if (fields.steps[k] === 'yes') fields.steps[k] = 'lost'; });
+        }
+        draw();
+      };
+      box.appendChild(b);
+    }
+    flag('deviceReset', 'الجهاز اتعمل له فورمات', 'The device was reset');
+    flag('passwordKnown', 'الباسورد معايا', 'I know the password');
+  }
+
+  function drawDetails() {
+    var box = el('more');
+    box.innerHTML = '';
+    var key0 = I.statusOf(fields);
+    if (EXTRAS[key0]) {
+      var ex = EXTRAS[key0][lang];
+      var h0 = document.createElement('h4'); h0.textContent = ex.title; box.appendChild(h0);
+      var u0 = document.createElement('ul');
+      ex.items.forEach(function (x) { var li0 = document.createElement('li'); li0.textContent = x; u0.appendChild(li0); });
+      box.appendChild(u0);
+    }
+    function section(title, items, asLinks) {
+      if (!items || !items.length) return;
+      var h = document.createElement('h4'); h.textContent = title; box.appendChild(h);
+      var ul = document.createElement('ul');
+      items.forEach(function (it) {
+        var li = document.createElement('li');
+        if (asLinks && it.href) {
+          var a = document.createElement('a');
+          a.href = it.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = it.text;
+          li.appendChild(a);
+        } else li.textContent = it;
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+
+    var list = (STATE_SOURCES[key0] || []).map(function (id) {
+      var rule = (R.rules || []).filter(function (x) { return x.id === id; })[0];
+      return rule ? { text: id + ' · ' + (rule.title[lang] || rule.title.en), href: rule.source } : null;
+    }).filter(Boolean);
+    (STATE_LINKS[key0] || []).forEach(function (x) { list.push({ text: x[lang], href: x.href }); });
+    section(T[lang].src, list, true);
+  }
+
+  function bind() {
+    var timer = null;
+    el('q').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(update, 350); });
+    el('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); update(); } });
+    el('go').onclick = update;
+    el('reset').onclick = function () { el('q').value = ''; pending = null; picked = ''; try { localStorage.removeItem(STORE); } catch (e) {} renderScreens(); update(); el('q').focus(); };
+    el('langBtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(STORE, JSON.stringify({ text: el('q').value, lang: lang })); } catch (e) {} render(); };
+    el('cStatus').onchange = function () { fields.status = this.value; draw(); };
+    el('cError').onchange = function () {
+      var v = this.value;
+      fields.attemptBlock = v === 'too_many' ? 'yes' : 'unknown';
+      fields.holdSeen = v === 'security_hold' ? 'yes' : 'unknown';
+      fields.notFound = v === 'account_not_found' ? 'yes' : 'unknown';
+      fields.notVerified = v === 'could_not_verify' ? 'yes' : 'unknown';
+      if (v === 'method_unavailable') fields.otherMethodsOffered = 'none';
+      draw();
+    };
+  }
+
+  function boot() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+    if (saved && saved.lang === 'en') lang = 'en';
+    render();
+    bind();
+    if (saved && saved.text) { el('q').value = saved.text; update(); }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
