@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-18
+
+- Added `status.html`: type what is happening and get one clear state — what is happening now, what will happen, the timing, and the next step — instead of a long multi-section result.
+- Added a bilingual free-text intake (Arabic and English, Arabic-Indic digits, relative dates such as "من 3 أيام") that maps to the existing rule engine. Text it cannot interpret resolves to an explicit "not enough detail" state, never a guessed one.
+- Added a short "correct it" panel for the four load-bearing fields; the full form, what-if simulator, timeline, source registry and Live Google response stay on `index.html`.
+- Added `tests/status.test.js` covering the intake and the one-state mapping.
+- Known pre-existing issue, untouched by this change: `tests/engine.test.js` expects a 13+ default for countries missing from the age table, which `assets/engine.js` does not implement, so that suite fails on main.
+
 ## 0.1.0 — 2026-11-30
 
 - Initial standalone bilingual MVP.
