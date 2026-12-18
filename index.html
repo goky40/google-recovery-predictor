@@ -115,7 +115,14 @@ h2.ask{font-size:15px;margin:6px 0 10px;color:#dbe6f5;font-weight:600}
 .method-editor select{font:inherit;color:var(--ink);background:#101927;border:1px solid var(--line);border-radius:7px;padding:6px;max-width:55%}
 .method-editor .all-off{justify-content:flex-start;margin-top:10px}
 .screens.collapsed .screen.change{display:flex}
-p.or{color:var(--muted);font-size:13px;margin:18px 0 8px}
+.pw-fork{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.pw-fork h2{margin:0 0 4px;font-size:18px}
+.pw-fork p,.branch-intro{margin:0 0 9px;color:var(--muted);font-size:13px}
+.pw-fork .answers{margin-top:6px}
+.pw-fork .answers button[aria-pressed=true]{background:#24436d;color:#fff}
+#textFallback{margin-top:14px}
+#textFallback .hint{margin-bottom:10px}
+#askTitle:focus{outline:none}
 @media(min-width:560px){.screens{grid-template-columns:1fr 1fr}}
 html[dir=ltr] .row{grid-template-columns:118px 1fr}
 @media (max-width:560px){
@@ -138,18 +145,27 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
     <h1 id="title">اكتب اللي بيحصلك</h1>
     <p class="sub" id="subtitle">وأنا أقولك الحالة، واللي هيحصل، والخطوة الجاية — في مكان واحد.</p>
 
-    <h2 class="ask" id="askTitle">إيه اللي جوجل بتظهرهولك لما تحاول تدخل؟</h2>
-    <div class="screens" id="screens"></div>
+    <section class="pw-fork" aria-labelledby="pwTitle">
+      <h2 id="pwTitle">معاك كلمة سر الحساب؟</h2>
+      <p id="pwHint">اختار إجابة بس. متكتبش كلمة السر نفسها.</p>
+      <div class="answers" id="pwAnswers"></div>
+    </section>
+    <section id="screenBranch" hidden aria-labelledby="askTitle">
+      <h2 class="ask" id="askTitle" tabindex="-1">إيه اللي جوجل بتظهرهولك؟</h2>
+      <p class="branch-intro" id="branchIntro"></p>
+      <div class="screens" id="screens"></div>
+    </section>
 
-    <p class="or" id="orText">أو اكتب اللي بيحصلك بكلامك</p>
-    <textarea id="q" rows="3" spellcheck="false"></textarea>
-    <div class="chips" id="chips"></div>
-
-    <div class="actions">
-      <button id="go" class="btn primary" type="button">اعرف الحالة</button>
-      <button id="reset" class="btn ghost" type="button">مسح</button>
-    </div>
-    <p class="hint" id="hint">متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.</p>
+    <details id="textFallback">
+      <summary id="orText">أو اكتب اللي بيحصلك بكلامك</summary>
+      <textarea id="q" rows="3" spellcheck="false" aria-labelledby="orText"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="actions">
+        <button id="go" class="btn primary" type="button">اعرف الحالة</button>
+        <button id="reset" class="btn ghost" type="button">مسح</button>
+      </div>
+      <p class="hint" id="hint">متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.</p>
+    </details>
 
     <section id="out" hidden>
       <article class="card" id="card" data-tone="neutral">
@@ -210,7 +226,7 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
       </details>
     </section>
 
-    <p class="empty" id="emptyState">لسه مفيش حاجة مكتوبة.</p>
+    <p class="empty" id="emptyState" hidden>لسه مفيش حاجة مكتوبة.</p>
   </main>
 
   <footer>
@@ -511,7 +527,8 @@ window.GRA_INTAKE = (function () {
   /* ---------------- the screens people actually see ---------------- */
 
   var GROUPS = {
-    signin: { ar: 'مش قادر تدخل', en: 'You cannot sign in' },
+    second: { ar: 'التحقق بخطوتين', en: '2-Step Verification' },
+    password: { ar: 'كلمة السر واسترداد الحساب', en: 'Password and account recovery' },
     stopped: { ar: 'جوجل وقفت المحاولة', en: 'Google stopped the attempt' },
     account: { ar: 'الحساب نفسه', en: 'The account itself' },
     recovery: { ar: 'بعد ما بدأت الاسترداد', en: 'After recovery started' }
@@ -539,31 +556,35 @@ window.GRA_INTAKE = (function () {
       en: 'Could not find your Google Account',
       apply: function (f) { f.notFound = 'yes'; } },
 
-    { id: 'wrong_password', g: 'signin',
-      ar: 'باسورد غلط — من غير أي تحقق تاني',
-      en: 'Wrong password — with no second step',
+    { id: 'forgot_password', g: 'password',
+      ar: 'نسيت كلمة السر أو مش معايا',
+      en: 'I forgot my password or don’t have it',
+      apply: function (f) { f.passwordKnown = 'no'; } },
+    { id: 'wrong_password', g: 'password',
+      ar: 'جوجل بتقول إن كلمة السر غلط',
+      en: 'Google says the password is wrong',
       apply: function (f) { f.passwordKnown = 'no'; f.status = 'active'; } },
-    { id: 'second_step', g: 'signin',
+    { id: 'second_step', g: 'second',
       ar: 'خطوة تحقق تانية — جوجل بتطلب passkey أو مفتاح أو كود',
       en: 'A second step — Google asks for a passkey, a key or a code',
       ask: 'whichStep' },
-    { id: 'sign_in_chooser', g: 'signin',
-      ar: '«اختر طريقة تسجيل الدخول» (Choose how you want to sign in)',
+    { id: 'sign_in_chooser', g: 'second',
+      ar: '«اختر طريقة تسجيل الدخول» \u2066(Choose how you want to sign in)\u2069',
       en: '“Choose how you want to sign in” (2-Step Verification)',
       apply: function (f) { f.signInChooser = true; } },
-    { id: 'prompt_unreachable', g: 'signin',
+    { id: 'prompt_unreachable', g: 'second',
       ar: '«اضغط نعم على الهاتف» وتحتها «لا يمكن الوصول للجهاز حاليًا»',
       en: '“Tap Yes on your phone or tablet” → “Device can’t be reached right now”',
       apply: setPromptUnreachable },
-    { id: 'try_another', g: 'signin',
+    { id: 'try_another', g: 'second',
       ar: '«تجربة طريقة أخرى» — إيه اللي ظاهر في القائمة؟',
       en: '"Try another way" — what is in the list?',
       ask: 'whichOther' },
-    { id: 'passkey_missing', g: 'signin',
+    { id: 'passkey_missing', g: 'second',
       ar: 'الـ passkey مش بيظهر خالص على الجهاز',
       en: 'The passkey does not show up on the device at all',
       apply: function (f) { f.steps.passkey = 'lost'; } },
-    { id: 'new_device', g: 'signin',
+    { id: 'new_device', g: 'second',
       ar: 'جهاز جديد — جوجل بتتأكد إنه إنت',
       en: 'A new device — Google wants to confirm it is you',
       apply: function (f) { f.newDevice = 'yes'; f.status = 'active'; } },
@@ -598,6 +619,22 @@ window.GRA_INTAKE = (function () {
       en: 'Google asks for a selfie video',
       apply: function (f) { f.steps.selfie = 'yes'; } }
   ];
+
+  function screenGroups(choice) {
+    var order = choice === 'yes' ? ['second', 'password', 'stopped', 'account', 'recovery']
+      : choice === 'no' ? ['password', 'recovery', 'stopped', 'account']
+      : choice === 'unknown' ? ['password', 'second', 'stopped', 'account', 'recovery'] : [];
+    return order.map(function (id) {
+      return { id: id, screens: SCREENS.filter(function (screen) {
+        return screen.g === id && !(choice === 'yes' && screen.id === 'forgot_password');
+      }) };
+    });
+  }
+
+  function applyPasswordFork(f, choice) {
+    if (f.passwordKnown === 'unknown' && (choice === 'yes' || choice === 'no')) f.passwordKnown = choice;
+    return f;
+  }
 
   function applyScreen(f, id) {
     var sc = null;
@@ -682,7 +719,7 @@ window.GRA_INTAKE = (function () {
     return d.state || 'question';
   }
 
-  return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS, CHOICE_KEYS: CHOICE_KEYS, setChoice: setChoice };
+  return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, screenGroups: screenGroups, applyPasswordFork: applyPasswordFork, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS, CHOICE_KEYS: CHOICE_KEYS, setChoice: setChoice };
 })();
 </script>
 <script id="gra-ui">
@@ -696,8 +733,8 @@ window.GRA_INTAKE = (function () {
 
   var T = {
     ar: {
-      askTitle: 'إيه اللي جوجل بتظهرهولك لما تحاول تدخل؟', orText: 'أو اكتب اللي بيحصلك بكلامك',
-      brandSub: 'حالة الحساب — بالكتابة', title: 'اكتب اللي بيحصلك', subtitle: 'وأنا أقولك الحالة، واللي هيحصل، والخطوة الجاية — في مكان واحد.',
+      askTitle: 'إيه اللي جوجل بتظهرهولك؟', orText: 'أو اكتب اللي بيحصلك بكلامك',
+      brandSub: 'مساعدة في تسجيل الدخول', title: 'مش قادر تدخل حساب جوجل؟', subtitle: 'اختار اللي بيحصلك عشان تعرف الخطوة الجاية.',
       placeholder: 'مثال: نسيت باسورد حسابي ومش معايا الموبايل اللي كان مسجل، وجربت كتير وGoogle بتقول مش قادرة تتأكد إني أنا',
       go: 'اعرف الحالة', reset: 'مسح', pill: 'الحالة', kWill: 'اللي هيحصل', kWhen: 'الميعاد', kNext: 'الخطوة الجاية',
       hint: 'متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.',
@@ -708,8 +745,8 @@ window.GRA_INTAKE = (function () {
       chips: ['نسيت الباسورد', 'مش معايا الموبايل بتاع التحقق', 'passkey على جهاز اتعمل له فورمات', 'جوجل بتقول محاولات كثيرة.. جرب بعد بضع ساعات', 'الحساب معطّل', 'الحساب اتحذف من كام يوم', 'حد غيّر بيانات حسابي', 'Google بتقول مش قادرة تتأكد إني أنا']
     },
     en: {
-      askTitle: 'What does Google show you when you try to sign in?', orText: 'Or type what is happening in your own words',
-      brandSub: 'Account state — by typing', title: 'Type what is happening', subtitle: 'You get the state, what will happen, and the next step — in one place.',
+      askTitle: 'What does Google show you?', orText: 'Or type what is happening in your own words',
+      brandSub: 'Sign-in help', title: 'Can’t sign in to Google?', subtitle: 'Choose what is happening to see your next step.',
       placeholder: 'Example: I forgot my password, the phone that had the code is gone, I tried many times and Google says it cannot verify it is me',
       go: 'Show the state', reset: 'Clear', pill: 'State', kWill: 'What will happen', kWhen: 'Timing', kNext: 'Next step',
       hint: 'Do not type passwords, verification codes or card numbers. This text stays in your browser only.',
@@ -979,7 +1016,7 @@ window.GRA_INTAKE = (function () {
       el('chips').appendChild(b);
     });
 
-    renderScreens();
+    renderPasswordFork();
     renderAllStates();
     if (fields) draw();
   }
@@ -1004,7 +1041,7 @@ window.GRA_INTAKE = (function () {
     if (!text) { fields = null; pending = null; el('out').hidden = true; el('emptyState').hidden = false; return; }
     pending = null; picked = '';
     renderScreens();
-    fields = I.facts(text);
+    fields = I.applyPasswordFork(I.facts(text), passwordFork);
     el('emptyState').hidden = true;
     el('out').hidden = false;
     draw();
@@ -1012,6 +1049,35 @@ window.GRA_INTAKE = (function () {
 
   var pending = null;
   var picked = '';
+  var passwordFork = '';
+
+  function renderPasswordFork() {
+    el('pwTitle').textContent = local('معاك كلمة سر الحساب؟', 'Do you have the account password?');
+    el('pwHint').textContent = local('اختار إجابة بس. متكتبش كلمة السر نفسها.', 'Choose an answer. Never enter the password here.');
+    var box = el('pwAnswers'); box.replaceChildren();
+    [['yes', local('أيوه، معايا', 'Yes, I have it')], ['no', local('لأ، مش معايا', 'No, I don’t have it')], ['unknown', local('مش متأكد', 'Not sure')]].forEach(function (opt) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = opt[1];
+      b.dataset.password = opt[0]; b.setAttribute('aria-pressed', String(passwordFork === opt[0]));
+      b.onclick = function () {
+        if (passwordFork === opt[0]) return;
+        passwordFork = opt[0]; picked = ''; pending = null; fields = null;
+        el('q').value = ''; el('textFallback').open = false;
+        el('out').hidden = true; el('emptyState').hidden = true;
+        try { localStorage.setItem(STORE, JSON.stringify({ text: '', lang: lang })); } catch (e) {}
+        renderPasswordFork();
+        el('askTitle').focus();
+      };
+      box.appendChild(b);
+    });
+    el('screenBranch').hidden = !passwordFork;
+    var messages = {
+      yes: local('لو جوجل قبلت كلمة السر وطلبت تحقق تاني، اختار اللي ظاهر في قسم التحقق بخطوتين. لو رفضت كلمة السر أو ظهر خطأ تاني، اختاره من باقي القائمة.', 'If Google accepts the password and asks for another check, use the 2-Step Verification options. If it rejects the password or shows another error, pick that message below.'),
+      no: local('ابدأ من كلمة السر والاسترداد، أو اختار الرسالة اللي ظهرت لك من جوجل.', 'Start with password recovery, or choose the message Google showed you.'),
+      unknown: local('اختار الرسالة اللي شايفها؛ مش لازم تعرف هي تبع أنهي نوع.', 'Pick the message you see. You don’t need to know which type it is.')
+    };
+    el('branchIntro').textContent = messages[passwordFork] || '';
+    renderScreens();
+  }
 
   function renderScreens() {
     var box = el('screens');
@@ -1035,8 +1101,8 @@ window.GRA_INTAKE = (function () {
       }
       return;
     }
-    ['signin', 'stopped', 'account', 'recovery'].forEach(function (g) {
-      var items = I.SCREENS.filter(function (x) { return x.g === g; });
+    I.screenGroups(passwordFork).forEach(function (group) {
+      var g = group.id, items = group.screens;
       if (!items.length) return;
       var h = document.createElement('div');
       h.className = 'group';
@@ -1056,11 +1122,12 @@ window.GRA_INTAKE = (function () {
   }
 
   function pickScreen(id) {
-    fields = I.blank();
+    fields = I.applyPasswordFork(I.blank(), passwordFork);
     picked = id;
     pending = I.applyScreen(fields, id);
     el('q').value = '';
-    try { localStorage.removeItem(STORE); } catch (e) {}
+    el('textFallback').open = false;
+    try { localStorage.setItem(STORE, JSON.stringify({ text: '', lang: lang })); } catch (e) {}
     el('emptyState').hidden = true;
     el('out').hidden = false;
     renderScreens();
@@ -1379,7 +1446,7 @@ window.GRA_INTAKE = (function () {
     if (saved && saved.lang === 'en') lang = 'en';
     render();
     bind();
-    if (saved && saved.text) { el('q').value = saved.text; update(); }
+    if (saved && saved.text) { el('textFallback').open = true; el('q').value = saved.text; update(); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
