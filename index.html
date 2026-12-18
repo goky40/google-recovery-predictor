@@ -125,6 +125,37 @@ h2.ask{font-size:15px;margin:6px 0 10px;color:#dbe6f5;font-weight:600}
 #askTitle:focus{outline:none}
 @media(min-width:560px){.screens{grid-template-columns:1fr 1fr}}
 html[dir=ltr] .row{grid-template-columns:118px 1fr}
+.id-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px}
+.id-modes{display:flex;gap:8px;margin-bottom:12px}
+.id-mode{flex:1;font:inherit;font-size:13.5px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#101927;color:#c8d6e8;cursor:pointer}
+.id-mode[aria-pressed=true]{background:#24436d;color:#fff;border-color:#3c6bb0;font-weight:600}
+.shot-drop{display:block;border:1px dashed #3a5273;border-radius:12px;padding:16px 14px;text-align:center;cursor:pointer;background:#101927}
+.shot-drop input{position:absolute;width:1px;height:1px;opacity:0;clip:rect(0 0 0 0)}
+.shot-drop span{display:block;font-size:14px;color:#dbe6f4}
+.shot-drop small{display:block;margin-top:5px;color:var(--muted);font-size:12px}
+#shotPreview{margin-top:10px;text-align:center}
+#shotPreview img{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--line)}
+.meter{height:6px;border-radius:99px;background:#1b2a3f;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.id-box{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px;margin:0 0 14px}
+.id-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.id-src{font-size:11.5px;letter-spacing:.04em;color:#9fb2c9}
+.id-conf{font-size:12.5px;font-weight:700}
+.id-box .meter i{background:var(--ok)}
+.id-box[data-level=medium] .meter i{background:var(--warn)}
+.id-box[data-level=low] .meter i{background:var(--danger)}
+.id-evidence{font-size:12.5px;color:#a9bbd2;margin:6px 0 0}
+.id-path{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.id-path h4{margin:0 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.id-path ol{margin:0;padding-inline-start:20px;font-size:13.5px}
+.id-path li{margin:4px 0}
+.id-cands{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.id-cands span{font-size:12px;color:var(--muted);width:100%}
+.id-cands button{font:inherit;font-size:12.5px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#17243a;color:#c8d6e8;cursor:pointer}
+.id-cands button b{color:#fff}
+.id-text{margin-top:10px}
+.id-text textarea{width:100%;background:#0f1826;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;font-size:13px;min-height:74px}
+.or-line{margin:20px 0 10px;color:var(--muted);font-size:12.5px;letter-spacing:.03em}
 @media (max-width:560px){
   .row,html[dir=ltr] .row{grid-template-columns:1fr;gap:2px}
   .row .k{font-size:12px}
@@ -142,8 +173,45 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
   </header>
 
   <main>
-    <h1 id="title">اكتب اللي بيحصلك</h1>
-    <p class="sub" id="subtitle">وأنا أقولك الحالة، واللي هيحصل، والخطوة الجاية — في مكان واحد.</p>
+    <h1 id="title">صوّر شاشة جوجل — أو اكتب مشكلتك</h1>
+    <p class="sub" id="subtitle">الأداة تقرا الصورة على جهازك، تقولك الحالة بالظبط، وتديك طريقة الإدخال اليدوي.</p>
+
+    <section class="id-panel" id="idPanel" aria-label="إدخال الحالة">
+      <div class="id-modes" role="group">
+        <button type="button" class="id-mode" id="modeImage" data-mode="image" aria-pressed="true">📷 من صورة الشاشة</button>
+        <button type="button" class="id-mode" id="modeText" data-mode="text" aria-pressed="false">✍️ من وصف المشكلة</button>
+      </div>
+
+      <div id="paneImage">
+        <label class="shot-drop" for="shot">
+          <input type="file" id="shot" accept="image/*">
+          <span id="shotLabel">اختار صورة الشاشة أو صوّرها دلوقتي</span>
+          <small id="shotPrivacy">الصورة بتتقري على جهازك — مش بتترفع ولا بتتحفظ.</small>
+        </label>
+        <div id="shotPreview" hidden><img id="shotImg" alt=""></div>
+        <div id="ocrProgress" hidden>
+          <div class="meter"><i id="ocrBar"></i></div>
+          <p class="hint" id="ocrStatus" role="status"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="readShot" disabled>اقرا الصورة وحدّد الحالة</button>
+          <button type="button" class="btn ghost" id="clearShot" hidden>شيل الصورة</button>
+        </div>
+        <p class="hint" id="ocrHint">لو الصورة مش واضحة، حوّل على «من وصف المشكلة» — نفس المحرك بيشتغل على الاتنين.</p>
+      </div>
+
+      <div id="paneText" hidden>
+        <textarea id="q" rows="4" spellcheck="false" aria-label="وصف المشكلة"></textarea>
+        <div class="chips" id="chips"></div>
+        <div class="actions">
+          <button id="go" class="btn primary" type="button">اعرف الحالة</button>
+          <button id="reset" class="btn ghost" type="button">مسح</button>
+        </div>
+        <p class="hint" id="hint">متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.</p>
+      </div>
+    </section>
+
+    <p class="or-line" id="orText">أو اختار الحالة بنفسك من القايمة</p>
 
     <section class="pw-fork" aria-labelledby="pwTitle">
       <h2 id="pwTitle">معاك كلمة سر الحساب؟</h2>
@@ -156,22 +224,23 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
       <div class="screens" id="screens"></div>
     </section>
 
-    <details id="textFallback">
-      <summary id="orText">أو اكتب اللي بيحصلك بكلامك</summary>
-      <textarea id="q" rows="3" spellcheck="false" aria-labelledby="orText"></textarea>
-      <div class="chips" id="chips"></div>
-      <div class="actions">
-        <button id="go" class="btn primary" type="button">اعرف الحالة</button>
-        <button id="reset" class="btn ghost" type="button">مسح</button>
-      </div>
-      <p class="hint" id="hint">متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.</p>
-    </details>
-
     <section id="out" hidden>
       <article class="card" id="card" data-tone="neutral">
         <div class="card-top">
           <span class="pill" id="pill">الحالة</span>
           <span class="state-name" id="stateName"></span>
+        </div>
+        <div class="id-box" id="idBox" hidden>
+          <div class="id-top"><span class="id-src" id="idSrc"></span><span class="id-conf" id="idConf"></span></div>
+          <div class="meter"><i id="idBar"></i></div>
+          <p class="id-evidence" id="idEvidence"></p>
+          <div class="id-path" id="idPath" hidden></div>
+          <div class="id-cands" id="idCands" hidden></div>
+          <details class="id-text" id="idTextWrap" hidden>
+            <summary id="idTextSum">النص اللي اتقرأ من الصورة</summary>
+            <textarea id="idText" rows="4" spellcheck="false" aria-label="النص اللي اتقرأ"></textarea>
+            <div class="actions"><button type="button" class="btn ghost" id="idRerun">حلّل النص ده تاني</button></div>
+          </details>
         </div>
         <h2 id="head"></h2>
         <p id="now"></p>
@@ -236,6 +305,7 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 </div>
 
 <script src="assets/rules.js"></script>
+<script src="assets/ocr.js"></script>
 <script id="gra-intake">
 /* Free text -> facts -> one state (or one question). No DOM here, so tests run it directly. */
 window.GRA_INTAKE = (function () {
@@ -261,17 +331,17 @@ window.GRA_INTAKE = (function () {
   var DEVICE_BOUND = { passkey: 1, authenticator: 1, prompt: 1 };
 
   var RX = {
-    workspace: /(workspace|ورك سبيس|حساب الشركه|حساب الشغل|حساب المدرسه|حساب الجامعه|ايميل الشركه|ايميل الشغل|organization|org account|الادمن|admin)/,
+    workspace: /(workspace|ورك سبيس|حساب الشركه|حساب الشغل|حساب العمل|حساب المدرسه|حساب الجامعه|ايميل الشركه|ايميل الشغل|organization|org account|الادمن|admin)/,
     child: /(حساب ابني|حساب بنتي|ابني|بنتي|طفل|عيل|family link|فاميلي لينك|اشراف ولي|supervis)/,
-    deleted: /(اتحذف|انحذف|محذوف|مسحت الحساب|حذفت الحساب|حذف الحساب|deleted)/,
-    disabled: /(اتقفل|مقفول|معطل|اتعطل|موقوف|موقفه|disabled|suspended|deactivated)/,
-    compromised: /(هكر|هاكر|اتسرق|اتخترق|اتخترقت|حد غير|غيروا|غيرت بيانات|اتغيرت بيانات|hacked|compromis|someone changed|تغير الباسورد من غيري)/,
-    age: /(السن|العمر|تاريخ الميلاد|age verification|اثبات العمر|اثبت العمر|اقل من \d+|عمره \d+)/,
+    deleted: /(اتحذف|انحذف|محذوف|مسحت الحساب|حذفت الحساب|حذف الحساب|حذفت حسابك|حذف حسابك|تم حذف|deleted)/,
+    disabled: /(اتقفل|مقفول|معطل|اتعطل|تعطيل|موقوف|موقفه|disabled|suspended|deactivated)/,
+    compromised: /(هكر|هاكر|اتسرق|اتخترق|اتخترقت|حد غير|غيروا|غيرت بيانات|اتغيرت بيانات|تغيير معلومات حساب|تغيرت معلومات حساب|hacked|compromis|someone changed|تغير الباسورد من غيري)/,
+    age: /(السن|العمر|عمرك|تاكيد العمر|متطلبات العمر|تاريخ الميلاد|age verification|اثبات العمر|اثبت العمر|اقل من \d+|عمره \d+)/,
     policy: /(سياسه|سياسه الاستخدام|شروط|terms|policy|انتهاك)/,
-    notFound: /(مش لاقي الحساب|مش لاقيه الحساب|الحساب مش موجود|couldn.t find|couldnt find|not found|مش موجود)/,
-    notVerified: /(مش قادره تتاكد|مش قادر يتاكد|مش متاكد|couldn.t verify|couldnt verify|verify it.s you|مش قادره تاكد)/,
+    notFound: /(مش لاقي الحساب|مش لاقيه الحساب|الحساب مش موجود|تعذر العثور علي حساب|لم نتمكن من العثور علي حساب|الحساب غير موجود|couldn.t find|couldnt find|not found|مش موجود)/,
+    notVerified: /(مش قادره تتاكد|مش قادر يتاكد|مش متاكد|تعذر التحقق|لم نتمكن من التحقق|الحساب ملك لك|couldn.t verify|couldnt verify|verify it.s you|مش قادره تاكد)/,
     hold: /(تاخير امني|security hold|مؤجل|ماجل|قيد المراجعه|مراجعه امنيه|مستني رد)/,
-    recChanged: /(غيرت رقم الاسترداد|غيرت ايميل الاسترداد|رقم استرداد جديد|ايميل استرداد جديد|recovery (phone|email) changed|changed my recovery|لسه مغيره|من يومين غيرت)/,
+    recChanged: /(غيرت رقم الاسترداد|غيرت ايميل الاسترداد|غيرت معلومات الاسترداد|تغيير معلومات الاسترداد|رقم استرداد جديد|ايميل استرداد جديد|recovery (phone|email) changed|changed my recovery|لسه مغيره|من يومين غيرت)/,
     newDevice: /(جهاز جديد|تليفون جديد|new device|new phone|جهاز مش معروف|unrecognized device|this device isn.t recognized)/,
     block: /(محاولات كتير|محاولات كثيره|كترت المحاولات|تعذر اتمام|غير متاح نتيجه|اخفاق|too many attempts|too many failed|try again in a few hours|بضع ساعات)/,
     netNo: /(مش وثقين|مش واثقين|غير موثوق|مش موثوق|untrusted|not trusted|doesn.t trust|doesnt trust)/,
@@ -734,9 +804,10 @@ window.GRA_INTAKE = (function () {
   return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, screenGroups: screenGroups, applyPasswordFork: applyPasswordFork, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS, CHOICE_KEYS: CHOICE_KEYS, setChoice: setChoice };
 })();
 </script>
+<script src="assets/screen-signatures.js"></script>
 <script id="gra-ui">
 (function () {
-  var I = window.GRA_INTAKE, R = window.GRA_RULES;
+  var I = window.GRA_INTAKE, R = window.GRA_RULES, ID = window.GRA_IDENTIFY;
   var $ = function (s) { return document.querySelector(s); };
   var lang = 'ar';
   var fields = null;
@@ -745,8 +816,21 @@ window.GRA_INTAKE = (function () {
 
   var T = {
     ar: {
-      askTitle: 'إيه اللي جوجل بتظهرهولك؟', orText: 'أو اكتب اللي بيحصلك بكلامك',
-      brandSub: 'مساعدة في تسجيل الدخول', title: 'مش قادر تدخل حساب جوجل؟', subtitle: 'اختار اللي بيحصلك عشان تعرف الخطوة الجاية.',
+      askTitle: 'إيه اللي جوجل بتظهرهولك؟', orText: 'أو اختار الحالة بنفسك من القايمة',
+      brandSub: 'حالة الحساب — من صورة أو وصف', title: 'صوّر شاشة جوجل — أو اكتب مشكلتك', subtitle: 'الأداة تقرا الصورة على جهازك، تقولك الحالة بالظبط، وتديك طريقة الإدخال اليدوي.',
+      modeImage: '📷 من صورة الشاشة', modeText: '✍️ من وصف المشكلة',
+      shotPick: 'اختار صورة الشاشة أو صوّرها دلوقتي', shotPrivacy: 'الصورة بتتقري على جهازك — مش بتترفع ولا بتتحفظ.',
+      readShot: 'اقرا الصورة وحدّد الحالة', clearShot: 'شيل الصورة',
+      ocrHint: 'لو الصورة مش واضحة، حوّل على «من وصف المشكلة» — نفس المحرك بيشتغل على الاتنين.',
+      idFromImage: 'اتقرأت من صورة الشاشة', idFromText: 'اتقرأت من وصفك', idConf: 'الثقة',
+      idEvidence: 'اللي أكّد الحالة', idPathTitle: 'طريقة الإدخال اليدوي', idOpen: 'افتح الحالة دي في الأداة',
+      idCands: 'مش متأكد كفاية. أقرب الاحتمالات:', idTextSum: 'النص اللي اتقرأ من الصورة', idRerun: 'حلّل النص ده تاني',
+      idLow: 'مش متأكد', idMedium: 'ترجيح', idHigh: 'مطابقة قوية',
+      ocrWait: 'بنجهّز القراءة…', ocrEmpty: 'الصورة مفيهاش كلام واضح. جرّب صورة أوضح، أو اكتب وصف المشكلة.',
+      ocrFail: 'مش قادر أقرا الصورة دي. جرّب صورة تانية أو اكتب وصف المشكلة.',
+      ocrSecond: 'القراءة الأولى مش واضحة — بنقراها بطريقة تانية',
+      idPathFork: 'معاك كلمة سر الحساب؟', idPathScreen: 'اختار', idPathGroup: 'من قسم',
+      idSame: 'دول نفس الحالة', idPick: 'اختار: ',
       placeholder: 'مثال: نسيت باسورد حسابي ومش معايا الموبايل اللي كان مسجل، وجربت كتير وGoogle بتقول مش قادرة تتأكد إني أنا',
       go: 'اعرف الحالة', reset: 'مسح', pill: 'الحالة', kWill: 'اللي هيحصل', kWhen: 'الميعاد', kNext: 'الخطوة الجاية',
       hint: 'متحطش باسورد ولا كود تحقق ولا رقم بطاقة. الكلام بيتحفظ على جهازك بس.',
@@ -757,8 +841,21 @@ window.GRA_INTAKE = (function () {
       chips: ['نسيت الباسورد', 'مش معايا الموبايل بتاع التحقق', 'passkey على جهاز اتعمل له فورمات', 'جوجل بتقول محاولات كثيرة.. جرب بعد بضع ساعات', 'الحساب معطّل', 'الحساب اتحذف من كام يوم', 'حد غيّر بيانات حسابي', 'Google بتقول مش قادرة تتأكد إني أنا']
     },
     en: {
-      askTitle: 'What does Google show you?', orText: 'Or type what is happening in your own words',
-      brandSub: 'Sign-in help', title: 'Can’t sign in to Google?', subtitle: 'Choose what is happening to see your next step.',
+      askTitle: 'What does Google show you?', orText: 'Or pick the state yourself from the list',
+      brandSub: 'Account state — from a screenshot or a description', title: 'Photograph the Google screen — or describe the problem', subtitle: 'The app reads the screenshot on your device, names the exact state, and gives you the manual entry path.',
+      modeImage: '📷 From a screenshot', modeText: '✍️ From a description',
+      shotPick: 'Choose a screenshot or take one now', shotPrivacy: 'The image is read on your device — never uploaded or stored.',
+      readShot: 'Read the image and name the state', clearShot: 'Remove the image',
+      ocrHint: 'If the image is unclear, switch to “From a description” — the same matcher runs on both.',
+      idFromImage: 'Read from your screenshot', idFromText: 'Read from your description', idConf: 'Confidence',
+      idEvidence: 'What confirmed the state', idPathTitle: 'Manual entry path', idOpen: 'Open this state in the app',
+      idCands: 'Not sure enough. Closest candidates:', idTextSum: 'Text read from the image', idRerun: 'Analyse this text again',
+      idLow: 'Not sure', idMedium: 'Likely', idHigh: 'Strong match',
+      ocrWait: 'Preparing the reader…', ocrEmpty: 'No readable text in that image. Try a clearer screenshot, or describe the problem.',
+      ocrFail: 'I could not read that image. Try another screenshot or describe the problem.',
+      ocrSecond: 'The first read was unclear — reading it a second way',
+      idPathFork: 'Do you have the account password?', idPathScreen: 'Choose', idPathGroup: 'Under', idPathForkYes: 'Yes, I have it',
+      idSame: 'Same state', idPick: 'Pick: ',
       placeholder: 'Example: I forgot my password, the phone that had the code is gone, I tried many times and Google says it cannot verify it is me',
       go: 'Show the state', reset: 'Clear', pill: 'State', kWill: 'What will happen', kWhen: 'Timing', kNext: 'Next step',
       hint: 'Do not type passwords, verification codes or card numbers. This text stays in your browser only.',
@@ -789,9 +886,13 @@ window.GRA_INTAKE = (function () {
     prompt_unreachable: { ar: 'إشعار جوجل مش واصل', en: 'Google prompt can’t reach the phone' },
     factor_available: { ar: 'وسيلة دخول متاحة', en: 'A way in is available' },
     password: { ar: 'نسيان الباسورد', en: 'Forgotten password' },
+    sign_in_start: { ar: 'شاشة تسجيل الدخول', en: 'The sign-in screen' },
   };
 
   var STATES = {
+    sign_in_start: { tone: 'neutral', link: 'https://accounts.google.com/signin',
+      ar: { head: 'دي شاشة تسجيل الدخول العادية — مفيش رسالة مشكلة', now: 'جوجل بتطلب البريد الإلكتروني أو رقم الهاتف. مفيش رسالة تعطيل ولا بلوك في الصورة.', will: 'لو الإيميل صح وكلمة السر معاك، بتعدي. ولو ظهرت رسالة تانية، صوّرها وأنا أقولك هي إيه.', when: 'دلوقتي.', next: 'كمّل عادي: اكتب الإيميل أو رقم الهاتف واضغط «التالي». أول ما تظهر رسالة خطأ، ارجع صوّرها.' },
+      en: { head: 'This is the ordinary sign-in screen — no problem message', now: 'Google is asking for the email or phone. There is no disablement or block message in this image.', will: 'If the address is right and you know the password, you get through. If another message appears, photograph it and I will name it.', when: 'Now.', next: 'Carry on: enter the email or phone and press Next. As soon as an error appears, come back and photograph it.' } },
     password: { tone: 'ok', link: 'https://support.google.com/accounts/answer/7682439',
       ar: { head: 'نسيت الباسورد — والحساب مش متعطّل', now: 'مفيش حاجة في كلامك بتقول إن الحساب متعطّل.', will: 'الاسترداد بيسأل أسئلة عن الحساب، والغلط مش بيقفل العملية.', when: 'غالبًا بيخلص في نفس الجلسة.', next: 'ابدأ استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتستخدمهم عادة.' },
       en: { head: 'Forgotten password — the account is not disabled', now: 'Nothing you wrote says the account is disabled.', will: 'Recovery asks questions about the account, and a wrong answer does not end the process.', when: 'Usually in the same session.', next: 'Start account recovery from the device, browser and network you normally use.' } },
@@ -1028,6 +1129,7 @@ window.GRA_INTAKE = (function () {
       el('chips').appendChild(b);
     });
 
+    renderIdPanel();
     renderPasswordFork();
     renderAllStates();
     if (fields) draw();
@@ -1049,14 +1151,13 @@ window.GRA_INTAKE = (function () {
 
   function update() {
     var text = el('q').value.trim();
-    try { localStorage.setItem(STORE, JSON.stringify({ text: text, lang: lang })); } catch (e) {}
-    if (!text) { fields = null; pending = null; el('out').hidden = true; el('emptyState').hidden = false; return; }
-    pending = null; picked = '';
-    renderScreens();
-    fields = I.applyPasswordFork(I.facts(text), passwordFork);
-    el('emptyState').hidden = true;
-    el('out').hidden = false;
-    draw();
+    saveState(text);
+    if (!text) { fields = null; pending = null; lastId = null; el('out').hidden = true; el('emptyState').hidden = false; return; }
+    showIdentify(text, 'text');
+  }
+
+  function saveState(text) {
+    try { localStorage.setItem(STORE, JSON.stringify({ text: text, lang: lang, mode: mode })); } catch (e) {}
   }
 
   var pending = null;
@@ -1072,8 +1173,8 @@ window.GRA_INTAKE = (function () {
       b.dataset.password = opt[0]; b.setAttribute('aria-pressed', String(passwordFork === opt[0]));
       b.onclick = function () {
         if (passwordFork === opt[0]) return;
-        passwordFork = opt[0]; picked = ''; pending = null; fields = null;
-        el('q').value = ''; el('textFallback').open = false;
+        passwordFork = opt[0]; picked = ''; pending = null; fields = null; lastId = null;
+        el('q').value = '';
         el('out').hidden = true; el('emptyState').hidden = true;
         try { localStorage.setItem(STORE, JSON.stringify({ text: '', lang: lang })); } catch (e) {}
         renderPasswordFork();
@@ -1136,6 +1237,7 @@ window.GRA_INTAKE = (function () {
   function pickScreen(id) {
     fields = I.applyPasswordFork(I.blank(), passwordFork);
     picked = id;
+    lastId = null;
     pending = I.applyScreen(fields, id);
     el('q').value = '';
     el('textFallback').open = false;
@@ -1149,6 +1251,8 @@ window.GRA_INTAKE = (function () {
 
   function draw() {
     if (pending) return drawQuestion(pending);
+    /* A plain sign-in screen has no derived state of its own; show its card. */
+    if (lastId && lastId.state === 'sign_in_start') return drawState('sign_in_start', { state: 'sign_in_start' });
     var d = I.derive(fields);
     el('answers').innerHTML = '';
     if (d.state !== 'sign_in_chooser') el('signOptions').replaceChildren();
@@ -1180,6 +1284,7 @@ window.GRA_INTAKE = (function () {
       box.appendChild(b);
     });
     renderFacts();
+    renderIdentify();
   }
 
   function drawState(key, d) {
@@ -1209,6 +1314,7 @@ window.GRA_INTAKE = (function () {
     syncControls();
     renderFactorToggles();
     drawDetails(d);
+    renderIdentify();
   }
 
   var CHOICE_COPY = {
@@ -1446,11 +1552,254 @@ window.GRA_INTAKE = (function () {
     section(T[lang].src, list, true);
   }
 
+  /* ---------------- identify: one image or one description, one engine ---------------- */
+
+  var mode = 'image';
+  var lastId = null;
+  var lastSrc = '';
+  var shotFile = null;
+  var ocrBusy = false;
+
+  function cloneFacts(f) {
+    var c = {}, k;
+    for (k in f) c[k] = f[k];
+    c.steps = {};
+    for (k in f.steps) c.steps[k] = f.steps[k];
+    c.choiceStatus = {};
+    for (k in f.choiceStatus) c.choiceStatus[k] = f.choiceStatus[k];
+    return c;
+  }
+
+  function renderIdPanel() {
+    var t = T[lang];
+    el('modeImage').textContent = t.modeImage;
+    el('modeText').textContent = t.modeText;
+    el('shotLabel').textContent = t.shotPick;
+    el('shotPrivacy').textContent = t.shotPrivacy;
+    el('readShot').textContent = t.readShot;
+    el('clearShot').textContent = t.clearShot;
+    el('ocrHint').textContent = t.ocrHint;
+    el('idTextSum').textContent = t.idTextSum;
+    el('idRerun').textContent = t.idRerun;
+    el('idText').setAttribute('aria-label', t.idTextSum);
+    el('shot').setAttribute('aria-label', t.shotPick);
+    setMode(mode, true);
+    if (lastId) renderIdentify();
+  }
+
+  function setMode(next, quiet) {
+    mode = next;
+    el('modeImage').setAttribute('aria-pressed', String(mode === 'image'));
+    el('modeText').setAttribute('aria-pressed', String(mode === 'text'));
+    el('paneImage').hidden = mode !== 'image';
+    el('paneText').hidden = mode !== 'text';
+    if (!quiet) {
+      saveState(el('q').value.trim());
+      if (mode === 'text') el('q').focus();
+    }
+  }
+
+  /* Build the fact set the manual chooser would produce for a state. */
+  function fieldsForState(state, r) {
+    var keep = state === 'sign_in_chooser' || state === 'prompt_unreachable' || state === 'factor_available';
+    return ID.factsForState(state, keep && r && r.facts ? cloneFacts(r.facts) : null);
+  }
+
+  function showIdentify(text, src) {
+    var r = ID.identify(text, { fork: passwordFork, trustEngine: src === 'text' });
+    lastId = r;
+    lastSrc = src;
+    if (r.state) {
+      picked = (ID.PATHS[r.state] || {}).screen || '';
+      pending = null;
+      fields = fieldsForState(r.state, r);
+    } else {
+      picked = ''; pending = null; fields = r.facts;
+    }
+    el('emptyState').hidden = true;
+    el('out').hidden = false;
+    draw();
+    try { el('card').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+    return r;
+  }
+
+  function openManual(state) {
+    var path = ID.PATHS[state] || {};
+    if (path.fork) passwordFork = path.fork;
+    picked = path.screen || '';
+    pending = null;
+    fields = fieldsForState(state, lastId);
+    lastId = null;
+    renderPasswordFork();
+    draw();
+  }
+
+  function pathSteps(state) {
+    var path = ID.PATHS[state];
+    if (!path || !path.screen) return [];
+    var out = [];
+    if (path.fork) {
+      out.push(local('سؤال «معاك كلمة سر الحساب؟» → ', '“Do you have the account password?” → ')
+        + (path.fork === 'yes' ? local('أيوه، معايا', 'Yes, I have it')
+          : path.fork === 'no' ? local('لأ، مش معايا', 'No, I don’t have it')
+          : local('مش متأكد', 'Not sure')));
+    }
+    var sc = null;
+    I.SCREENS.forEach(function (x) { if (x.id === path.screen) sc = x; });
+    if (sc) out.push(local('من قسم «', 'Under “') + I.GROUPS[sc.g][lang] + local('» اختار: ', '”, choose: ') + sc[lang]);
+    return out;
+  }
+
+  function renderIdentify() {
+    var box = el('idBox');
+    if (!lastId) { box.hidden = true; box.replaceChildren(); return; }
+    var r = lastId, t = T[lang];
+    box.hidden = false;
+    box.setAttribute('data-level', r.level);
+    el('idSrc').textContent = lastSrc === 'image' ? t.idFromImage : t.idFromText;
+    el('idConf').textContent = t.idConf + ' ' + Math.round(r.confidence * 100) + '% · '
+      + (r.level === 'high' ? t.idHigh : r.level === 'medium' ? t.idMedium : t.idLow);
+    el('idBar').style.width = Math.max(4, Math.round(r.confidence * 100)) + '%';
+
+    var chosen = null;
+    r.candidates.forEach(function (c) { if (!chosen && c.state === r.state) chosen = c; });
+    if (chosen && chosen.matched && chosen.matched.length) {
+      el('idEvidence').textContent = t.idEvidence + ': «' + chosen.matched.slice(0, 3).join('» · «') + '»';
+    } else if (r.state) {
+      el('idEvidence').textContent = t.idEvidence + ': ' + (lastSrc === 'image' ? t.idFromImage : t.idFromText);
+    } else {
+      el('idEvidence').textContent = t.idCands;
+    }
+
+    var pathBox = el('idPath');
+    var steps = r.state ? pathSteps(r.state) : [];
+    pathBox.replaceChildren();
+    pathBox.hidden = !steps.length;
+    if (steps.length) {
+      var h = document.createElement('h4'); h.textContent = t.idPathTitle; pathBox.appendChild(h);
+      var ol = document.createElement('ol');
+      steps.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+      pathBox.appendChild(ol);
+      var open = document.createElement('button');
+      open.type = 'button'; open.className = 'btn ghost'; open.style.marginTop = '8px';
+      open.textContent = t.idOpen;
+      open.onclick = function () { openManual(r.state); };
+      pathBox.appendChild(open);
+    }
+
+    var cands = el('idCands');
+    cands.replaceChildren();
+    var alts = r.candidates.filter(function (c) { return c.state !== r.state && c.score >= 0.2; }).slice(0, 3);
+    cands.hidden = !alts.length || r.level === 'high';
+    if (!cands.hidden) {
+      var lbl = document.createElement('span');
+      lbl.textContent = r.level === 'high' ? t.idSame : t.idCands;
+      cands.appendChild(lbl);
+      alts.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = '';
+        var nm = document.createElement('b');
+        nm.textContent = (STATE_NAMES[c.state] || { ar: c.state, en: c.state })[lang];
+        b.appendChild(nm);
+        b.appendChild(document.createTextNode(' ' + Math.round(c.score * 100) + '%'));
+        b.onclick = function () { openManual(c.state); };
+        cands.appendChild(b);
+      });
+    }
+
+    var wrap = el('idTextWrap');
+    wrap.hidden = lastSrc !== 'image';
+    if (!wrap.hidden) el('idText').value = r.text;
+  }
+
+  function setOcrStatus(text, progress) {
+    el('ocrProgress').hidden = false;
+    el('ocrBar').style.width = Math.max(3, Math.round((progress || 0) * 100)) + '%';
+    el('ocrStatus').textContent = text || '';
+  }
+
+  function ocrFailed(message) {
+    setOcrStatus(message, 0);
+    el('ocrStatus').textContent = message;
+  }
+
+  /* Two passes: a block read, then a line-segmented read merged into it when the
+     first pass is not confident. Screens whose heading the block pass drops are
+     recovered by the second one. */
+  function mergeText(a, b) {
+    var lines = [], seen = {};
+    [a, b].forEach(function (t) {
+      String(t || '').split('\n').forEach(function (l) {
+        var k = l.replace(/\s+/g, ' ').trim();
+        if (!k || seen[k]) return;
+        seen[k] = 1; lines.push(k);
+      });
+    });
+    return lines.join('\n');
+  }
+
+  function runOcr() {
+    if (!shotFile || ocrBusy) return;
+    if (!window.GRA_OCR) { ocrFailed(T[lang].ocrFail); return; }
+    ocrBusy = true;
+    el('readShot').disabled = true;
+    el('ocrProgress').hidden = false;
+    setOcrStatus(T[lang].ocrWait, 0.02);
+    var first = null;
+    window.GRA_OCR.read(shotFile, {
+      lang: lang, psm: '6',
+      onProgress: function (p) { setOcrStatus(p.text, p.progress); }
+    }).then(function (res) {
+      first = res;
+      var id = ID.identify(String(res.text || ''), { fork: passwordFork });
+      if (id.level === 'high') return { text: res.text, second: false };
+      setOcrStatus(T[lang].ocrSecond, 0.05);
+      return window.GRA_OCR.recognize(res.canvas, {
+        lang: lang, psm: '3',
+        onProgress: function (p) { setOcrStatus(p.text, p.progress); }
+      }).then(function (res2) { return { text: mergeText(res.text, res2.text), second: true }; });
+    }).then(function (out) {
+      var text = String(out.text || '').trim();
+      if (text.replace(/\s+/g, '').length < 8) { ocrFailed(T[lang].ocrEmpty); return; }
+      el('ocrProgress').hidden = true;
+      el('q').value = text;
+      saveState(text);
+      showIdentify(text, 'image');
+    }).catch(function (e) {
+      ocrFailed((e && e.message) || T[lang].ocrFail);
+    }).then(function () {
+      ocrBusy = false;
+      el('readShot').disabled = !shotFile;
+    });
+  }
+
+  function pickShot(file) {
+    shotFile = file || null;
+    el('clearShot').hidden = !shotFile;
+    el('readShot').disabled = !shotFile;
+    el('ocrProgress').hidden = true;
+    if (!shotFile) { el('shotPreview').hidden = true; el('shotImg').removeAttribute('src'); return; }
+    try { el('shotImg').src = URL.createObjectURL(shotFile); el('shotPreview').hidden = false; } catch (e) {}
+    runOcr();
+  }
+
   function bind() {
     var timer = null;
     el('q').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(update, 350); });
     el('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); update(); } });
     el('go').onclick = update;
+    el('modeImage').onclick = function () { setMode('image'); };
+    el('modeText').onclick = function () { setMode('text'); };
+    el('shot').addEventListener('change', function () { pickShot(this.files && this.files[0]); });
+    el('readShot').onclick = runOcr;
+    el('clearShot').onclick = function () { el('shot').value = ''; pickShot(null); };
+    el('idRerun').onclick = function () {
+      var text = el('idText').value.trim();
+      if (!text) return;
+      el('q').value = text; saveState(text);
+      showIdentify(text, 'image');
+    };
     el('reset').onclick = function () { el('q').value = ''; pending = null; picked = ''; try { localStorage.removeItem(STORE); } catch (e) {} renderScreens(); update(); el('q').focus(); };
     el('langBtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(STORE, JSON.stringify({ text: el('q').value, lang: lang })); } catch (e) {} render(); };
     el('cStatus').onchange = function () { fields.status = this.value; draw(); };
@@ -1471,7 +1820,8 @@ window.GRA_INTAKE = (function () {
     if (saved && saved.lang === 'en') lang = 'en';
     render();
     bind();
-    if (saved && saved.text) { el('textFallback').open = true; el('q').value = saved.text; update(); }
+    if (saved && saved.mode === 'text') setMode('text');
+    if (saved && saved.text) { el('q').value = saved.text; update(); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

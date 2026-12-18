@@ -1,3 +1,18 @@
+## 0.2.0 — 2026-12-18
+
+- Read a screenshot of the Google screen on the device (vendored tesseract.js,
+  Arabic + English, no upload, no API key) and name the state it shows.
+- Score the recognised text against per-screen signature phrases, with a
+  confidence, the phrases that matched, and the closest candidates when nothing
+  matches well enough.
+- Show the manual entry path for the matched state and open it in the existing
+  chooser in one tap.
+- Typed descriptions run the same matcher; a pasted description of several
+  screens still resolves to what is blocking right now, with the attempt block
+  winning and the underlying cause named.
+- The OCR text is editable and can be re-analysed.
+- New tests: `tests/identify.test.js`.
+
 # Changelog
 
 ## 0.1.0 — 2026-11-30

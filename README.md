@@ -22,6 +22,32 @@ The public website is a static deployment. Each visitor's case and timeline are 
 
 The Python + SQLite server remains for a private, single-machine local installation. It is intentionally not exposed as a public API. A shared multi-user database would require a separate authenticated backend and access controls before deployment.
 
+## Reading a screenshot or a description
+
+The public page opens with two inputs that share one engine:
+
+- **From a screenshot.** The image is read in the browser by a vendored copy of
+  tesseract.js (Arabic + English models). Nothing is uploaded, there is no API
+  key and no server call; the file never leaves the device. The recognised text
+  is scored against the signature phrases of every known screen
+  (`assets/screen-signatures.js`), the winning screen is resolved through the
+  same rule engine the manual chooser uses, and the page shows the state, a
+  confidence, what matched, and the manual entry path.
+- **From a description.** Typed text runs the same matcher plus the original
+  rule extraction, so a description written in the user's own words lands on the
+  same states as a screenshot of the same problem.
+
+When the text does not match any screen well enough, the page says so and lists
+the closest candidates instead of guessing. Every result can be corrected: the
+OCR text is editable, and "Open this state in the app" fills the manual chooser.
+
+Known limits: OCR needs a reasonably sharp screenshot of the visible message;
+the reader cannot see a screen the user has not captured, cannot read a locked
+or dark screenshot, and confidence is a match score, not a guarantee. The
+engine's rule caveats in `SOURCES.md` still apply to every result.
+
+The vendored engine and its licences are described in `vendor/tesseract/README.md`.
+
 ## Included
 
 - Arabic and English UI.
@@ -53,7 +79,9 @@ See [SOURCES.md](SOURCES.md) for the source-by-source rule provenance and [CHANG
 ## Test
 
 ```bash
-node tests/engine.test.js
+node tests/status.test.js      # free text and screen choice -> one state (70 checks)
+node tests/identify.test.js    # OCR text and descriptions -> state, confidence, entry path (25 checks)
+node tests/engine.test.js      # legacy rule-engine smoke test
 ```
 
 ## Next development steps
