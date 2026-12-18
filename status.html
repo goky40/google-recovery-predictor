@@ -349,6 +349,9 @@ window.GRA_INTAKE = (function () {
   var NO_DEVICE_RX = /can['’]?t find an eligible device|no eligible device|(?:لم|تعذر) (?:يتم )?(?:العثور علي|ايجاد) جهاز (?:مؤهل|مناسب)/;
   var UNREACHABLE_RX = /device can['’]?t be reached right now|(?:can['’]?t|cannot) reach (?:your|the) device|(?:تعذر|لا يمكن) (?:الوصول|الاتصال) (?:الي |ب(?:ال)?)?جهاز/;
   var BLOCKED_RX = /unavailable|not available|gr[ae]yed out|disabled|locked|غير متاح|مش متاح|مقفول|عليه قفل/;
+  var CLEARED_ATTEMPT_RX = /(?:too many attempts|attempt (?:block|limit)|cooldown)(?: (?:message|block))? (?:has |is )?(?:cleared|gone|ended|over)|(?:بلوك|حظر) المحاولات (?:خلص|اترفع|عدي)|رساله المحاولات (?:اختفت|مبقتش بتظهر)/;
+  var ACCOUNT_DISABLED_RX = /(?:account (?:has been |is )?disabled|(?:your |this )?account (?:was |has been )?suspended|تم تعطيل حساب|الحساب (?:معطل|موقوف|اتقفل))/;
+  var ACCOUNT_NOT_FOUND_RX = /(?:couldn.t find (?:your |the )?(?:google )?account|(?:google )?account (?:was )?not found|الحساب مش موجود|تعذر العثور علي حساب)/;
   var ALL_BLOCKED_RX = /all (?:of (?:them|the )?)?(?:(?:sign.in )?(?:options|methods) )?(?:are )?(?:unavailable|blocked|locked|gr[ae]yed out)|كل (?:الخيارات|الطرق|الاختيارات) (?:غير متاحه|مش متاحه|مقفوله|عليها قفل)/;
 
   function readChoiceList(f, text) {
@@ -360,7 +363,7 @@ window.GRA_INTAKE = (function () {
     found.forEach(function (m, i) {
       var key = Object.keys(m.groups).filter(function (k) { return m.groups[k]; })[0];
       var detail = t.slice(m.index + m[0].length, found[i + 1] ? found[i + 1].index : t.length)
-        .split(/try another way|تجربه طريقه اخري|اختيار طريقه اخري|all (?:of )?(?:the )?(?:options|methods)|كل (?:الخيارات|الطرق|الاختيارات)/)[0];
+        .split(/try another way|تجربه طريقه اخري|اختيار طريقه اخري|all (?:of )?(?:the )?(?:options|methods)|كل (?:الخيارات|الطرق|الاختيارات)|too many (?:attempts|failed)|تعذر اتمام محاولات|غير متاح نتيجه اخفاق/)[0];
       var status = NO_DEVICE_RX.test(detail) ? 'no_device' : UNREACHABLE_RX.test(detail) ? 'unreachable' : BLOCKED_RX.test(detail) || f.allChoicesBlocked ? 'blocked' : 'try';
       setChoice(f, key, status, true);
     });
@@ -387,22 +390,21 @@ window.GRA_INTAKE = (function () {
     var t = norm(text);
     var f = blank();
     if (!t.trim()) return f;
-    // Keep a label on Google's list separate from proof that a factor works.
-    if (readChoiceList(f, text)) {
-      if (RX.reset.test(t)) f.deviceReset = 'yes';
-      if (RX.pwYes.test(t)) f.passwordKnown = 'yes';
-      return f;
-    }
-
+    // Collect screen observations and independent blockers before deriving the result.
+    var choiceList = readChoiceList(f, text);
     if (UNREACHABLE_RX.test(t) && /tap yes|google prompt|(?:اضغط|انقر|النقر) (?:علي )?نعم|اشعار جوجل/.test(t)) {
       setPromptUnreachable(f);
-      if (RX.reset.test(t)) f.deviceReset = 'yes';
       if (/(?:no longer|not|isn['’]t|wasn['’]t) (?:still )?signed in|signed out|account (?:was )?(?:removed|wiped)|الحساب (?:مش موجود|مش متسجل|اتمسح|اتشال)|مش (?:مسجل|داخل) علي/.test(t)) f.promptSession = 'no';
-      return f;
     }
+    var verificationScreen = choiceList || f.promptReachability === 'unreachable';
+    // A disabled option or a missing phone session is not a disabled/missing account.
+    var accountDisabled = (verificationScreen ? ACCOUNT_DISABLED_RX : RX.disabled).test(t);
+    var accountNotFound = (verificationScreen ? ACCOUNT_NOT_FOUND_RX : RX.notFound).test(t)
+      && !(f.promptSession === 'no' && /الحساب مش موجود/.test(t) && !/تعذر العثور علي حساب/.test(t));
+    var attemptBlock = RX.block.test(t) && !CLEARED_ATTEMPT_RX.test(t);
 
-    f.signal = RX.workspace.test(t) || RX.child.test(t) || RX.deleted.test(t) || RX.disabled.test(t)
-      || RX.compromised.test(t) || RX.age.test(t) || RX.policy.test(t) || RX.notFound.test(t)
+    f.signal = f.signal || RX.workspace.test(t) || RX.child.test(t) || RX.deleted.test(t) || accountDisabled
+      || RX.compromised.test(t) || RX.age.test(t) || RX.policy.test(t) || accountNotFound
       || RX.notVerified.test(t) || RX.hold.test(t) || RX.block.test(t) || RX.reset.test(t)
       || RX.phoneLost.test(t) || RX.netNo.test(t) || RX.pwYes.test(t) || RX.pwNo.test(t)
       || RX.noOther.test(t) || RX.codeMissing.test(t) || RX.twoStep.test(t) || RX.recChanged.test(t) || RX.newDevice.test(t)
@@ -412,16 +414,16 @@ window.GRA_INTAKE = (function () {
     else if (RX.child.test(t)) f.accountType = 'child';
 
     if (RX.deleted.test(t)) f.status = 'deleted';
-    if (RX.disabled.test(t)) { if (f.status !== 'deleted') f.status = 'disabled'; }
+    if (accountDisabled) { if (f.status !== 'deleted') f.status = 'disabled'; }
     if (RX.compromised.test(t)) { if (f.status !== 'deleted') f.status = 'compromised'; }
     if (RX.age.test(t)) f.disableReason = 'age';
     if (RX.policy.test(t)) f.disableReason = 'policy';
-    if (RX.notFound.test(t)) f.notFound = 'yes';
+    if (accountNotFound) f.notFound = 'yes';
     if (RX.notVerified.test(t)) f.notVerified = 'yes';
     if (RX.hold.test(t)) f.holdSeen = 'yes';
     if (RX.recChanged.test(t)) f.recoveryChanged = 'yes';
     if (RX.newDevice.test(t)) f.newDevice = 'yes';
-    if (RX.block.test(t)) f.attemptBlock = 'yes';
+    if (attemptBlock) f.attemptBlock = 'yes';
     if (RX.reset.test(t)) f.deviceReset = 'yes';
     else if (RX.onDevice.test(t) && /(passkey|باس كي|باسكي)/.test(t)) f.deviceReset = 'no';
     if (RX.phoneLost.test(t)) f.phoneLost = 'yes';
@@ -432,10 +434,11 @@ window.GRA_INTAKE = (function () {
     if (RX.pwYes.test(t)) f.passwordKnown = 'yes';
     else if (RX.pwNo.test(t)) f.passwordKnown = 'no';
 
-    if (f.status === 'unknown' && !RX.deleted.test(t) && !RX.disabled.test(t) && !RX.compromised.test(t)
-        && (RX.pwNo.test(t) || RX.block.test(t) || RX.notVerified.test(t))) f.status = 'active';
+    if (f.status === 'unknown' && !RX.deleted.test(t) && !accountDisabled && !RX.compromised.test(t)
+        && (RX.pwNo.test(t) || attemptBlock || RX.notVerified.test(t))) f.status = 'active';
 
-    STEPS.forEach(function (s) {
+    // A method named on a verification screen is only an offer, not a held factor.
+    if (!verificationScreen) STEPS.forEach(function (s) {
       var m = s.re.exec(t);
       if (!m) return;
       var near = t.slice(Math.max(0, m.index - 35), m.index + m[0].length + 35);
@@ -455,7 +458,7 @@ window.GRA_INTAKE = (function () {
     if (f.phoneLost === 'yes' && f.steps.sms === 'yes') f.steps.sms = 'lost';
     if (RX.codeMissing.test(t) && f.steps.sms === 'unknown') f.steps.sms = 'lost';
     /* "2SV was on that phone" with nothing named: the phone is the method. */
-    if (RX.twoStep.test(t) && !STEP_KEYS.some(function (k) { return f.steps[k] === 'yes' || f.steps[k] === 'lost'; })) {
+    if (!verificationScreen && RX.twoStep.test(t) && !STEP_KEYS.some(function (k) { return f.steps[k] === 'yes' || f.steps[k] === 'lost'; })) {
       f.steps.prompt = f.deviceReset === 'yes' ? 'lost' : 'unknown';
     }
 
@@ -672,12 +675,12 @@ window.GRA_INTAKE = (function () {
 
   function derive(f) {
     if (!f.signal) return { question: 'status' };
+    if (f.attemptBlock === 'yes') return { state: 'too_many', underlying: underlyingState(f) };
     if (f.accountType === 'workspace') return { state: 'workspace' };
     if (f.status === 'deleted') return { state: (f.deleteAgeDays !== null && f.deleteAgeDays > 30) ? 'deleted_old' : 'deleted_recent' };
     if (f.disableReason === 'age') return { state: 'age' };
     if (f.status === 'disabled') return { state: f.disableReason === 'policy' ? 'disabled_policy' : 'disabled_unknown' };
     if (f.notFound === 'yes') return { state: 'account_not_found' };
-    if (f.attemptBlock === 'yes') return { state: 'too_many', underlying: underlyingState(f) };
     if (f.status === 'compromised') return { state: 'hacked' };
     if (f.holdSeen === 'yes') return { state: 'hold' };
     if (f.recoveryChanged === 'yes') return { state: 'wait_7d' };
@@ -706,10 +709,19 @@ window.GRA_INTAKE = (function () {
   }
 
   function underlyingState(f) {
+    if (f.signInChooser) return 'sign_in_chooser';
+    if (f.promptReachability === 'unreachable') return 'prompt_unreachable';
+    if (f.status === 'disabled') return f.disableReason === 'policy' ? 'disabled_policy' : f.disableReason === 'age' ? 'age' : 'disabled_unknown';
+    if (f.status === 'deleted') return (f.deleteAgeDays !== null && f.deleteAgeDays > 30) ? 'deleted_old' : 'deleted_recent';
+    if (f.notFound === 'yes') return 'account_not_found';
+    if (f.status === 'compromised') return 'hacked';
+    if (f.holdSeen === 'yes') return 'hold';
+    if (f.recoveryChanged === 'yes') return 'wait_7d';
     var usable = usableSteps(f);
     if (usable.length) return 'factor_available';
     if (f.steps.passkey === 'yes' || f.steps.passkey === 'lost') return 'passkey_lost';
     if (heldSteps(f).length) return 'lost_2sv';
+    if (f.notVerified === 'yes') return 'not_verified';
     if (f.passwordKnown === 'no') return 'password';
     return '';
   }
@@ -1196,7 +1208,7 @@ window.GRA_INTAKE = (function () {
     renderFacts();
     syncControls();
     renderFactorToggles();
-    drawDetails();
+    drawDetails(d);
   }
 
   var CHOICE_COPY = {
@@ -1386,10 +1398,10 @@ window.GRA_INTAKE = (function () {
     flag('passwordKnown', 'الباسورد معايا', 'I know the password');
   }
 
-  function drawDetails() {
+  function drawDetails(d) {
     var box = el('more');
     box.innerHTML = '';
-    var key0 = I.statusOf(fields);
+    var key0 = d.state;
     if (EXTRAS[key0]) {
       var ex = EXTRAS[key0][lang];
       var h0 = document.createElement('h4'); h0.textContent = ex.title; box.appendChild(h0);
@@ -1413,6 +1425,19 @@ window.GRA_INTAKE = (function () {
       box.appendChild(ul);
     }
 
+    if (d.underlying && STATE_NAMES[d.underlying]) {
+      var cause = [STATE_NAMES[d.underlying][lang]];
+      if (d.underlying === 'sign_in_chooser') {
+        I.CHOICE_KEYS.forEach(function (k) {
+          var status = fields.choiceStatus[k];
+          if (status) cause.push(choiceLabel(k) + ': ' + choiceNote(status));
+        });
+        if (fields.promptSession === 'no') cause.push(local('لو الحساب اتشال من الهاتف، إشعار «نعم» وكود الأمان مش هيشتغلوا على الهاتف ده.', 'If the phone no longer has the account, it won’t receive the Google prompt or generate that account’s security code.'));
+      } else if (d.underlying === 'prompt_unreachable') {
+        cause.push(choiceNote('unreachable'));
+      }
+      section(local('المشكلة اللي كانت قبل بلوك المحاولات', 'What was blocking sign-in before the attempt limit'), cause, false);
+    }
     var list = (STATE_SOURCES[key0] || []).map(function (id) {
       var rule = (R.rules || []).filter(function (x) { return x.id === id; })[0];
       return rule ? { text: id + ' · ' + (rule.title[lang] || rule.title.en), href: rule.source } : null;
