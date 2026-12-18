@@ -133,8 +133,17 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 .shot-drop input{position:absolute;width:1px;height:1px;opacity:0;clip:rect(0 0 0 0)}
 .shot-drop span{display:block;font-size:14px;color:#dbe6f4}
 .shot-drop small{display:block;margin-top:5px;color:var(--muted);font-size:12px}
-#shotPreview{margin-top:10px;text-align:center}
-#shotPreview img{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--line)}
+.shot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.shot{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0f1826}
+.shot img{display:block;width:100%;height:96px;object-fit:cover}
+.shot .n{position:absolute;inset-inline-start:6px;top:6px;background:rgba(13,20,32,.85);border-radius:999px;font-size:11px;padding:1px 7px;color:#cfe0f7}
+.shot button{position:absolute;inset-inline-end:4px;top:4px;background:rgba(13,20,32,.85);border:0;color:#ffb4b4;font:inherit;font-size:13px;line-height:1;padding:3px 6px;border-radius:8px;cursor:pointer}
+.shot .st{position:absolute;inset-inline:0;bottom:0;background:rgba(13,20,32,.82);font-size:10.5px;padding:2px 6px;color:#9fb2c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id-per{font-size:12px;color:#9fb2c9;margin-top:6px;display:grid;gap:4px}
+.id-per b{color:#cfe0f7;font-weight:600}
+.id-per .decides{color:#8fe0b4}
+#idTextPer label{display:grid;gap:4px;font-size:12px;color:var(--muted);margin-top:8px}
+#idTextPer textarea{width:100%;background:#0f1826;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;font-size:13px;min-height:62px}
 .meter{height:6px;border-radius:99px;background:#1b2a3f;overflow:hidden;margin:8px 0 4px}
 .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 .id-box{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px;margin:0 0 14px}
@@ -184,17 +193,17 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 
       <div id="paneImage">
         <label class="shot-drop" for="shot">
-          <input type="file" id="shot" accept="image/*">
+          <input type="file" id="shot" accept="image/*" multiple>
           <span id="shotLabel">اختار صورة الشاشة أو صوّرها دلوقتي</span>
           <small id="shotPrivacy">الصورة بتتقري على جهازك — مش بتترفع ولا بتتحفظ.</small>
         </label>
-        <div id="shotPreview" hidden><img id="shotImg" alt=""></div>
+        <div id="shotList" class="shot-list"></div>
         <div id="ocrProgress" hidden>
           <div class="meter"><i id="ocrBar"></i></div>
           <p class="hint" id="ocrStatus" role="status"></p>
         </div>
         <div class="actions">
-          <button type="button" class="btn primary" id="readShot" disabled>اقرا الصورة وحدّد الحالة</button>
+          <button type="button" class="btn primary" id="readShot" disabled>اقرا الصور وحدّد الحالة</button>
           <button type="button" class="btn ghost" id="clearShot" hidden>شيل الصورة</button>
         </div>
         <p class="hint" id="ocrHint">لو الصورة مش واضحة، حوّل على «من وصف المشكلة» — نفس المحرك بيشتغل على الاتنين.</p>
@@ -238,7 +247,7 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
           <div class="id-cands" id="idCands" hidden></div>
           <details class="id-text" id="idTextWrap" hidden>
             <summary id="idTextSum">النص اللي اتقرأ من الصورة</summary>
-            <textarea id="idText" rows="4" spellcheck="false" aria-label="النص اللي اتقرأ"></textarea>
+            <div id="idTextPer"></div>
             <div class="actions"><button type="button" class="btn ghost" id="idRerun">حلّل النص ده تاني</button></div>
           </details>
         </div>
@@ -1557,7 +1566,7 @@ window.GRA_INTAKE = (function () {
   var mode = 'image';
   var lastId = null;
   var lastSrc = '';
-  var shotFile = null;
+  var shots = [];
   var ocrBusy = false;
 
   function cloneFacts(f) {
@@ -1581,7 +1590,7 @@ window.GRA_INTAKE = (function () {
     el('ocrHint').textContent = t.ocrHint;
     el('idTextSum').textContent = t.idTextSum;
     el('idRerun').textContent = t.idRerun;
-    el('idText').setAttribute('aria-label', t.idTextSum);
+    el('idTextPer').setAttribute('aria-label', t.idTextSum);
     el('shot').setAttribute('aria-label', t.shotPick);
     setMode(mode, true);
     if (lastId) renderIdentify();
@@ -1606,7 +1615,9 @@ window.GRA_INTAKE = (function () {
   }
 
   function showIdentify(text, src) {
-    var r = ID.identify(text, { fork: passwordFork, trustEngine: src === 'text' });
+    var r = (src === 'image' && shots.length > 1 && ID.identifyMany)
+      ? ID.identifyMany(shots.map(function (s) { return s.text; }))
+      : ID.identify(text, { fork: passwordFork, trustEngine: src === 'text' });
     lastId = r;
     lastSrc = src;
     if (r.state) {
@@ -1670,6 +1681,28 @@ window.GRA_INTAKE = (function () {
     } else {
       el('idEvidence').textContent = t.idCands;
     }
+    if (r.perImage && r.perImage.length > 1) {
+      var per = document.createElement('div');
+      per.className = 'id-per';
+      r.perImage.forEach(function (p, i) {
+        var line = document.createElement('div');
+        var nm = document.createElement('b');
+        nm.textContent = local('صورة ', 'Screenshot ') + (i + 1) + ' → ';
+        line.appendChild(nm);
+        line.appendChild(document.createTextNode(
+          (p.state ? (STATE_NAMES[p.state] || { ar: p.state, en: p.state })[lang] + ' ' + Math.round(p.score * 100) + '%' : t.idLow)
+          + (p.matched.length ? ': «' + p.matched.join('» · «') + '»' : '')
+        ));
+        if (p.decides) {
+          var mark = document.createElement('span');
+          mark.className = 'decides';
+          mark.textContent = local('  ← اللي حدّد الحالة', '  ← decided the state');
+          line.appendChild(mark);
+        }
+        per.appendChild(line);
+      });
+      el('idEvidence').appendChild(per);
+    }
 
     var pathBox = el('idPath');
     var steps = r.state ? pathSteps(r.state) : [];
@@ -1710,7 +1743,20 @@ window.GRA_INTAKE = (function () {
 
     var wrap = el('idTextWrap');
     wrap.hidden = lastSrc !== 'image';
-    if (!wrap.hidden) el('idText').value = r.text;
+    if (!wrap.hidden) {
+      var box2 = el('idTextPer');
+      box2.replaceChildren();
+      (shots.length ? shots : [{ text: r.text }]).forEach(function (sh, i) {
+        var lab = document.createElement('label');
+        lab.textContent = shots.length > 1
+          ? local('النص اللي اتقرأ من صورة ', 'Text read from screenshot ') + (i + 1)
+          : t.idTextSum;
+        var ta = document.createElement('textarea');
+        ta.rows = 3; ta.spellcheck = false; ta.value = sh.text || '';
+        lab.appendChild(ta);
+        box2.appendChild(lab);
+      });
+    }
   }
 
   function setOcrStatus(text, progress) {
@@ -1724,9 +1770,9 @@ window.GRA_INTAKE = (function () {
     el('ocrStatus').textContent = message;
   }
 
-  /* Two passes: a block read, then a line-segmented read merged into it when the
-     first pass is not confident. Screens whose heading the block pass drops are
-     recovered by the second one. */
+  /* Two passes per image: a block read, then a line-segmented read merged into it
+     when the first pass is not confident. Several screenshots are read in the
+     order they were added and analysed as one text. */
   function mergeText(a, b) {
     var lines = [], seen = {};
     [a, b].forEach(function (t) {
@@ -1739,49 +1785,127 @@ window.GRA_INTAKE = (function () {
     return lines.join('\n');
   }
 
+  var MAX_SHOTS = 4;
+
+  function addShots(files) {
+    var list = Array.prototype.slice.call(files || []);
+    list.forEach(function (file) {
+      if (!file || shots.length >= MAX_SHOTS) return;
+      shots.push({ file: file, url: '', text: '' });
+      try { shots[shots.length - 1].url = URL.createObjectURL(file); } catch (e) {}
+    });
+    renderShotList();
+    runOcr();
+  }
+
+  function removeShot(i) {
+    var s = shots[i];
+    if (s && s.url) { try { URL.revokeObjectURL(s.url); } catch (e) {} }
+    shots.splice(i, 1);
+    renderShotList();
+    if (!shots.length) { el('ocrProgress').hidden = true; el('q').value = ''; }
+    else { combinedFromShots(); }
+  }
+
+  function combinedFromShots() {
+    return shots.map(function (s) { return String(s.text || ''); })
+      .filter(function (t) { return t.trim(); }).join('\n\n');
+  }
+
+  function renderShotList() {
+    var box = el('shotList');
+    box.replaceChildren();
+    el('clearShot').hidden = !shots.length;
+    el('readShot').disabled = !shots.length || ocrBusy;
+    shots.forEach(function (s, i) {
+      var card = document.createElement('div');
+      card.className = 'shot';
+      if (s.url) {
+        var img = document.createElement('img');
+        img.src = s.url; img.alt = local('صورة ', 'Screenshot ') + (i + 1);
+        card.appendChild(img);
+      }
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1);
+      card.appendChild(n);
+      var rm = document.createElement('button');
+      rm.type = 'button'; rm.textContent = '×';
+      rm.setAttribute('aria-label', local('شيل الصورة ', 'Remove screenshot ') + (i + 1));
+      rm.onclick = function () { removeShot(i); };
+      card.appendChild(rm);
+      if (s.text) {
+        var st = document.createElement('span'); st.className = 'st';
+        st.textContent = local('اتقرأت', 'Read');
+        card.appendChild(st);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function setOcrStatus(text, progress) {
+    el('ocrProgress').hidden = false;
+    el('ocrBar').style.width = Math.max(3, Math.round((progress || 0) * 100)) + '%';
+    el('ocrStatus').textContent = text || '';
+  }
+
+  function ocrFailed(message) {
+    setOcrStatus(message, 0);
+    el('ocrStatus').textContent = message;
+  }
+
+  function readOne(shot, index, total) {
+    var label = local('صورة ', 'Screenshot ') + (index + 1) + (total > 1 ? local(' من ', ' of ') + total : '');
+    setOcrStatus(label + ' — ' + T[lang].ocrWait, 0.02);
+    return window.GRA_OCR.read(shot.file, {
+      lang: lang, psm: '6',
+      onProgress: function (p) { setOcrStatus(label + ' — ' + p.text, p.progress); }
+    }).then(function (res) {
+      var id = ID.identify(String(res.text || ''), { fork: passwordFork });
+      if (id.level === 'high') return res.text;
+      setOcrStatus(label + ' — ' + T[lang].ocrSecond, 0.05);
+      return window.GRA_OCR.recognize(res.canvas, {
+        lang: lang, psm: '3',
+        onProgress: function (p) { setOcrStatus(label + ' — ' + p.text, p.progress); }
+      }).then(function (res2) { return mergeText(res.text, res2.text); });
+    }).then(function (text) {
+      shot.text = String(text || '').trim();
+      renderShotList();
+      return shot.text;
+    });
+  }
+
   function runOcr() {
-    if (!shotFile || ocrBusy) return;
-    if (!window.GRA_OCR) { ocrFailed(T[lang].ocrFail); return; }
+    if (ocrBusy || !shots.length || !window.GRA_OCR) {
+      if (!window.GRA_OCR && shots.length) ocrFailed(T[lang].ocrFail);
+      return;
+    }
+    var pendingShots = shots.filter(function (s) { return !s.text; });
+    if (!pendingShots.length) { finishOcr(); return; }
     ocrBusy = true;
     el('readShot').disabled = true;
     el('ocrProgress').hidden = false;
-    setOcrStatus(T[lang].ocrWait, 0.02);
-    var first = null;
-    window.GRA_OCR.read(shotFile, {
-      lang: lang, psm: '6',
-      onProgress: function (p) { setOcrStatus(p.text, p.progress); }
-    }).then(function (res) {
-      first = res;
-      var id = ID.identify(String(res.text || ''), { fork: passwordFork });
-      if (id.level === 'high') return { text: res.text, second: false };
-      setOcrStatus(T[lang].ocrSecond, 0.05);
-      return window.GRA_OCR.recognize(res.canvas, {
-        lang: lang, psm: '3',
-        onProgress: function (p) { setOcrStatus(p.text, p.progress); }
-      }).then(function (res2) { return { text: mergeText(res.text, res2.text), second: true }; });
-    }).then(function (out) {
-      var text = String(out.text || '').trim();
-      if (text.replace(/\s+/g, '').length < 8) { ocrFailed(T[lang].ocrEmpty); return; }
-      el('ocrProgress').hidden = true;
-      el('q').value = text;
-      saveState(text);
-      showIdentify(text, 'image');
+    var total = shots.length;
+    pendingShots.reduce(function (chain, shot) {
+      return chain.then(function () { return readOne(shot, shots.indexOf(shot), total); });
+    }, Promise.resolve()).then(function () {
+      var any = shots.some(function (s) { return s.text; });
+      if (!any) { ocrFailed(T[lang].ocrEmpty); return; }
+      finishOcr();
     }).catch(function (e) {
       ocrFailed((e && e.message) || T[lang].ocrFail);
     }).then(function () {
       ocrBusy = false;
-      el('readShot').disabled = !shotFile;
+      el('readShot').disabled = !shots.length;
+      renderShotList();
     });
   }
 
-  function pickShot(file) {
-    shotFile = file || null;
-    el('clearShot').hidden = !shotFile;
-    el('readShot').disabled = !shotFile;
+  function finishOcr() {
+    var text = combinedFromShots();
+    if (text.replace(/\s+/g, '').length < 8) { ocrFailed(T[lang].ocrEmpty); return; }
     el('ocrProgress').hidden = true;
-    if (!shotFile) { el('shotPreview').hidden = true; el('shotImg').removeAttribute('src'); return; }
-    try { el('shotImg').src = URL.createObjectURL(shotFile); el('shotPreview').hidden = false; } catch (e) {}
-    runOcr();
+    el('q').value = text;
+    saveState(text);
+    showIdentify(text, 'image');
   }
 
   function bind() {
@@ -1791,12 +1915,19 @@ window.GRA_INTAKE = (function () {
     el('go').onclick = update;
     el('modeImage').onclick = function () { setMode('image'); };
     el('modeText').onclick = function () { setMode('text'); };
-    el('shot').addEventListener('change', function () { pickShot(this.files && this.files[0]); });
+    el('shot').addEventListener('change', function () {
+      addShots(this.files);
+      this.value = '';
+    });
     el('readShot').onclick = runOcr;
-    el('clearShot').onclick = function () { el('shot').value = ''; pickShot(null); };
+    el('clearShot').onclick = function () {
+      shots.slice().forEach(function (_, i) { removeShot(0); });
+    };
     el('idRerun').onclick = function () {
-      var text = el('idText').value.trim();
-      if (!text) return;
+      var boxes = el('idTextPer').querySelectorAll('textarea');
+      for (var i = 0; i < boxes.length && i < shots.length; i++) shots[i].text = boxes[i].value;
+      var text = combinedFromShots();
+      if (!text.trim()) return;
       el('q').value = text; saveState(text);
       showIdentify(text, 'image');
     };
@@ -1828,4 +1959,4 @@ window.GRA_INTAKE = (function () {
 })();
 </script>
 </body>
-</html>
+  </html>
