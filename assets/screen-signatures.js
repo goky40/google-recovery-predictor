@@ -516,8 +516,35 @@ window.GRA_IDENTIFY = (function () {
     };
   }
 
+  /* Several screenshots of the same problem: read them as one text, in the order
+     they were added, and say which screen carried which matched phrase. */
+  function identifyMany(texts) {
+    var list = (texts || []).map(function (t) { return String(t || ''); });
+    var combined = list.filter(function (t) { return t.trim(); }).join('\n\n');
+    var r = identify(combined);
+    r.perImage = list.map(function (t, i) {
+      var top = scoreScreens(t)[0] || null;
+      var final = null;
+      if (top && top.state !== r.state) {
+        scoreScreens(t).forEach(function (c) { if (!final && c.state === r.state) final = c; });
+      } else final = top;
+      var show = final || top;
+      return {
+        index: i,
+        state: show ? show.state : '',
+        score: show ? show.score : 0,
+        decides: !!(show && show.state === r.state),
+        decisive: !!(show && show.decisive),
+        matched: show ? show.matched.slice(0, 3).map(function (m) { return m.text; }) : []
+      };
+    });
+    r.combined = combined;
+    return r;
+  }
+
   return {
     identify: identify,
+    identifyMany: identifyMany,
     factsForState: factsForState,
     match: scoreScreens,
     prep: prep,
