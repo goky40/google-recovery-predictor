@@ -1,3 +1,13 @@
+# Changelog
+
+## 0.5.0 — 2026-12-18
+
+- Restructured the status page around facts instead of phrase-to-case matching. The free text fills a fact model: password known; which second steps the account has (passkey, security key, authenticator, SMS, prompt, backup codes, recovery email, recovery phone, recovery contact, a signed-in device); whether each is usable or gone; whether the device was reset; whether the phone was lost; whether the network is trusted; whether Google shows an attempt block; the account status; and what "Try another way" offers.
+- The state is derived from those facts. A method that is registered but unusable (a passkey on a reset phone, an SMS code to a lost phone, a security key Google asks you to insert) is no longer counted as a way in.
+- New entry point: the page asks what Google shows when you try to sign in, and lists the real screen messages (too many attempts, could not verify, a second step, the Try another way list, disabled, deleted, account information changed, security hold, wrong password). Picking a screen sets the facts; the card shows the state. Free text stays as the fallback.
+- When a fact is missing and it changes the answer, the card becomes one question with answer buttons (account status, password, which method Google asks for, what Try another way lists, whether the device is still in hand). The old "not enough detail" state is gone: the page asks instead.
+- `tests/status.test.js` is now 51 scenarios: the fact model, the questions and their answers, the screens, and a messy multi-sentence description.
+
 ## 0.4.0 — 2026-12-18
 
 - Simplified every state to one short sentence per row, and added an "all states" list (16 states) inside the details, each with what happens in it.
