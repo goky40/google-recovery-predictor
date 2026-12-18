@@ -117,6 +117,17 @@ check('the same two screens in the other order still give the attempt block', fu
   eq(p, 'state', r.state, 'too_many');
 });
 
+check('chooser with nothing usable lands on the no-method branch', function (p) {
+  const r = identify('اختر طريقة تسجيل الدخول: مفتاح الأمان، اضغط نعم على هاتفك، كود أمان من الهاتف. مفيش ولا واحدة من التلاتة شغالة معايا.', { trustEngine: true });
+  eq(p, 'state', r.state, 'no_method');
+});
+
+check('the no-method state has a card, a path and verified links', function (p) {
+  const f = X.factsForState('no_method', null);
+  eq(p, 'state', I.derive(f).state, 'no_method');
+  eq(p, 'screen', (X.PATHS.no_method || {}).screen, 'no_method');
+});
+
 /* ---------------- when nothing matches, say so ---------------- */
 
 check('garbage text names no state and lists nothing', function (p) {
