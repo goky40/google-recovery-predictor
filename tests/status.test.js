@@ -251,5 +251,39 @@ check('unreachable prompt in the mixed chooser doesn’t hide the alternative', 
   assert.equal(I.derive(f).state, 'sign_in_chooser');
   assert.equal(I.derive(f).recommended, 'offline_code');
 });
+check('password first: no diagnostic choices before the first decision', () => {
+  assert.equal(I.screenGroups('').length, 0);
+});
+check('password yes: 2-step first, wrong password and account states still reachable', () => {
+  const groups = I.screenGroups('yes');
+  assert.equal(groups[0].id, 'second');
+  const screens = groups.flatMap(g => g.screens.map(s => s.id));
+  for (const id of ['sign_in_chooser', 'prompt_unreachable', 'wrong_password', 'disabled']) assert.ok(screens.includes(id), id);
+  const f = I.applyPasswordFork(I.blank(), 'yes');
+  assert.equal(f.passwordKnown, 'yes');
+  assert.equal(I.applyScreen(f, 'second_step'), 'whichStep');
+  I.applyScreen(f, 'wrong_password');
+  assert.equal(I.derive(f).state, 'password');
+});
+check('password no: recovery first, 2-step choices not in the branch', () => {
+  const groups = I.screenGroups('no');
+  assert.equal(groups[0].id, 'password');
+  assert.ok(groups.some(g => g.id === 'recovery'));
+  assert.ok(!groups.some(g => g.id === 'second'));
+  const f = I.applyPasswordFork(I.blank(), 'no');
+  assert.equal(f.passwordKnown, 'no');
+  I.applyScreen(f, 'forgot_password');
+  assert.equal(I.derive(f).state, 'password');
+});
+check('password unsure: every screen still reachable, no password fact invented', () => {
+  const groups = I.screenGroups('unknown');
+  assert.equal(groups.flatMap(g => g.screens).length, I.SCREENS.length);
+  assert.equal(I.applyPasswordFork(I.blank(), 'unknown').passwordKnown, 'unknown');
+});
+check('password fork does not override explicit evidence from free text', () => {
+  const f = I.applyPasswordFork(I.facts('I forgot my password'), 'yes');
+  assert.equal(f.passwordKnown, 'no');
+  assert.equal(I.derive(f).state, 'password');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
