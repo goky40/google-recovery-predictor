@@ -1698,7 +1698,14 @@ window.GRA_INTAKE = (function () {
 
   function renderIdentify() {
     var box = el('idBox');
-    if (!lastId) { box.hidden = true; box.replaceChildren(); return; }
+    /* Hide only: wiping the children would delete the strip's own elements, and
+       the next result has nowhere to render. */
+    if (!lastId) {
+      box.hidden = true;
+      ['idSrc', 'idConf', 'idEvidence'].forEach(function (id) { var n = el(id); if (n) n.textContent = ''; });
+      ['idPath', 'idCands', 'idTextPer'].forEach(function (id) { var n = el(id); if (n) n.replaceChildren(); });
+      return;
+    }
     var r = lastId, t = T[lang];
     box.hidden = false;
     box.setAttribute('data-level', r.level);
@@ -1994,4 +2001,4 @@ window.GRA_INTAKE = (function () {
 })();
 </script>
 </body>
-  </html>
+        </html>
