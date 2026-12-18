@@ -1,7 +1,9 @@
 /* On-device OCR for a screenshot. Nothing leaves the browser: the engine, the
    language data and the image all stay on this device. */
 window.GRA_OCR = (function () {
-  var BASE = 'vendor/tesseract/';
+  /* The engine, its WebAssembly core and the Arabic/English models are fetched
+     from the library's public CDN on first use. The image itself is still read
+     locally: nothing about the screenshot leaves the browser. */
   var LANGS = 'ara+eng';
   var scriptPromise = null, workerPromise = null, worker = null;
 
@@ -22,6 +24,8 @@ window.GRA_OCR = (function () {
     }
   };
 
+  var TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
@@ -36,17 +40,10 @@ window.GRA_OCR = (function () {
     if (worker) return Promise.resolve(worker);
     if (workerPromise) return workerPromise;
     var label = LABELS[lang === 'en' ? 'en' : 'ar'];
-    workerPromise = (scriptPromise || (scriptPromise = loadScript(BASE + 'tesseract.min.js')))
+    workerPromise = (scriptPromise || (scriptPromise = loadScript(TESSERACT_CDN)))
       .then(function () {
         if (!window.Tesseract) throw new Error('محرك القراءة مش متاح');
         return window.Tesseract.createWorker(LANGS, 1, {
-          workerPath: BASE + 'worker.min.js',
-          corePath: BASE,
-          langPath: BASE + 'lang',
-          legacyCore: false,
-          legacyLang: false,
-          workerBlobURL: false,
-          gzip: true,
           logger: function (m) {
             if (!onProgress || !m) return;
             onProgress({ status: m.status, progress: m.progress || 0, text: label[m.status] || m.status });
