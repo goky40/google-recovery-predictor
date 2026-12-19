@@ -57,7 +57,9 @@ window.GRA_IDENTIFY = (function () {
     if (n < 3) return false;
     var d = lev(sa, sb);
     if (n >= 6) return d <= 2;
-    if (n >= 4) return d <= 1;
+    /* Four-letter Arabic words differ by one letter and mean different things
+       (الان / السن): only give the edit budget to longer words. */
+    if (n >= 5) return d <= 1;
     return false;
   }
 
@@ -371,7 +373,56 @@ window.GRA_IDENTIFY = (function () {
     return false;
   }
 
+  /* Meaning first: score every state from the concepts its text carries. */
+  function scoreByConcepts(rawText) {
+    var G = window.GRA_CONCEPTS;
+    var t = deglue(rawText);
+    if (!t) return [];
+    var toks = t.split(' ');
+    if (toks.length < 3) return [];
+    var toksF = toks.filter(informative);
+    var glued = toksF.join('');
+    var find = tokenIndex(toks);
+    var hits = {};
+    Object.keys(G.concepts).forEach(function (id) {
+      var best = 0, term = '';
+      G.concepts[id].t.forEach(function (x) {
+        var ptoks = normText(x.p).split(' ').filter(informative);
+        if (!ptoks.length) return;
+        var c = phraseScore(ptoks, find);
+        if (c < 1 && glued.indexOf(ptoks.join('')) >= 0) c = 1;
+        var sc = c * (x.h ? 1 : 0.9);
+        if (sc > best) { best = sc; term = x.p; }
+      });
+      hits[id] = { hit: best, term: term };
+    });
+    var out = [];
+    Object.keys(G.states).forEach(function (id) {
+      var st = G.states[id], sum = 0, max = 0, maxW = -1, dom = 0, ev = [];
+      Object.keys(st.c).forEach(function (cid) {
+        var w = st.c[cid];
+        max += w;
+        var h = hits[cid] || { hit: 0 };
+        if (w > maxW) { maxW = w; dom = h.hit; }
+        if (h.hit > 0) {
+          sum += w * h.hit;
+          if (h.hit >= 0.55 && h.term) ev.push(h.term);
+        }
+      });
+      var score = max ? sum / max : 0;
+      /* A state has to be carried by its own main concept, not by a stray word. */
+      score *= 0.6 + 0.4 * dom;
+      if (score > 0.02) {
+        out.push({ state: id, screen: st.screen, score: score, decisive: dom >= 0.95, weight: sum,
+          matched: ev.slice(0, 4).map(function (x) { return { text: x, w: 1, c: 1 }; }) });
+      }
+    });
+    out.sort(function (a, b) { return (b.score - a.score) || (b.weight - a.weight); });
+    return out;
+  }
+
   function scoreScreens(rawText) {
+    if (window.GRA_CONCEPTS) return scoreByConcepts(rawText);
     var t = deglue(rawText);
     if (!t) return [];
     var toks = t.split(' ');
@@ -475,47 +526,80 @@ window.GRA_IDENTIFY = (function () {
     if (opts.fork) I.applyPasswordFork(base, opts.fork);
     var eng = engineState(base);
 
+    /* The meaning scores are the ranking; the engine corroborates them. */
     var candidates = ranked.slice(0, 4).map(function (c) {
-      var r = resolve(c, base);
       return {
-        state: r.state || c.state, screen: c.screen, score: c.score,
-        matched: c.matched.slice(0, 4).map(function (m) { return m.text; }),
-        underlying: r.underlying || ''
+        state: c.state, screen: c.screen, score: c.score,
+        matched: c.matched.slice(0, 4).map(function (m) { return m.text; })
       };
-    }).filter(function (c) { return c.state; });
-    /* Keep one entry per state, best score first. */
-    var seen = {};
-    candidates = candidates.filter(function (c) {
-      if (seen[c.state]) return false;
-      seen[c.state] = 1; return true;
     });
 
-    var top = candidates[0] || null;
-    var es = eng.state;
-    var agree = false, conflict = '';
-    if (es && top) {
-      if (top.state === es) agree = true;
-      else if (eng.underlying && top.state === eng.underlying) agree = true;
-      else if (top.score >= 0.5) conflict = top.state;
+    var best = ranked[0] || null;
+    var G = window.GRA_CONCEPTS;
+    var ambiguous = null;
+    var strong = ranked.filter(function (c) { return c.score >= 0.3; });
+    if (G && strong.length > 1 && (strong[0].score - strong[1].score) < 0.12 && eng.state !== strong[0].state) {
+      /* Only when the engine does not back the top scorer: if both agree, the
+         answer is not a guess and asking would be noise. */
+      var a = strong[0].state, b = strong[1].state;
+      var sa = G.states[a] || {}, sb = G.states[b] || {};
+      ambiguous = {
+        states: [a, b],
+        ask: { ar: (sa.ask || {}).ar || '', en: (sa.ask || {}).en || '' },
+        means: [{ state: a, ar: (sa.means || {}).ar || '', en: (sa.means || {}).en || '' },
+                { state: b, ar: (sb.means || {}).ar || '', en: (sb.means || {}).en || '' }]
+      };
     }
+    var es = eng.state;
+    var esScore = 0;
+    ranked.forEach(function (c) { if (c.state === es) esScore = c.score; });
+    var agree = false, conflict = '';
+    if (best && es) {
+      if (best.state === es) agree = true;
+      else if (eng.underlying && best.state === eng.underlying) agree = true;
+      else if (best.score >= 0.5) conflict = best.state;
+    }
+
+    if (ambiguous && best && es && best.state === es) ambiguous = null;
 
     var state = '', conf = 0, source = '';
-    if (es && top && agree) { state = es; conf = 0.6 + 0.35 * Math.min(1, top.score); source = 'both'; }
-    else if (es && conflict) { state = es; conf = opts.trustEngine ? 0.58 : 0.42; source = 'engine'; }
-    else if (es) { state = es; conf = 0.68; source = 'engine'; }
-    else if (top && top.score >= 0.45) { state = top.state; conf = 0.4 + 0.45 * Math.min(1, top.score); source = 'signature'; }
-    else if (top) { state = ''; conf = Math.min(0.4, top.score); source = 'signature'; }
+    if (best && best.score >= 0.5 && (agree || !es)) {
+      state = best.state; conf = 0.6 + 0.34 * Math.min(1, best.score); source = es ? 'both' : 'signature';
+    } else if (best && best.score >= 0.5 && conflict) {
+      if (esScore >= best.score - 0.15) { state = es; conf = 0.62; source = 'engine'; }
+      else { state = best.state; conf = 0.5 + 0.3 * Math.min(1, best.score); source = 'signature'; }
+    } else if (es) { state = es; conf = 0.68; source = 'engine'; }
+    else if (best && best.score >= 0.45) { state = best.state; conf = 0.4 + 0.45 * Math.min(1, best.score); source = 'signature'; }
+    else if (best) { conf = Math.min(0.4, best.score); source = 'signature'; }
+
+    /* Close call: do not name a state, ask the one detail that settles it. */
+    if (ambiguous && ambiguous.states.length >= 2) { state = ''; conf = Math.min(conf, 0.4); source = 'ask'; }
 
     var resolved = state ? resolve({ state: state, screen: (PATHS[state] && PATHS[state].screen) || '', set: (function () {
-      var s = null;
-      SIGS.forEach(function (x) { if (x.state === state && x.set) s = x.set; });
-      return s;
+      var st = null;
+      SIGS.forEach(function (x) { if (x.state === state && x.set) st = x.set; });
+      return st;
     })() }, base) : null;
 
-    if (state && resolved && resolved.state && resolved.state !== state) {
-      /* The engine corrected the signature (for example a deleted-account age). */
-      state = resolved.state;
+    /* Nothing decided: ask the one thing that would settle the top candidate
+       instead of guessing a state. */
+    if (!state && G && ranked.length) {
+      var tops = ranked.filter(function (c) { return c.score >= 0.12; }).slice(0, 3);
+      if (tops.length) {
+        var t0 = G.states[tops[0].state] || {};
+        ambiguous = {
+          states: tops.map(function (c) { return c.state; }),
+          ask: { ar: (t0.ask || {}).ar || '', en: (t0.ask || {}).en || '' },
+          means: tops.map(function (c) {
+            var sm = (G.states[c.state] || {}).means || {};
+            return { state: c.state, ar: sm.ar || '', en: sm.en || '' };
+          })
+        };
+      }
     }
+
+    /* Only a same-family refinement may override the meaning score. */
+    if (state === 'disabled_unknown' && resolved && resolved.state === 'disabled_policy') state = 'disabled_policy';
     var path = PATHS[state] || null;
 
     return {
@@ -531,6 +615,8 @@ window.GRA_IDENTIFY = (function () {
       engine: { state: es, question: eng.question, underlying: eng.underlying },
       question: state ? '' : (eng.question || ''),
       path: path,
+      reason: (G && G.states[state] ? G.states[state].means : null) || null,
+      ambiguous: ambiguous,
       underlying: resolved ? resolved.underlying : '',
       facts: base,
       candidates: candidates,
@@ -544,20 +630,21 @@ window.GRA_IDENTIFY = (function () {
     var list = (texts || []).map(function (t) { return String(t || ''); });
     var combined = list.filter(function (t) { return t.trim(); }).join('\n\n');
     var r = identify(combined);
+    /* Each screen says what it itself shows. Whether it carries the final answer
+       is a separate flag, so one screen never borrows another's state. */
     r.perImage = list.map(function (t, i) {
-      var top = scoreScreens(t)[0] || null;
-      var final = null;
-      if (top && top.state !== r.state) {
-        scoreScreens(t).forEach(function (c) { if (!final && c.state === r.state) final = c; });
-      } else final = top;
-      var show = final || top;
+      var ranked = scoreScreens(t);
+      var top = ranked[0] || null;
+      var forFinal = null;
+      ranked.forEach(function (c) { if (!forFinal && c.state === r.state) forFinal = c; });
       return {
         index: i,
-        state: show ? show.state : '',
-        score: show ? show.score : 0,
-        decides: !!(show && show.state === r.state),
-        decisive: !!(show && show.decisive),
-        matched: show ? show.matched.slice(0, 3).map(function (m) { return m.text; }) : []
+        state: top ? top.state : '',
+        score: top ? top.score : 0,
+        decides: !!(top && top.state === r.state),
+        decisive: !!(top && top.decisive),
+        finalScore: forFinal ? forFinal.score : 0,
+        matched: top ? top.matched.slice(0, 3).map(function (m) { return m.text; }) : []
       };
     });
     r.combined = combined;
