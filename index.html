@@ -367,6 +367,8 @@ window.GRA_INTAKE = (function () {
     onDevice: /(علي التليفون|علي الموبايل|علي الجهاز|علي اللاب|on my phone|on this device|on my device)/,
     codeMissing: /(الكود مش واصل|مش واصل الكود|مش بترسل كود|الكود مش بيوصل|didn.t get the code|cant get the code|no code)/,
     twoStep: /(التحقق بخطوتين|خطوتين|التحقق الثانوي|2sv|2fa|two.step|two step|two.factor|two factor)/,
+    /* The "no security key registered" screen: its own dead end. */
+    noKey: /(no security keys registered|مفاتيح امان مسجل|مفاتيح امان مسجله|مفيش مفتاح امان|لا يوجد مفاتيح امان|لم تسجل اي مفتاح|مفيش ولا مفتاح امان)/,
     /* written against the normalised text: ة becomes ه before this runs */
     noMethod: /(مفيش ولا واحد|ولا واحد منهم|ولا واحد من التلات|مفيش منهم حاج|كلهم مش شغالين|كلهم مش متاحين|مفيش حاج منهم شغال|none of them|none of these|none of the three|neither works)/,
     demand: /(عايزاني|عاوزاني|عايز مني|بيطلب مني|بتطلب مني|مطلوب مني|لازم اجيب|محتاج اجيب|بيقولي اجيب|بتقولي اجيب|منتظرني|بيطلب|بتطلب|asks? (me )?for|asking (me )?for|wants me to|requires?|prompts? me)/,
@@ -398,7 +400,7 @@ window.GRA_INTAKE = (function () {
       networkTrusted: 'unknown', attemptBlock: 'unknown', otherMethodsOffered: 'unknown',
       holdSeen: 'unknown', notFound: 'unknown', notVerified: 'unknown', googleAsksFor: '',
       signInChooser: false, choiceStatus: {}, allChoicesBlocked: false,
-      promptReachability: 'unknown', promptSession: 'unknown', noMethod: 'unknown',
+      promptReachability: 'unknown', promptSession: 'unknown', noMethod: 'unknown', noKey: 'unknown',
       recoveryChanged: 'unknown', newDevice: 'unknown',
       deletedDate: '', disabledDate: '', birthdateDate: '', holdUntil: '', notes: '', signal: false
     };
@@ -491,7 +493,7 @@ window.GRA_INTAKE = (function () {
       || RX.compromised.test(t) || RX.age.test(t) || RX.policy.test(t) || accountNotFound
       || RX.notVerified.test(t) || RX.hold.test(t) || RX.block.test(t) || RX.reset.test(t)
       || RX.phoneLost.test(t) || RX.netNo.test(t) || RX.pwYes.test(t) || RX.pwNo.test(t)
-      || RX.noMethod.test(t) || RX.noOther.test(t) || RX.codeMissing.test(t) || RX.twoStep.test(t) || RX.recChanged.test(t) || RX.newDevice.test(t)
+      || RX.noKey.test(t) || RX.noMethod.test(t) || RX.noOther.test(t) || RX.codeMissing.test(t) || RX.twoStep.test(t) || RX.recChanged.test(t) || RX.newDevice.test(t)
       || STEPS.some(function (x) { return x.re.test(t); });
 
     if (RX.workspace.test(t)) f.accountType = 'workspace';
@@ -509,6 +511,7 @@ window.GRA_INTAKE = (function () {
     if (RX.newDevice.test(t)) f.newDevice = 'yes';
     if (attemptBlock) f.attemptBlock = 'yes';
     if (RX.noMethod.test(t)) f.noMethod = 'yes';
+    if (RX.noKey.test(t)) f.noKey = 'yes';
     if (RX.reset.test(t)) f.deviceReset = 'yes';
     else if (RX.onDevice.test(t) && /(passkey|باس كي|باسكي)/.test(t)) f.deviceReset = 'no';
     if (RX.phoneLost.test(t)) f.phoneLost = 'yes';
@@ -660,6 +663,10 @@ window.GRA_INTAKE = (function () {
       ar: '«اختر طريقة تسجيل الدخول» \u2066(Choose how you want to sign in)\u2069',
       en: '“Choose how you want to sign in” (2-Step Verification)',
       apply: function (f) { f.signInChooser = true; } },
+    { id: 'no_security_key', g: 'second',
+      ar: '«مفيش مفاتيح أمان مسجّلة على حسابك» — جوجل مش هتسجّل الدخول على الجهاز ده',
+      en: '“No security keys registered” — Google will not sign you in on this device',
+      apply: function (f) { f.noKey = 'yes'; f.signal = true; } },
     { id: 'no_method', g: 'second',
       ar: 'مفيش ولا واحدة من التلاتة (مفتاح الأمان / نعم على الهاتف / كود الأمان)',
       en: 'None of the three works (security key / tap yes / security code)',
@@ -774,6 +781,7 @@ window.GRA_INTAKE = (function () {
     if (f.holdSeen === 'yes') return { state: 'hold' };
     if (f.recoveryChanged === 'yes') return { state: 'wait_7d' };
 
+    if (f.noKey === 'yes') return { state: 'no_security_key' };
     if (f.noMethod === 'yes') return { state: 'no_method' };
     if (f.signInChooser) return choiceOutcome(f);
     if (f.promptReachability === 'unreachable') return { state: 'prompt_unreachable', session: f.promptSession };
@@ -799,6 +807,7 @@ window.GRA_INTAKE = (function () {
   }
 
   function underlyingState(f) {
+    if (f.noKey === 'yes') return 'no_security_key';
     if (f.noMethod === 'yes') return 'no_method';
     if (f.signInChooser) return 'sign_in_chooser';
     if (f.promptReachability === 'unreachable') return 'prompt_unreachable';
@@ -909,9 +918,21 @@ window.GRA_INTAKE = (function () {
     password: { ar: 'نسيان الباسورد', en: 'Forgotten password' },
     sign_in_start: { ar: 'شاشة تسجيل الدخول', en: 'The sign-in screen' },
     no_method: { ar: 'مفيش ولا وسيلة تحقق متاحة', en: 'No verification method available' },
+    no_security_key: { ar: 'مفيش مفتاح أمان مسجّل', en: 'No security key registered' },
   };
 
   var STATES = {
+    no_security_key: { tone: 'warn', link: 'https://myaccount.google.com/security',
+      ar: { head: 'مفيش مفتاح أمان مسجّل — ومفيش حاجة تتحقق بيها على الجهاز ده',
+        now: 'الحساب متظبط إنه بيطلب مفتاح أمان، ومفيش ولا مفتاح مسجّل عليه. يعني الجهاز الجديد ده مش هيعرف يعدّي الخطوة، ومفيش زرار بيتخطاها.',
+        will: 'مفيش حل من غير استرداد إلا من جهاز انت داخل عليه بالفعل بنفس الحساب: منه تسجّل مفتاح جديد أو تختار خطوة تحقق تانية (إشعار على التليفون، كود احتياطي، إيميل أو رقم استرداد). ولو مفيش جهاز داخل، الطريق الوحيد استرداد الحساب.',
+        when: 'مفيش مدة مضمونة. لو مفيش وسيلة تحقق بديلة، جوجل بتقول ممكن ياخد من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.',
+        next: '١. من جهاز لسه داخل بنفس الحساب، افتح myaccount.google.com/security. ٢. سجّل مفتاح أمان جديد، أو اختار خطوة تحقق تانية. ٣. ارجع للجهاز الجديد وسجّل الدخول. ٤. لو مفيش جهاز داخل، ابدأ استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتستخدمهم عادة.' },
+      en: { head: 'No security key is registered — and nothing on this device can verify',
+        now: 'The account is set to require a security key, and none is registered on it. So this new device cannot pass the step, and there is no button that skips it.',
+        will: 'Nothing works without recovery except a device already signed in to the same account: from there, register a new key or choose another second step (phone prompt, backup code, recovery email or phone). With no signed-in device, recovery is the only route.',
+        when: 'No guaranteed timeline. With no other second step, Google says it can take 3 to 5 business days — an official estimate, not a fixed date.',
+        next: '1. From a device still signed in to the same account, open myaccount.google.com/security. 2. Register a new security key, or choose another second step. 3. Return to the new device and sign in. 4. If no device is signed in, start account recovery from the device, browser and network you normally use.' } },
     no_method: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
       tipsTitle: { ar: 'نصائح من جوجل نفسها — إمتى تستنى وإمتى تجرب تاني', en: 'Google’s own tips — when to wait and when to try again' },
       tips: [
@@ -993,6 +1014,7 @@ window.GRA_INTAKE = (function () {
   };
 
   var STATE_SOURCES = {
+    no_security_key: ['2SV-002', '2SV-001'],
     no_method: ['2SV-001', 'REC-001', 'REC-002'],
     password: ['REC-001', 'REC-002'],
     sign_in_chooser: ['2SV-001', 'REC-002'],
@@ -1014,6 +1036,11 @@ window.GRA_INTAKE = (function () {
     workspace: ['REC-001']
   };
   var STATE_LINKS = {
+    no_security_key: [
+      { href: 'https://myaccount.google.com/security', ar: 'إعدادات الأمان في حساب جوجل', en: 'Google Account security settings' },
+      { href: 'https://support.google.com/accounts/answer/6103523', ar: 'تسجيل مفتاح أمان — صفحة جوجل', en: 'Use a security key — Google’s page' },
+      { href: 'https://accounts.google.com/signin/recovery', ar: 'استرداد حساب جوجل', en: 'Google Account recovery' }
+    ],
     no_method: [
       { href: 'https://support.google.com/accounts/answer/185834', ar: 'الوسائل البديلة للتحقق بخطوتين — صفحة جوجل', en: 'Alternatives for 2-Step Verification — Google’s page' },
       { href: 'https://accounts.google.com/signin/recovery', ar: 'استرداد حساب جوجل', en: 'Google Account recovery' },
@@ -2039,4 +2066,4 @@ window.GRA_INTAKE = (function () {
 })();
 </script>
 </body>
-  </html>
+</html>
