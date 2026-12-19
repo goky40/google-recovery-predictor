@@ -137,11 +137,21 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 .shot .n{position:absolute;inset-inline-start:6px;top:6px;background:rgba(13,20,32,.85);border-radius:999px;font-size:11px;padding:1px 7px;color:#cfe0f7}
 .shot button{position:absolute;inset-inline-end:4px;top:4px;background:rgba(13,20,32,.85);border:0;color:#ffb4b4;font:inherit;font-size:13px;line-height:1;padding:3px 6px;border-radius:8px;cursor:pointer}
 .shot .st{position:absolute;inset-inline:0;bottom:0;background:rgba(13,20,32,.82);font-size:10.5px;padding:2px 6px;color:#9fb2c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-more{margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.card-more>summary{cursor:pointer;padding:12px 0;font-size:14px;color:#c8d6e8;list-style:none}
+.card-more>summary::-webkit-details-marker{display:none}
+.card-more>summary::before{content:"+ ";color:var(--accent)}
+.card-more[open]>summary::before{content:"– "}
+.card-more .row:first-of-type{border-top:1px solid var(--line)}
 .state-tips{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px}
 .state-tips h4{margin:0 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .state-tips ul{margin:0;padding-inline-start:18px;font-size:13px;color:#c3d1e3}
 .state-tips li{margin:5px 0}
 .state-tips a{color:var(--accent);white-space:nowrap}
+.id-amb{margin-top:8px;display:grid;gap:6px}
+.id-amb-q{font-size:12.5px;color:#f0c674;margin:0}
+.id-amb-btn{font:inherit;font-size:12.5px;text-align:start;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#17243a;color:#c8d6e8;cursor:pointer}
+.id-amb-btn b{color:#fff}
 .id-per{font-size:12px;color:#9fb2c9;margin-top:6px;display:grid;gap:4px}
 .id-per b{color:#cfe0f7;font-weight:600}
 .id-per .decides{color:#8fe0b4}
@@ -257,10 +267,13 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
         <h2 id="head"></h2>
         <p id="now"></p>
         <div id="signOptions"></div>
-        <div class="row"><div class="k" id="kWill">اللي هيحصل</div><p class="v" id="will"></p></div>
-        <div class="row when"><div class="k" id="kWhen">الميعاد</div><p class="v" id="when"></p></div>
-        <div class="row next"><div class="k" id="kNext">الخطوة الجاية</div><p class="v" id="next"></p></div>
         <div class="answers" id="answers"></div>
+        <details id="cardMore" class="card-more">
+          <summary id="sumCardMore">التفاصيل والخطوة الجاية</summary>
+          <div class="row"><div class="k" id="kWill">اللي هيحصل</div><p class="v" id="will"></p></div>
+          <div class="row when"><div class="k" id="kWhen">الميعاد</div><p class="v" id="when"></p></div>
+          <div class="row next"><div class="k" id="kNext">الخطوة الجاية</div><p class="v" id="next"></p></div>
+        </details>
       </article>
 
       <details id="detCorrect">
@@ -589,11 +602,11 @@ window.GRA_INTAKE = (function () {
 
   var QUESTIONS = {
     status: {
-      ar: { q: 'الحساب شغال ولا معطّل/محذوف؟', why: 'الإجابة دي بتحدد الطريق كله.', opts: [['active', 'شغال'], ['disabled', 'معطّل'], ['deleted', 'محذوف'], ['unknown', 'مش متأكد']] },
+      ar: { q: 'الحساب شغال، ولا معطّل، ولا محذوف؟', why: 'الإجابة دي بتحدد الطريق كله.', opts: [['active', 'شغال'], ['disabled', 'معطّل'], ['deleted', 'محذوف'], ['unknown', 'مش متأكد']] },
       en: { q: 'Is the account working, disabled, or deleted?', why: 'This answer decides the whole route.', opts: [['active', 'Working'], ['disabled', 'Disabled'], ['deleted', 'Deleted'], ['unknown', 'Not sure']] }
     },
     password: {
-      ar: { q: 'الباسورد معاك؟', why: 'لو معاك، المشكلة في الخطوة التانية بس.', opts: [['yes', 'معايا'], ['no', 'مش فاكرها']] },
+      ar: { q: 'معاك كلمة السر؟', why: 'لو معاك، المشكلة في الخطوة التانية بس.', opts: [['yes', 'معايا'], ['no', 'مش فاكرها']] },
       en: { q: 'Do you know the password?', why: 'If you do, only the second step is in the way.', opts: [['yes', 'I know it'], ['no', 'I do not']] }
     },
     deviceReset: {
@@ -619,7 +632,7 @@ window.GRA_INTAKE = (function () {
 
   var GROUPS = {
     second: { ar: 'التحقق بخطوتين', en: '2-Step Verification' },
-    password: { ar: 'كلمة السر واسترداد الحساب', en: 'Password and account recovery' },
+    password: { ar: 'كلمة السر والاسترداد', en: 'Password and recovery' },
     stopped: { ar: 'جوجل وقفت المحاولة', en: 'Google stopped the attempt' },
     account: { ar: 'الحساب نفسه', en: 'The account itself' },
     recovery: { ar: 'بعد ما بدأت الاسترداد', en: 'After recovery started' }
@@ -627,15 +640,15 @@ window.GRA_INTAKE = (function () {
 
   var SCREENS = [
     { id: 'too_many', g: 'stopped',
-      ar: 'تعذّر إتمام محاولات كثيرة — جرّب بعد بضع ساعات',
+      ar: 'محاولات كتير — جوجل بتقول جرّب بعد كام ساعة',
       en: 'Too many attempts — try again in a few hours',
       apply: function (f) { f.attemptBlock = 'yes'; f.status = 'active'; } },
     { id: 'not_verified', g: 'stopped',
-      ar: 'تعذّر التحقق من أن هذا الحساب ملك لك',
+      ar: 'جوجل مش عارفة تتأكد إن الحساب بتاعك',
       en: 'Google could not verify this account belongs to you',
       apply: function (f) { f.notVerified = 'yes'; } },
     { id: 'hold', g: 'stopped',
-      ar: 'طلبك قيد المراجعة / تأخير أمني',
+      ar: 'الطلب تحت المراجعة / تأخير أمني',
       en: 'Your request is under review / security hold',
       apply: function (f) { f.holdSeen = 'yes'; } },
     { id: 'wait_7d', g: 'stopped',
@@ -643,44 +656,44 @@ window.GRA_INTAKE = (function () {
       en: 'You changed the recovery phone or email recently',
       apply: function (f) { f.recoveryChanged = 'yes'; } },
     { id: 'account_not_found', g: 'stopped',
-      ar: 'مش لاقي حسابك — الحساب مش موجود',
+      ar: 'جوجل مش لاقية الحساب',
       en: 'Could not find your Google Account',
       apply: function (f) { f.notFound = 'yes'; } },
 
     { id: 'forgot_password', g: 'password',
-      ar: 'نسيت كلمة السر أو مش معايا',
+      ar: 'نسيت كلمة السر',
       en: 'I forgot my password or don’t have it',
       apply: function (f) { f.passwordKnown = 'no'; } },
     { id: 'wrong_password', g: 'password',
-      ar: 'جوجل بتقول إن كلمة السر غلط',
+      ar: 'جوجل بتقول كلمة السر غلط',
       en: 'Google says the password is wrong',
       apply: function (f) { f.passwordKnown = 'no'; f.status = 'active'; } },
     { id: 'second_step', g: 'second',
-      ar: 'خطوة تحقق تانية — جوجل بتطلب passkey أو مفتاح أو كود',
+      ar: 'خطوة تحقق تانية — passkey أو مفتاح أو كود',
       en: 'A second step — Google asks for a passkey, a key or a code',
       ask: 'whichStep' },
     { id: 'sign_in_chooser', g: 'second',
-      ar: '«اختر طريقة تسجيل الدخول» \u2066(Choose how you want to sign in)\u2069',
+      ar: '«اختر طريقة تسجيل الدخول»',
       en: '“Choose how you want to sign in” (2-Step Verification)',
       apply: function (f) { f.signInChooser = true; } },
     { id: 'no_security_key', g: 'second',
-      ar: '«مفيش مفاتيح أمان مسجّلة على حسابك» — جوجل مش هتسجّل الدخول على الجهاز ده',
+      ar: '«مفيش مفاتيح أمان مسجّلة» — مش هتعرف تدخل من الجهاز ده',
       en: '“No security keys registered” — Google will not sign you in on this device',
       apply: function (f) { f.noKey = 'yes'; f.signal = true; } },
     { id: 'no_method', g: 'second',
-      ar: 'مفيش ولا واحدة من التلاتة (مفتاح الأمان / نعم على الهاتف / كود الأمان)',
+      ar: 'مفيش ولا واحدة من التلاتة شغالة',
       en: 'None of the three works (security key / tap yes / security code)',
       apply: function (f) { f.noMethod = 'yes'; f.signal = true; } },
     { id: 'prompt_unreachable', g: 'second',
-      ar: '«اضغط نعم على الهاتف» وتحتها «لا يمكن الوصول للجهاز حاليًا»',
+      ar: '«اضغط نعم على الهاتف» وتحتها «مش قادرين نوصل للجهاز»',
       en: '“Tap Yes on your phone or tablet” → “Device can’t be reached right now”',
       apply: setPromptUnreachable },
     { id: 'try_another', g: 'second',
-      ar: '«تجربة طريقة أخرى» — إيه اللي ظاهر في القائمة؟',
+      ar: '«تجربة طريقة أخرى» — إيه اللي ظاهر فيه؟',
       en: '"Try another way" — what is in the list?',
       ask: 'whichOther' },
     { id: 'passkey_missing', g: 'second',
-      ar: 'الـ passkey مش بيظهر خالص على الجهاز',
+      ar: 'الـ passkey مش بيظهر على الجهاز',
       en: 'The passkey does not show up on the device at all',
       apply: function (f) { f.steps.passkey = 'lost'; } },
     { id: 'new_device', g: 'second',
@@ -689,7 +702,7 @@ window.GRA_INTAKE = (function () {
       apply: function (f) { f.newDevice = 'yes'; f.status = 'active'; } },
 
     { id: 'disabled', g: 'account',
-      ar: 'تم تعطيل حسابك',
+      ar: 'الحساب اتعطّل',
       en: 'Your account has been disabled',
       apply: function (f) { f.status = 'disabled'; } },
     { id: 'deleted', g: 'account',
@@ -697,7 +710,7 @@ window.GRA_INTAKE = (function () {
       en: 'The account was deleted',
       apply: function (f) { f.status = 'deleted'; } },
     { id: 'changed', g: 'account',
-      ar: 'تم تغيير معلومات الحساب',
+      ar: 'حد غيّر معلومات الحساب',
       en: 'Your account information was changed',
       apply: function (f) { f.status = 'compromised'; } },
     { id: 'workspace', g: 'account',
@@ -705,16 +718,16 @@ window.GRA_INTAKE = (function () {
       en: 'A work or school account',
       apply: function (f) { f.accountType = 'workspace'; } },
     { id: 'age', g: 'account',
-      ar: 'جوجل بتطلب تأكيد السن',
+      ar: 'جوجل عايزة تأكيد السن',
       en: 'Google asks you to confirm your age',
       apply: function (f) { f.disableReason = 'age'; f.status = 'disabled'; } },
 
     { id: 'recovery_contact', g: 'recovery',
-      ar: 'جوجل بتقول اطلب كود من شخص وثّقته',
+      ar: 'جوجل بتقول اطلب كود من حد وثّقته',
       en: 'Google says to ask a trusted contact for a code',
       apply: function (f) { f.steps.recovery_contact = 'yes'; } },
     { id: 'selfie', g: 'recovery',
-      ar: 'جوجل بتطلب منك فيديو سيلفي',
+      ar: 'جوجل عايزة فيديو سيلفي',
       en: 'Google asks for a selfie video',
       apply: function (f) { f.steps.selfie = 'yes'; } }
   ];
@@ -834,6 +847,7 @@ window.GRA_INTAKE = (function () {
   return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, screenGroups: screenGroups, applyPasswordFork: applyPasswordFork, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS, CHOICE_KEYS: CHOICE_KEYS, setChoice: setChoice };
 })();
 </script>
+<script src="assets/state-concepts.js"></script>
 <script src="assets/screen-signatures.js"></script>
 <script id="gra-ui">
 (function () {
@@ -847,14 +861,14 @@ window.GRA_INTAKE = (function () {
   var T = {
     ar: {
       askTitle: 'إيه اللي جوجل بتظهرهولك؟', orText: 'أو اختار الحالة بنفسك من القايمة',
-      brandSub: 'حالة الحساب — من صورة أو وصف', title: 'صوّر شاشة جوجل — أو اكتب مشكلتك', subtitle: 'الأداة تقرا الصورة على جهازك، تقولك الحالة بالظبط، وتديك طريقة الإدخال اليدوي.',
+      brandSub: 'حالة الحساب — من صورة أو وصف', title: 'صوّر شاشة جوجل، أو احكي المشكلة', subtitle: 'بتقرا الصورة على جهازك، وتقولك إنت فين وإيه الخطوة الجاية.',
       modeImage: '📷 من صورة الشاشة', modeText: '✍️ من وصف المشكلة',
       shotPick: 'اختار صورة الشاشة أو صوّرها دلوقتي', shotPrivacy: 'الصورة بتتقري على جهازك — مش بتترفع ولا بتتحفظ.',
       readShot: 'اقرا الصورة وحدّد الحالة', clearShot: 'شيل الصورة',
-      ocrHint: 'لو الصورة مش واضحة، حوّل على «من وصف المشكلة» — نفس المحرك بيشتغل على الاتنين.',
+      ocrHint: 'الصورة مش واضحة؟ حوّل على «من وصف المشكلة» — نفس المحرك على الاتنين.',
       idFromImage: 'اتقرأت من صورة الشاشة', idFromText: 'اتقرأت من وصفك', idConf: 'الثقة',
-      idEvidence: 'اللي أكّد الحالة', idPathTitle: 'طريقة الإدخال اليدوي', idOpen: 'افتح الحالة دي في الأداة',
-      idCands: 'مش متأكد كفاية. أقرب الاحتمالات:', idTextSum: 'النص اللي اتقرأ من الصورة', idRerun: 'حلّل النص ده تاني',
+      idEvidence: 'اللي أكّد الحالة', idPathTitle: 'طريقة الإدخال اليدوي', idOpen: 'افتح الحالة دي',
+      idCands: 'مش متأكد كفاية — أقرب الاحتمالات:', idTextSum: 'النص اللي اتقرأ من الصورة', idRerun: 'حلّل النص ده تاني',
       idLow: 'مش متأكد', idMedium: 'ترجيح', idHigh: 'مطابقة قوية',
       ocrWait: 'بنجهّز القراءة…', ocrEmpty: 'الصورة مفيهاش كلام واضح. جرّب صورة أوضح، أو اكتب وصف المشكلة.',
       ocrFail: 'مش قادر أقرا الصورة دي. جرّب صورة تانية أو اكتب وصف المشكلة.',
@@ -898,119 +912,157 @@ window.GRA_INTAKE = (function () {
   };
 
   var STATE_NAMES = {
-    workspace: { ar: 'حساب مؤسسة', en: 'Organization account' },
-    deleted_recent: { ar: 'حساب محذوف حديثًا', en: 'Recently deleted' },
+    workspace: { ar: 'حساب شغل أو مدرسة', en: 'Work or school account' },
+    deleted_recent: { ar: 'حساب محذوف جديد', en: 'Recently deleted' },
     deleted_old: { ar: 'حساب محذوف من فترة', en: 'Older deletion' },
     age: { ar: 'تعطيل بسبب السن', en: 'Age disablement' },
     disabled_policy: { ar: 'تعطيل بسبب السياسات', en: 'Policy disablement' },
-    disabled_unknown: { ar: 'حساب معطّل', en: 'Disabled account' },
+    disabled_unknown: { ar: 'حساب متعطّل', en: 'Disabled account' },
     hold: { ar: 'تأخير أمني', en: 'Security hold' },
-    wait_7d: { ar: 'استنى 7 أيام', en: 'Wait 7 days' },
+    wait_7d: { ar: 'استنى ٧ أيام', en: 'Wait 7 days' },
     too_many: { ar: 'محاولات كتير', en: 'Too many attempts' },
     account_not_found: { ar: 'الحساب مش موجود', en: 'Account not found' },
-    hacked: { ar: 'حساب مخترق', en: 'Compromised account' },
-    passkey_lost: { ar: 'باسكي راح مع فورمات الجهاز', en: 'Passkey lost with a reset device' },
-    lost_2sv: { ar: 'فقدان التحقق بخطوتين', en: 'Lost 2-Step Verification' },
-    not_verified: { ar: 'Google مش قادرة تتأكد', en: 'Google could not verify' },
-    sign_in_chooser: { ar: 'اختيار طريقة تسجيل الدخول', en: 'Choose how to sign in' },
-    prompt_unreachable: { ar: 'إشعار جوجل مش واصل', en: 'Google prompt can’t reach the phone' },
-    factor_available: { ar: 'وسيلة دخول متاحة', en: 'A way in is available' },
-    password: { ar: 'نسيان الباسورد', en: 'Forgotten password' },
-    sign_in_start: { ar: 'شاشة تسجيل الدخول', en: 'The sign-in screen' },
-    no_method: { ar: 'مفيش ولا وسيلة تحقق متاحة', en: 'No verification method available' },
-    no_security_key: { ar: 'مفيش مفتاح أمان مسجّل', en: 'No security key registered' },
+    hacked: { ar: 'حد تاني متحكم', en: 'Compromised account' },
+    passkey_lost: { ar: 'الـ passkey راح', en: 'Passkey lost' },
+    lost_2sv: { ar: 'الخطوة التانية واقفة', en: 'Lost 2-Step Verification' },
+    not_verified: { ar: 'جوجل مش عارفة تتأكد', en: 'Google could not verify' },
+    sign_in_chooser: { ar: 'اختيار طريقة الدخول', en: 'Choose how to sign in' },
+    prompt_unreachable: { ar: 'الإشعار مش واصل', en: 'Prompt can’t reach the phone' },
+    factor_available: { ar: 'لسه معاك وسيلة', en: 'A way in is available' },
+    password: { ar: 'نسيان كلمة السر', en: 'Forgotten password' },
+    sign_in_start: { ar: 'شاشة الدخول', en: 'The sign-in screen' },
+    no_method: { ar: 'مفيش وسيلة تحقق', en: 'No verification method' },
+    no_security_key: { ar: 'مفيش مفتاح أمان', en: 'No security key' },
   };
 
   var STATES = {
-    no_security_key: { tone: 'warn', link: 'https://myaccount.google.com/security',
-      ar: { head: 'مفيش مفتاح أمان مسجّل — ومفيش حاجة تتحقق بيها على الجهاز ده',
-        now: 'الحساب متظبط إنه بيطلب مفتاح أمان، ومفيش ولا مفتاح مسجّل عليه. يعني الجهاز الجديد ده مش هيعرف يعدّي الخطوة، ومفيش زرار بيتخطاها.',
-        will: 'مفيش حل من غير استرداد إلا من جهاز انت داخل عليه بالفعل بنفس الحساب: منه تسجّل مفتاح جديد أو تختار خطوة تحقق تانية (إشعار على التليفون، كود احتياطي، إيميل أو رقم استرداد). ولو مفيش جهاز داخل، الطريق الوحيد استرداد الحساب.',
-        when: 'مفيش مدة مضمونة. لو مفيش وسيلة تحقق بديلة، جوجل بتقول ممكن ياخد من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.',
-        next: '١. من جهاز لسه داخل بنفس الحساب، افتح myaccount.google.com/security. ٢. سجّل مفتاح أمان جديد، أو اختار خطوة تحقق تانية. ٣. ارجع للجهاز الجديد وسجّل الدخول. ٤. لو مفيش جهاز داخل، ابدأ استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتستخدمهم عادة.' },
-      en: { head: 'No security key is registered — and nothing on this device can verify',
-        now: 'The account is set to require a security key, and none is registered on it. So this new device cannot pass the step, and there is no button that skips it.',
-        will: 'Nothing works without recovery except a device already signed in to the same account: from there, register a new key or choose another second step (phone prompt, backup code, recovery email or phone). With no signed-in device, recovery is the only route.',
-        when: 'No guaranteed timeline. With no other second step, Google says it can take 3 to 5 business days — an official estimate, not a fixed date.',
-        next: '1. From a device still signed in to the same account, open myaccount.google.com/security. 2. Register a new security key, or choose another second step. 3. Return to the new device and sign in. 4. If no device is signed in, start account recovery from the device, browser and network you normally use.' } },
-    no_method: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
-      tipsTitle: { ar: 'نصائح من جوجل نفسها — إمتى تستنى وإمتى تجرب تاني', en: 'Google’s own tips — when to wait and when to try again' },
-      tips: [
-        { ar: 'مفيش حد لعدد محاولات استرداد الحساب، والإجابة الغلط مش بتخرجك من العملية — تقدر تجرب تاني.', en: 'There is no limit to the number of recovery attempts, and a wrong answer does not end the process — you can try again.', href: 'https://support.google.com/accounts/answer/7682439' },
-        { ar: 'استخدم كمبيوتر أو موبايل أو تابلت بتسجل الدخول منه كتير، ومن نفس المكان اللي بتستخدمه عادة.', en: 'Use a computer, phone or tablet you sign in from often, and the place you normally use.', href: 'https://support.google.com/accounts/answer/7299973' },
-        { ar: 'جاوب على أكبر عدد من الأسئلة. لو مش متأكد، خمّن أفضل إجابة بدل ما تسيب السؤال — التخمين الغلط مش بيخرجك من العملية.', en: 'Answer as many questions as you can. If unsure, take your best guess rather than skipping — a wrong guess does not kick you out of the process.', href: 'https://support.google.com/accounts/answer/7299973' },
-        { ar: 'لو غيّرت معلومات الاسترداد، التغيير ممكن ياخد لحد 7 أيام يفعّل — جرّب الاسترداد تاني بعد كام يوم.', en: 'If you changed your recovery info, the change can take up to 7 days to take effect — try recovery again in a few days.', href: 'https://support.google.com/accounts/answer/7682439' },
-        { ar: 'طلب الاسترداد ممكن يتأخر ساعات أو عدة أيام حسب عوامل الخطر، وبيطول أكتر لو عندك تحقق بخطوتين.', en: 'A recovery request can be delayed for a few hours or several days depending on risk factors, and longer if you have 2-Step Verification.', href: 'https://support.google.com/accounts/answer/9412469' },
-        { ar: 'خلال مدة التأخير: لو بقى معاك جهاز داخل عليه أو وسيلة تحقق زيادة، جرّب تاني — فرصتك تبقى أحسن.', en: 'During the delay: if you get a device you are signed in on, or another way to verify, try again — your chances are better.', href: 'https://support.google.com/accounts/answer/9412469' },
-        { ar: 'لو مفيش وسيلة تحقق تانية، جوجل بتقول ممكن ياخد من 3 لـ 5 أيام عمل تتأكد إنه إنت.', en: 'With no other second step, Google says it can take 3 to 5 business days to make sure it is you.', href: 'https://support.google.com/accounts/answer/185834' }
-      ],
-      ar: { head: 'مفيش ولا واحدة من التلاتة — مفيش حيلة، والطريق هو استرداد الحساب',
-        now: 'لو مفتاح الأمان، وإشعار «نعم» على الهاتف، وكود الأمان من الهاتف مش متاحين، مفيش حل تاني في الشاشة دي. جوجل مش بتعرض وسيلة رابعة، ومفيش طريقة تتخطى الخطوة دي.',
-        will: 'الطريق الوحيد هو استرداد الحساب. المحاولات مفتوحة: مفيش حد لعدد المرات، والإجابة الغلط مش بتخرجك من العملية. ولو الحساب معطّل أصلًا، اللي بيتفتح استئناف التعطيل مش الاسترداد.',
-        when: 'مفيش مدة مضمونة. لو مفيش وسيلة تحقق بديلة، جوجل بتقول التحقق ممكن ياخد من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.',
-        next: '١. لو «جرّب طريقة أخرى» ظاهر على الشاشة، اضغطه: ممكن يعرض كود احتياطي أو إيميل استرداد أو رقم استرداد. ٢. لو مفيش بديل تقدر تستخدمه، افتح استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتدخل منهم عادة. ٣. لو الحساب معطّل، استخدم صفحة الحساب المعطّل للاستئناف.' },
-      en: { head: 'None of the three works — there is no workaround, and recovery is the only route',
-        now: 'If the security key, the tap Yes prompt and the security code from the phone are all unavailable, there is no other way on this screen. Google offers no fourth method, and nothing skips this step.',
-        will: 'Account recovery is the only route. Attempts stay open: there is no limit, and a wrong answer does not end the process. If the account is disabled rather than locked, the flow is the disablement appeal, not recovery.',
-        when: 'No guaranteed timeline. With no other second step, Google says verification can take 3 to 5 business days — an official estimate, not a fixed date.',
-        next: '1. If “Try another way” is on the screen, use it: it may offer a backup code, a recovery email or a recovery phone. 2. If there is no alternative you can use, open account recovery from the device, browser and network you normally use. 3. If the account is disabled, use the disabled-account page to appeal.' } },
     sign_in_start: { tone: 'neutral', link: 'https://accounts.google.com/signin',
-      ar: { head: 'دي شاشة تسجيل الدخول العادية — مفيش رسالة مشكلة', now: 'جوجل بتطلب البريد الإلكتروني أو رقم الهاتف. مفيش رسالة تعطيل ولا بلوك في الصورة.', will: 'لو الإيميل صح وكلمة السر معاك، بتعدي. ولو ظهرت رسالة تانية، صوّرها وأنا أقولك هي إيه.', when: 'دلوقتي.', next: 'كمّل عادي: اكتب الإيميل أو رقم الهاتف واضغط «التالي». أول ما تظهر رسالة خطأ، ارجع صوّرها.' },
-      en: { head: 'This is the ordinary sign-in screen — no problem message', now: 'Google is asking for the email or phone. There is no disablement or block message in this image.', will: 'If the address is right and you know the password, you get through. If another message appears, photograph it and I will name it.', when: 'Now.', next: 'Carry on: enter the email or phone and press Next. As soon as an error appears, come back and photograph it.' } },
+      ar: { head: 'دي شاشة الدخول العادية — مفيش مشكلة ظاهرة',
+        now: 'جوجل بتطلب الإيميل أو رقم الهاتف. اكتبهم واضغط «التالي»، ولو ظهرت رسالة خطأ ارجع صوّرها.',
+        will: 'لو الإيميل صح والباسورد معاك، بتعدي عادي.', when: 'دلوقتي.', next: 'كمّل عادي. أول ما تظهر رسالة خطأ، صوّرها.' },
+      en: { head: 'This is the ordinary sign-in screen — no problem shown',
+        now: 'Google is asking for your email or phone. Enter it and tap Next; if an error appears, photograph it.',
+        will: 'With the right address and your password, you get through.', when: 'Now.', next: 'Carry on. As soon as an error shows, photograph it.' } },
+    no_security_key: { tone: 'warn', link: 'https://myaccount.google.com/security',
+      ar: { head: 'مفيش مفتاح أمان مسجّل — مش هتعرف تدخل من الجهاز ده',
+        now: 'الحساب بيطلب مفتاح أمان ومفيش ولا واحد مسجّل عليه. مفيش زرار بيتخطى الخطوة دي.',
+        will: 'الطريق الوحيد من غير استرداد: جهاز انت لسه داخل عليه.', when: 'لو مفيش جهاز داخل، استرداد من ٣ لـ ٥ أيام عمل.',
+        next: 'من جهاز لسه داخل: myaccount.google.com/security → سجّل مفتاح جديد أو اختار خطوة تحقق تانية → ارجع للجهاز الجديد.' },
+      en: { head: 'No security key registered — this device cannot get in',
+        now: 'The account wants a security key and none is registered. Nothing skips this step.',
+        will: 'The only way without recovery: a device already signed in.', when: 'With no such device, recovery takes 3–5 business days.',
+        next: 'From a signed-in device: myaccount.google.com/security → add a key or another second step → return and sign in.' } },
+    no_method: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
+      tipsTitle: { ar: 'نصائح من جوجل — إمتى تستنى وإمتى تجرب تاني', en: 'Google’s tips — when to wait and when to retry' },
+      tips: [
+        { ar: 'مفيش حد لعدد محاولات الاسترداد، والغلط مش بيخرجك من العملية.', en: 'No limit on recovery attempts; a wrong answer does not end the process.', href: 'https://support.google.com/accounts/answer/7682439' },
+        { ar: 'استخدم جهاز ومكان انت معتاد تدخل منهم.', en: 'Use a device and place you normally sign in from.', href: 'https://support.google.com/accounts/answer/7299973' },
+        { ar: 'جاوب على أكبر عدد من الأسئلة، ولو مش متأكد خمّن بدل ما تسيب.', en: 'Answer as many questions as you can; guess rather than skip.', href: 'https://support.google.com/accounts/answer/7299973' },
+        { ar: 'لو غيّرت معلومات الاسترداد، استنى لحد ٧ أيام وجرب تاني.', en: 'After changing recovery info, wait up to 7 days and retry.', href: 'https://support.google.com/accounts/answer/7682439' },
+        { ar: 'الطلب ممكن يتأخر ساعات أو أيام، وأكتر لو عندك تحقق بخطوتين.', en: 'A request can be delayed hours or days, longer with 2-Step Verification.', href: 'https://support.google.com/accounts/answer/9412469' },
+        { ar: 'خلال التأخير: لو بقى معاك جهاز داخل أو وسيلة زيادة، جرب تاني.', en: 'During the delay: retry once you have a signed-in device or another method.', href: 'https://support.google.com/accounts/answer/9412469' },
+        { ar: 'لو مفيش وسيلة تحقق تانية، جوجل بتقول ٣ لـ ٥ أيام عمل.', en: 'With no other second step, Google says 3 to 5 business days.', href: 'https://support.google.com/accounts/answer/185834' }
+      ],
+      ar: { head: 'مفيش ولا واحدة من التلاتة — مفيش حيلة، والطريق استرداد الحساب',
+        now: 'مفيش وسيلة رابعة ومفيش طريقة تتخطى الخطوة دي. المحاولات مفتوحة، والغلط مش بيخرجك.',
+        will: 'الطريق الوحيد استرداد الحساب. ولو الحساب معطّل، اللي بيتفتح استئناف التعطيل.',
+        when: 'مفيش مدة مضمونة — ٣ لـ ٥ أيام عمل تقدير مش ميعاد.',
+        next: '١. لو «جرّب طريقة أخرى» ظاهر اضغطه. ٢. لو مفيش بديل، ابدأ استرداد الحساب من جهازك وشبكتك المعتادين. ٣. لو الحساب معطّل، استخدم صفحة الاستئناف.' },
+      en: { head: 'None of the three works — no workaround, recovery is the route',
+        now: 'There is no fourth method and nothing skips this step. Attempts stay open; a wrong answer does not end it.',
+        will: 'Recovery is the only route. If the account is disabled, it is the appeal.',
+        when: 'No guaranteed time — 3 to 5 business days is an estimate.',
+        next: '1. Use “Try another way” if shown. 2. Otherwise start recovery from your usual device and network. 3. If disabled, use the appeal page.' } },
     password: { tone: 'ok', link: 'https://support.google.com/accounts/answer/7682439',
-      ar: { head: 'نسيت الباسورد — والحساب مش متعطّل', now: 'مفيش حاجة في كلامك بتقول إن الحساب متعطّل.', will: 'الاسترداد بيسأل أسئلة عن الحساب، والغلط مش بيقفل العملية.', when: 'غالبًا بيخلص في نفس الجلسة.', next: 'ابدأ استرداد الحساب من نفس الجهاز والمتصفح والشبكة اللي بتستخدمهم عادة.' },
-      en: { head: 'Forgotten password — the account is not disabled', now: 'Nothing you wrote says the account is disabled.', will: 'Recovery asks questions about the account, and a wrong answer does not end the process.', when: 'Usually in the same session.', next: 'Start account recovery from the device, browser and network you normally use.' } },
+      ar: { head: 'اللي واقفك كلمة السر', now: 'الحساب مش متعطّل. ابدأ الاسترداد من نفس الجهاز والشبكة اللي بتدخل منهم عادة.',
+        will: 'الاسترداد بيسأل أسئلة، والغلط مش بيقفل العملية.', when: 'غالبًا نفس الجلسة.', next: 'ابدأ استرداد الحساب.' },
+      en: { head: 'The password is what is blocking you', now: 'The account is not disabled. Start recovery from your usual device and network.',
+        will: 'Recovery asks questions; a wrong answer does not end it.', when: 'Usually the same session.', next: 'Start account recovery.' } },
     prompt_unreachable: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7026266?hl=en',
-      ar: { head: 'جوجل عارفة الجهاز، بس مش قادرة توصل له', now: 'لسه بتعرض الجهاز كطريقة للتحقق. الرسالة معناها إن الإشعار مش واصل دلوقتي، مش إن الجهاز ضاع أو إن الطريقة اتمسحت.', will: 'الإشعار محتاج إنترنت ونفس الحساب يكون لسه مفتوح على الجهاز. لو الفورمات شال الحساب من عليه، إعادة الإرسال مش هتوصّل الإشعار.', when: 'جرّب دلوقتي لو الحساب لسه مفتوح. مفيش مدة انتظار ثابتة.', next: 'لو الحساب لسه مفتوح: وصّل نفس الهاتف بالإنترنت، ويفضل تستخدم الجهاز والمتصفح والشبكة المعتادة لتسجيل الدخول. اضغط «إعادة الإرسال» لو ظهرت. لو الإشعار ماوصلش أو الحساب مش موجود بعد الفورمات: اضغط «تجربة طريقة أخرى». لو مفيش بديل تقدر تستخدمه، ابدأ استرداد الحساب من جهاز ومكان معتادين.' },
-      en: { head: 'Google lists your device but can’t reach it', now: 'Google still shows the device as a second step. This message is about delivery right now. It doesn’t prove the device is lost or the method was removed.', will: 'The phone needs internet and must still be signed in to that Google account. If a reset removed the account from the phone, resending won’t deliver the prompt.', when: 'Try now if the phone is still signed in. There is no fixed waiting time.', next: 'If it’s still signed in, connect the same phone to the internet, use a familiar sign-in device, browser and network if you can, and tap “Resend” if offered. If the prompt still doesn’t arrive or the reset removed the account, choose “Try another way.” If there is no option you can use, start account recovery from a familiar device and location.' } },
+      ar: { head: 'جوجل شايفة الجهاز بس مش موصلاها', now: 'الإشعار مش واصل دلوقتي. لو الحساب اتشال من الهاتف، الإرسال مش هيفيد.',
+        will: 'محتاج إنترنت ونفس الحساب مفتوح على الهاتف.', when: 'جرّب دلوقتي لو لسه داخل.', next: 'وصّل الهاتف بالنت واضغط «إعادة الإرسال»، أو «تجربة طريقة أخرى».' },
+      en: { head: 'Google sees the device but cannot reach it', now: 'The prompt is not arriving. If the account was removed from the phone, resending will not help.',
+        will: 'It needs internet and the same account signed in.', when: 'Try now if still signed in.', next: 'Connect the phone, tap Resend, or “Try another way”.' } },
     sign_in_chooser: { tone: 'neutral', link: 'https://support.google.com/accounts/answer/185834',
-      ar: { head: 'أنهي اختيار على شاشة جوجل تقدر تجرّبه؟', now: 'حدّد اللي ظاهر تحت كل طريقة. ظهور اسم الطريقة لوحده مش معناه إنها هتشتغل.', will: 'لو الطريقة قابلة للضغط، جوجل هتطلب منك تكمل التحقق.', when: 'مفيش وقت ثابت.', next: 'اختار اللي ظاهر على شاشتك عشان نحدد الخطوة.' },
-      en: { head: 'Which option can you try on Google’s screen?', now: 'Mark what appears under each method. Seeing its name does not mean it will work.', will: 'If an option is selectable, Google will ask you to complete that check.', when: 'No fixed timing.', next: 'Mark what Google shows to see your next step.' } },
+      ar: { head: 'جوجل بتسألك تختار طريقة تدخل بيها', now: 'علّم اللي ظاهر تحت كل طريقة. اسم الطريقة لوحده مش معناه إنها هتشتغل.',
+        will: 'لو الطريقة قابلة للضغط، جوجل هتكمل التحقق.', when: 'مفيش وقت ثابت.', next: 'اختار اللي ظاهر على شاشتك.' },
+      en: { head: 'Google is asking which method to use', now: 'Mark what appears under each method. A name alone does not mean it works.',
+        will: 'If it is selectable, Google continues the check.', when: 'No fixed timing.', next: 'Pick what your screen shows.' } },
     factor_available: { tone: 'ok', link: 'https://myaccount.google.com/security',
-      ar: { head: 'فيه وسيلة لسه معاك', now: 'فيه جهاز لسه داخل أو وسيلة تحقق متاحة.', will: 'ده أسرع طريق للدخول، من غير استرداد.', when: 'دلوقتي.', next: 'ادخل من الوسيلة دي وغيّر الباسورد من إعدادات الأمان.' },
-      en: { head: 'You still have a way in', now: 'A device is still signed in, or a verification method is available.', will: 'That is the fastest route in, with no recovery.', when: 'Now.', next: 'Sign in with it and change the password from security settings.' } },
+      ar: { head: 'لسه معاك وسيلة تدخل', now: 'فيه جهاز لسه داخل أو وسيلة تحقق متاحة — ده أسرع طريق.',
+        will: 'تدخل من غير استرداد.', when: 'دلوقتي.', next: 'ادخل من الوسيلة دي وغيّر كلمة السر.' },
+      en: { head: 'You still have a way in', now: 'A device is still signed in, or a method is available — that is the fastest route.',
+        will: 'You get in without recovery.', when: 'Now.', next: 'Use it and change the password.' } },
     lost_2sv: { tone: 'warn', link: 'https://support.google.com/accounts/answer/185834',
-      ar: { head: 'المشكلة في الخطوة التانية مش الباسورد', now: 'محتاج تحقق تاني ومفيش وسيلة متاحة دلوقتي.', will: 'مفيش وسيلة بديلة، فجوجل بتقول التحقق ممكن ياخد من 3 لـ 5 أيام عمل.', when: 'من 3 لـ 5 أيام عمل — تقدير رسمي، مش ميعاد مضمون.', next: 'جرّب من جهاز معتاد، وشوف أي وسيلة تانية (جهاز داخل، رمز احتياطي، مفتاح).' },
-      en: { head: 'The block is the second step, not the password', now: 'A second step is required and no method is available right now.', will: 'With no other second step, Google says verification can take 3 to 5 business days.', when: '3 to 5 business days — an official estimate, not a guaranteed date.', next: 'Try from a familiar device and check for any alternative (a signed-in device, a backup code, a key).' } },
+      ar: { head: 'الخطوة التانية هي اللي واقفة', now: 'محتاج تحقق تاني ومفيش وسيلة متاحة دلوقتي.',
+        will: 'من غير وسيلة بديلة، التحقق ممكن ياخد ٣ لـ ٥ أيام عمل.', when: '٣ لـ ٥ أيام عمل — تقدير.', next: 'جرّب من جهاز معتاد وشوف أي وسيلة تانية.' },
+      en: { head: 'The second step is what is blocking', now: 'A second check is needed and no method is available.',
+        will: 'With no alternative, verification can take 3–5 business days.', when: '3–5 business days — an estimate.', next: 'Try a familiar device and any other method.' } },
     passkey_lost: { tone: 'warn', link: 'https://accounts.google.com/signin/recovery',
-      ar: { head: 'الـ passkey راح مع الجهاز — والخطوة التانية مقفولة', now: 'الباسورد معاك، واللي واقفك هو التحقق التاني: الـ passkey كان على الجهاز اللي اتعمل له فورمات، و«Try another way» مفيهوش طريقة تانية، وجوجل كمان مش واثقة في الشبكة.', will: 'مفيش طريقة تانية تعدّيك، فالطريق هو استرداد الحساب. جوجل بتقول ممكن ياخد من 3 لـ 5 أيام عمل، ومفيش ضمان إنه ينجح.', when: 'من 3 لـ 5 أيام عمل من بداية الاسترداد — تقدير، مش ميعاد مضمون.', next: 'جرّب الأول من جهاز أو شبكة اعتدت تدخل منهم (لابتوب قديم، واي فاي البيت). لو مش نافع، ابدأ استرداد الحساب.' },
-      en: { head: 'The passkey went with the device — the second step is blocked', now: 'You know the password. The block is the second step: the passkey lived on the device that was reset, "Try another way" shows no other method, and Google does not trust the network either.', will: 'No other method will let you in, so the route is account recovery. Google says it can take 3 to 5 business days, and success is not guaranteed.', when: '3 to 5 business days from when recovery starts — an estimate, not a guaranteed date.', next: 'First try from a device or network you normally sign in from (an old laptop, your home Wi-Fi). If that fails, start account recovery.' } },
+      ar: { head: 'الـ passkey راح مع الجهاز', now: 'كلمة السر معاك، واللي واقفك التحقق التاني.',
+        will: 'مفيش طريقة تانية، فالطريق استرداد الحساب.', when: '٣ لـ ٥ أيام عمل — تقدير.', next: 'جرّب من جهاز أو شبكة معتادين، وبعدها ابدأ الاسترداد.' },
+      en: { head: 'The passkey went with the device', now: 'You know the password; the second step is the block.',
+        will: 'No other method, so recovery is the route.', when: '3–5 business days — an estimate.', next: 'Try a familiar device or network, then start recovery.' } },
     too_many: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7299973',
-      ar: { head: 'الاسترداد مقفول مؤقتًا بعد محاولات كتير', now: 'جوجل بتقول: «غير متاح نتيجة إخفاق العديد من المحاولات — جرّب تاني بعد بضع ساعات».', will: 'ده بلوك مؤقت، مش حكم نهائي على الحساب. أي محاولة قبل ما المدة تعدّي بترجّعك لنفس الرسالة.', when: 'بضع ساعات — مفيش مدة رسمية معلنة.', next: 'سيبها كام ساعة من غير محاولات، وارجع من نفس الجهاز والمتصفح والشبكة.' },
-      en: { head: 'Recovery is paused after too many attempts', now: 'Google says the option is unavailable because of many failed attempts, and asks you to try again in a few hours.', will: 'This is a temporary block, not a verdict on the account. Any attempt before the wait ends lands you on the same message.', when: 'A few hours — no official duration is published.', next: 'Leave it for a few hours without attempts, then come back from the same device, browser and network.' } },
+      ar: { head: 'الاسترداد مقفول مؤقتًا بعد محاولات كتير', now: 'جوجل بتقول جرّب تاني بعد بضع ساعات. أي محاولة قبل كده بترجعك لنفس الرسالة.',
+        will: 'ده بلوك مؤقت مش حكم على الحساب.', when: 'بضع ساعات — مفيش مدة معلنة.', next: 'سيبها كام ساعة، وارجع من نفس الجهاز والشبكة.' },
+      en: { head: 'Recovery is paused after too many attempts', now: 'Google says try again in a few hours. An attempt before that lands on the same message.',
+        will: 'A temporary block, not a verdict on the account.', when: 'A few hours — no published duration.', next: 'Leave it a few hours, then return on the same device and network.' } },
     wait_7d: { tone: 'warn', link: 'https://support.google.com/accounts/answer/183723',
-      ar: { head: 'لسه بدري — استنى 7 أيام', now: 'معلومات الاسترداد اتغيرت قريب.', will: 'جوجل بتبعت الرموز على المعلومات القديمة 7 أيام، والرقم الجديد ممكن ياخد لحد 7 أيام يفعّل.', when: 'لحد 7 أيام من تاريخ التغيير.', next: 'استنى المدة، وبعدها جرّب من جهاز وشبكة اعتدت تدخل منهم.' },
-      en: { head: 'Not yet — wait 7 days', now: 'The recovery information changed recently.', will: 'Google keeps sending codes to the old details for 7 days, and a new recovery phone can take up to 7 days to take effect.', when: 'Up to 7 days from the change.', next: 'Wait it out, then try from a device and network you normally use.' } },
+      ar: { head: 'لسه بدري — استنى ٧ أيام', now: 'معلومات الاسترداد اتغيرت قريب، والجديد بياخد وقت يفعّل.',
+        will: 'جوجل بتبعت الرموز على القديم ٧ أيام.', when: 'لحد ٧ أيام من التغيير.', next: 'استنى المدة وجرّب من جهاز معتاد.' },
+      en: { head: 'Too early — wait 7 days', now: 'The recovery info changed recently and the new one takes time.',
+        will: 'Google keeps sending codes to the old details for 7 days.', when: 'Up to 7 days from the change.', next: 'Wait it out, then try a familiar device.' } },
     hold: { tone: 'warn', link: 'https://support.google.com/accounts/answer/9412469',
-      ar: { head: 'فيه تأخير أمني (Security Hold)', now: 'جوجل أوقفت طلب الاسترداد لحد ما تراجع الحساب.', will: 'التأخير ممكن يكون ساعات أو أيام.', when: 'الميعاد اللي جوجل عرضته هو المرجع — مفيش مدة ثابتة.', next: 'استنى الميعاد ده من غير محاولات جديدة.' },
-      en: { head: 'A security hold is active', now: 'Google paused the recovery request while it reviews the account.', will: 'A hold can last hours or days.', when: 'The deadline Google showed is the reference — there is no fixed duration.', next: 'Wait for that deadline without new attempts.' } },
+      ar: { head: 'فيه تأخير أمني', now: 'جوجل واقفة الطلب لحد ما تراجع الحساب.',
+        will: 'ممكن يكون ساعات أو أيام.', when: 'الميعاد اللي جوجل عرضته هو المرجع.', next: 'استنى الميعاد من غير محاولات جديدة.' },
+      en: { head: 'A security hold is active', now: 'Google paused the request while it reviews the account.',
+        will: 'It can last hours or days.', when: 'The deadline Google showed is the reference.', next: 'Wait for it without new attempts.' } },
     not_verified: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7682439',
-      ar: { head: 'جوجل مش قادرة تتأكد إنه إنت', now: 'الإجابات مش مطابقة كفاية، وده مش معناه إن الحساب خلص.', will: 'تقدر تجرب تاني، والغلط مش بيقفل العملية.', when: 'مفيش ميعاد.', next: 'ارجع للاسترداد من جهاز ومتصفح وشبكة معتادين، واكتب بيانات أقدم وأدق.' },
-      en: { head: 'Google could not verify it is you', now: 'The answers did not match well enough — that is not the end of the account.', will: 'You can try again, and wrong answers do not end the process.', when: 'No deadline.', next: 'Retry from a device, browser and network you normally use, and give older, more exact details.' } },
+      ar: { head: 'جوجل مش عارفة تتأكد إنه إنت', now: 'الإجابات مش مطابقة كفاية، وده مش معناه إن الحساب خلص.',
+        will: 'تقدر تجرب تاني، والغلط مش بيقفل العملية.', when: 'مفيش ميعاد.', next: 'ارجع من جهاز وشبكة معتادين، واكتب بيانات أقدم وأدق.' },
+      en: { head: 'Google could not verify it is you', now: 'The answers did not match well enough — the account is not lost.',
+        will: 'You can retry; a wrong answer does not end it.', when: 'No deadline.', next: 'Retry from a familiar device and network with older, exact details.' } },
     account_not_found: { tone: 'warn', link: 'https://support.google.com/accounts/answer/7682439',
-      ar: { head: 'جوجل مش لاقية الحساب', now: 'الرسالة دي مش دليل إن الحساب اتحذف.', will: 'غالبًا الإيميل مكتوب غلط، أو مش حساب جوجل أصلًا.', when: 'مفيش ميعاد — دي مشكلة إدخال.', next: 'اتأكد من الإيميل حرف بحرف، وجرّب من صفحة تسجيل الدخول.' },
-      en: { head: 'Google cannot find the account', now: 'This message is not proof the account was deleted.', will: 'Usually the address is mistyped, or it is not a Google account at all.', when: 'No timing — this is an input problem.', next: 'Check the address character by character and try from the sign-in page.' } },
+      ar: { head: 'جوجل مش لاقية الحساب', now: 'ده مش دليل إن الحساب اتحذف — غالبًا الإيميل مكتوب غلط.',
+        will: 'مشكلة إدخال مش مشكلة حساب.', when: 'مفيش ميعاد.', next: 'اتأكد من الإيميل حرف بحرف.' },
+      en: { head: 'Google cannot find the account', now: 'That is not proof of deletion — usually a typo in the address.',
+        will: 'An input problem, not an account problem.', when: 'No deadline.', next: 'Check the address character by character.' } },
     hacked: { tone: 'danger', link: 'https://support.google.com/accounts/answer/6294825',
-      ar: { head: 'حد تاني متحكم في الحساب', now: 'بيانات أو وسائل استرداد اتغيرت من غيرك.', will: 'الطريق هو استرداد حساب مخترق، وبعده مراجعة الأجهزة ووسائل الاسترداد.', when: 'لو ظهر إشعار بوسيلة دخول مريبة، عندك 30 يوم من تاريخه تأكدها.', next: 'افتح صفحة الحساب المخترق وابدأ الاسترداد.' },
-      en: { head: 'Someone else controls the account', now: 'Account details or recovery methods changed without you.', will: 'Use the hacked-account recovery route, then review devices and recovery methods.', when: 'If Google warned about a suspicious sign-in method, you have 30 days from that warning to confirm it.', next: 'Open the hacked account page and start recovery.' } },
+      ar: { head: 'حد تاني متحكم في الحساب', now: 'معلومات أو وسائل استرداد اتغيرت من غيرك.',
+        will: 'الطريق استرداد حساب مخترق، وبعده راجع الأجهزة.', when: 'لو ظهر إشعار بوسيلة مريبة، عندك ٣٠ يوم.', next: 'افتح صفحة الحساب المخترق وابدأ الاسترداد.' },
+      en: { head: 'Someone else controls the account', now: 'Account details or recovery methods changed without you.',
+        will: 'Use hacked-account recovery, then review devices.', when: 'If a suspicious-method warning appeared, you have 30 days.', next: 'Open the hacked-account page and start recovery.' } },
     deleted_recent: { tone: 'warn', link: 'https://support.google.com/accounts/answer/6236295',
-      ar: { head: 'الحساب محذوف — والفرصة لسه موجودة', now: 'الحذف حصل قريب.', will: 'الحساب المحذوف حديثًا ممكن يترجع لو دخلت فلو الاسترداد بسرعة. مفيش مدة مضمونة.', when: 'مفيش مدة مضمونة — كل يوم بيقلل الفرصة.', next: 'افتح صفحة استرداد الحساب المحذوف وجرّب.' },
-      en: { head: 'The account is deleted — there is still a chance', now: 'The deletion is recent.', will: 'A recently deleted account may be recoverable if you go through the deleted-account flow quickly. No window is guaranteed.', when: 'No guaranteed window — every day lowers the chance.', next: 'Open the recently deleted account page and try.' } },
+      ar: { head: 'الحساب اتحذف — والفرصة لسه موجودة', now: 'الحذف حصل قريب، وكل يوم بيقلل الفرصة.',
+        will: 'ممكن يترجع لو دخلت فلو الاسترداد بسرعة.', when: 'مفيش مدة مضمونة.', next: 'افتح صفحة استرداد الحساب المحذوف وجرّب.' },
+      en: { head: 'The account was deleted — there is still a chance', now: 'The deletion is recent, and every day lowers the chance.',
+        will: 'It may come back if you use the deleted-account flow quickly.', when: 'No guaranteed window.', next: 'Open the recently deleted account page and try.' } },
     deleted_old: { tone: 'danger', link: 'https://support.google.com/accounts/answer/6236295',
-      ar: { head: 'الحساب محذوف من فترة', now: 'الحذف عدّى 30 يوم.', will: 'ممكن ميرجعش، ومفيش ضمان.', when: 'مفيش مدة مضمونة.', next: 'جرّب الفلو الرسمي مرة واحدة، ومتبنيش عليه حاجة مهمة.' },
-      en: { head: 'The account was deleted a while ago', now: 'The deletion is older than 30 days.', will: 'It may not be recoverable, and there is no guarantee.', when: 'No guaranteed window.', next: 'Try the official flow once, and do not depend on it.' } },
+      ar: { head: 'الحساب محذوف من فترة', now: 'الحذف عدّى ٣٠ يوم، وممكن ميرجعش.',
+        will: 'مفيش ضمان.', when: 'مفيش مدة مضمونة.', next: 'جرّب الفلو الرسمي مرة واحدة ومتبنيش عليه حاجة.' },
+      en: { head: 'The account was deleted a while ago', now: 'Past 30 days, and it may not come back.',
+        will: 'No guarantee.', when: 'No guaranteed window.', next: 'Try the official flow once and do not depend on it.' } },
     disabled_unknown: { tone: 'danger', link: 'https://support.google.com/accounts/answer/40695',
-      ar: { head: 'الحساب متعطّل', now: 'التعطيل مش مشكلة باسورد.', will: 'الطريق هو الصفحة اللي ظهرتلك: السبب، وبعده الاستئناف لو موجود.', when: 'على حسب رد جوجل.', next: 'افتح الصفحة اللي ظهرتلك واقرأ السبب بالظبط.' },
-      en: { head: 'The account is disabled', now: 'A disablement is not a password problem.', will: 'The route is the page Google showed: the reason, then the appeal if offered.', when: 'Whatever Google replies.', next: 'Open the page you saw and read the exact reason.' } },
+      ar: { head: 'الحساب متعطّل', now: 'التعطيل مش مشكلة باسورد. اقرأ السبب اللي في الصفحة واستخدم الاستئناف لو موجود.',
+        will: 'الطريق هو صفحة التعطيل والاستئناف.', when: 'على حسب رد جوجل.', next: 'افتح الصفحة اللي ظهرتلك.' },
+      en: { head: 'The account is disabled', now: 'Not a password problem. Read the reason on the page and use the appeal if offered.',
+        will: 'The disabled page and its appeal are the route.', when: 'Whatever Google replies.', next: 'Open the page you saw.' } },
     disabled_policy: { tone: 'danger', link: 'https://support.google.com/accounts/answer/40695',
-      ar: { head: 'الحساب متعطّل بسبب السياسات', now: 'التعطيل مش مشكلة باسورد، فمش هيتحل باسترداد الحساب.', will: 'الطريق هو الاستئناف أو السبب المكتوب في صفحة التعطيل.', when: 'على حسب رد جوجل.', next: 'اقرأ السبب واستخدم زرار الاستئناف لو موجود.' },
-      en: { head: 'The account is disabled over policy', now: 'This is not a password problem, so recovery will not clear it.', will: 'The route is the appeal, or the reason printed on the disabled page.', when: 'Whatever Google replies.', next: 'Read the reason and use the appeal button if it is there.' } },
+      ar: { head: 'الحساب متعطّل بسبب السياسات', now: 'الاسترداد مش هيفك التعطيل. الطريق الاستئناف.',
+        will: 'اقرأ السبب واستخدم زرار الاستئناف.', when: 'على حسب رد جوجل.', next: 'افتح صفحة التعطيل واستأنف.' },
+      en: { head: 'The account is disabled over policy', now: 'Recovery will not clear it. The appeal is the route.',
+        will: 'Read the reason and use the appeal button.', when: 'Whatever Google replies.', next: 'Open the disabled page and appeal.' } },
     age: { tone: 'warn', link: 'https://support.google.com/accounts/answer/1333913',
-      ar: { head: 'الحساب متعطّل بسبب السن', now: 'جوجل عايزة تتأكد من السن أو من إشراف ولي الأمر.', will: 'عندك 14 يوم من إدخال تاريخ الميلاد، ولو الحساب فضل معطّل بياناته بتتحذف بعد 30 يوم.', when: 'محتاج تاريخ الميلاد وتاريخ التعطيل — سيبهم في «ظبط الحالة».', next: 'استخدم وسيلة إثبات السن اللي جوجل عرضتها (هوية أو بطاقة). متبعتش مستندات على الإيميل.' },
-      en: { head: 'The account is disabled over age', now: 'Google needs your age verified, or parent supervision set up.', will: 'You get 14 days from the birthdate entry, and if the account stays disabled its information is deleted 30 days after disablement.', when: 'Add the birthdate and disablement dates under "Correct it".', next: 'Use the age method Google shows (ID or card). Never email documents.' } },
+      ar: { head: 'الحساب متعطّل بسبب السن', now: 'جوجل عايزة تتأكد من السن أو من إشراف ولي الأمر.',
+        will: 'عندك ١٤ يوم من إدخال تاريخ الميلاد، والبيانات بتتحذف بعد ٣٠ يوم.', when: 'سيب التواريخ في «ظبط الحالة».', next: 'استخدم وسيلة إثبات السن اللي جوجل عرضتها.' },
+      en: { head: 'The account is disabled over age', now: 'Google needs your age verified or supervision set up.',
+        will: '14 days from the birthdate entry; data is deleted 30 days after disablement.', when: 'Add the dates under “Correct it”.', next: 'Use the age method Google shows.' } },
     workspace: { tone: 'neutral', link: 'https://support.google.com/accounts/answer/7682439',
-      ar: { head: 'الحساب تابع لشركة أو مدرسة', now: 'الأدمن بتاع المؤسسة هو اللي بيتحكم في الحساب.', will: 'الرجوع بيحصل عن طريق الأدمن، مش من استرداد جوجل.', when: 'على حسب الأدمن — مفيش ميعاد من جوجل.', next: 'كلّم الـ IT أو الأدمن واطلب إعادة تعيين الباسورد.' },
-      en: { head: 'This is a work or school account', now: 'The organization administrator controls this account.', will: 'Access comes back through the administrator, not Google recovery.', when: 'Whatever the administrator sets — Google gives no date.', next: 'Contact your IT administrator and ask for a password reset.' } },
+      ar: { head: 'ده حساب شغل أو مدرسة', now: 'الأدمن هو اللي يتحكم فيه، مش استرداد جوجل.',
+        will: 'الرجوع عن طريق الأدمن.', when: 'على حسب الأدمن.', next: 'كلّم الـ IT واطلب إعادة تعيين كلمة السر.' },
+      en: { head: 'This is a work or school account', now: 'Its admin controls it, not Google recovery.',
+        will: 'Access comes back through the admin.', when: 'Whatever the admin sets.', next: 'Ask IT for a password reset.' } }
   };
 
   var STATE_SOURCES = {
@@ -1331,6 +1383,8 @@ window.GRA_INTAKE = (function () {
     var d = I.derive(fields);
     el('answers').innerHTML = '';
     if (d.state !== 'sign_in_chooser') el('signOptions').replaceChildren();
+    /* Nothing decided but two candidates are close: ask the one thing that settles it. */
+    if (lastId && !lastId.state && lastId.ambiguous && lastId.ambiguous.states.length >= 2) return drawAsk(lastId.ambiguous);
     if (d.question) return drawQuestion(d.question);
     drawState(d.state, d);
   }
@@ -1358,6 +1412,45 @@ window.GRA_INTAKE = (function () {
       b.onclick = function () { I.answer(fields, qid, o[0]); pending = null; draw(); };
       box.appendChild(b);
     });
+    renderFacts();
+    renderIdentify();
+  }
+
+  function drawAsk(a) {
+    el('signOptions').replaceChildren();
+    el('card').setAttribute('data-tone', 'neutral');
+    el('stateName').textContent = lang === 'ar' ? 'سؤال واحد' : 'One question';
+    el('head').textContent = a.ask[lang] || a.ask.en || '';
+    el('now').textContent = lang === 'ar'
+      ? 'الحالتين قريبين من بعض، ومش هنخمّن. جاوبني على ده وأنا أقولك إنت فين.'
+      : 'Two states look alike here, so I will not guess. Answer this and I will tell you where you are.';
+    el('will').textContent = lang === 'ar' ? 'الإجابة بتحدد الحالة والخطوة الجاية.' : 'The answer sets the state and the next step.';
+    el('when').textContent = '—';
+    el('next').textContent = '—';
+    el('kWill').textContent = T[lang].kWill;
+    el('kWhen').textContent = T[lang].kWhen;
+    el('kNext').textContent = T[lang].kNext;
+    var rows = document.querySelectorAll('.row.when, .row.next');
+    for (var ri = 0; ri < rows.length; ri++) rows[ri].style.display = 'none';
+    var box = el('answers');
+    box.replaceChildren();
+    a.states.forEach(function (st, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var nm = document.createElement('b');
+      nm.textContent = (STATE_NAMES[st] || { ar: st, en: st })[lang];
+      b.appendChild(nm);
+      var mean = (a.means[i] || {})[lang] || '';
+      /* Skip a meaning line that just repeats the name. */
+      if (mean && mean.slice(0, 10) !== nm.textContent.slice(0, 10)) b.appendChild(document.createTextNode(' — ' + mean));
+      b.onclick = function () { openManual(st); };
+      box.appendChild(b);
+    });
+    var skip = document.createElement('button');
+    skip.type = 'button'; skip.className = 'btn ghost';
+    skip.textContent = lang === 'ar' ? 'مش دي الحالة — اختار من القايمة' : 'Neither — pick from the list';
+    skip.onclick = function () { el('emptyState').hidden = false; el('out').hidden = true; };
+    box.appendChild(skip);
     renderFacts();
     renderIdentify();
   }
@@ -1779,14 +1872,22 @@ window.GRA_INTAKE = (function () {
       + (r.level === 'high' ? t.idHigh : r.level === 'medium' ? t.idMedium : t.idLow);
     el('idBar').style.width = Math.max(4, Math.round(r.confidence * 100)) + '%';
 
+    /* The card is already asking one question with those choices: do not list
+       them again above it. */
+    var asking = !r.state && r.ambiguous && r.ambiguous.states.length >= 2;
     var chosen = null;
     r.candidates.forEach(function (c) { if (!chosen && c.state === r.state) chosen = c; });
-    if (chosen && chosen.matched && chosen.matched.length) {
+    if (asking) {
+      el('idEvidence').textContent = '';
+    } else if (chosen && chosen.matched && chosen.matched.length) {
       el('idEvidence').textContent = t.idEvidence + ': «' + chosen.matched.slice(0, 3).join('» · «') + '»';
     } else if (r.state) {
       el('idEvidence').textContent = t.idEvidence + ': ' + (lastSrc === 'image' ? t.idFromImage : t.idFromText);
-    } else {
+    } else if (r.candidates && r.candidates.length) {
       el('idEvidence').textContent = t.idCands;
+    } else {
+      el('idEvidence').textContent = local('الكلام مش واضح كفاية — جاوب السؤال اللي فوق وأنا أحدد الحالة.',
+        'The words are not specific enough - answer the question above and I will name the state.');
     }
     if (r.perImage && r.perImage.length > 1) {
       var per = document.createElement('div');
@@ -1830,7 +1931,7 @@ window.GRA_INTAKE = (function () {
     var cands = el('idCands');
     cands.replaceChildren();
     var alts = r.candidates.filter(function (c) { return c.state !== r.state && c.score >= 0.2; }).slice(0, 3);
-    cands.hidden = !alts.length || r.level === 'high';
+    cands.hidden = asking || !alts.length || r.level === 'high';
     if (!cands.hidden) {
       var lbl = document.createElement('span');
       lbl.textContent = r.level === 'high' ? t.idSame : t.idCands;
