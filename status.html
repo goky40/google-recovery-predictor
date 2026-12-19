@@ -143,6 +143,19 @@ html[dir=ltr] .row{grid-template-columns:118px 1fr}
 .card-more>summary::before{content:"+ ";color:var(--accent)}
 .card-more[open]>summary::before{content:"– "}
 .card-more .row:first-of-type{border-top:1px solid var(--line)}
+.guide{margin:16px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+.guide .g-h{margin:14px 0 6px;font-size:13px;color:var(--accent);font-weight:700}
+.guide .g-h:first-child{margin-top:0}
+.guide p{margin:0;font-size:13.5px;line-height:1.75;color:#c8d6e8}
+.guide .g-steps{margin:0;padding-inline-start:18px}
+.guide .g-steps>li{margin:0 0 10px;font-size:13.5px;line-height:1.75;color:#c8d6e8}
+.guide .dev{display:block;width:fit-content;margin:0 0 5px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line);color:#9fb3c8}
+.guide .g-fail{font-size:12.5px;color:#e0b4a8;margin-top:3px}
+.guide .g-avoid{margin:0;padding-inline-start:18px}
+.guide .g-avoid>li{margin:0 0 6px;font-size:13px;line-height:1.7;color:#e6c9a8}
+.guide .g-ok{color:#a8d8b9}
+.guide .g-src{margin-top:12px;font-size:12px;color:#8fa3b8;line-height:1.7}
+.guide .g-src a{color:var(--accent)}
 .state-tips{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px}
 .state-tips h4{margin:0 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .state-tips ul{margin:0;padding-inline-start:18px;font-size:13px;color:#c3d1e3}
@@ -847,6 +860,7 @@ window.GRA_INTAKE = (function () {
   return { facts: facts, derive: derive, statusOf: statusOf, answer: answer, usableSteps: usableSteps, heldSteps: heldSteps, blank: blank, norm: norm, QUESTIONS: QUESTIONS, SCREENS: SCREENS, GROUPS: GROUPS, screenGroups: screenGroups, applyPasswordFork: applyPasswordFork, applyScreen: applyScreen, STEP_KEYS: STEP_KEYS, CHOICE_KEYS: CHOICE_KEYS, setChoice: setChoice };
 })();
 </script>
+<script src="assets/state-guides.js"></script>
 <script src="assets/state-concepts.js"></script>
 <script src="assets/screen-signatures.js"></script>
 <script id="gra-ui">
@@ -867,6 +881,9 @@ window.GRA_INTAKE = (function () {
       readShot: 'اقرا الصورة وحدّد الحالة', clearShot: 'شيل الصورة',
       ocrHint: 'الصورة مش واضحة؟ حوّل على «من وصف المشكلة» — نفس المحرك على الاتنين.',
       idFromImage: 'اتقرأت من صورة الشاشة', idFromText: 'اتقرأت من وصفك', idConf: 'الثقة', idNoScore: 'محتاج أعرف أكتر',
+      gWhy: 'إيه اللي بيحصل وليه', gSteps: 'الخطوات', gFail: 'لو فشلت:', gAvoid: 'ما تعملوش',
+      gOk: 'إزاي تعرف إنها نجحت', gSrc: 'المصدر من جوجل',
+      devBoth: 'موبايل أو كمبيوتر', devPhone: 'موبايل', devComputer: 'كمبيوتر',
       idEvidence: 'اللي أكّد الحالة', idPathTitle: 'طريقة الإدخال اليدوي', idOpen: 'افتح الحالة دي',
       idCands: 'مش متأكد كفاية — أقرب الاحتمالات:', idTextSum: 'النص اللي اتقرأ من الصورة', idRerun: 'حلّل النص ده تاني',
       idLow: 'مش متأكد', idMedium: 'ترجيح', idHigh: 'مطابقة قوية',
@@ -892,6 +909,9 @@ window.GRA_INTAKE = (function () {
       readShot: 'Read the image and name the state', clearShot: 'Remove the image',
       ocrHint: 'If the image is unclear, switch to “From a description” — the same matcher runs on both.',
       idFromImage: 'Read from your screenshot', idFromText: 'Read from your description', idConf: 'Confidence', idNoScore: 'I need to know more',
+      gWhy: 'What is happening and why', gSteps: 'Steps', gFail: 'If it fails:', gAvoid: 'What not to do',
+      gOk: 'What success looks like', gSrc: 'Google’s own page',
+      devBoth: 'Phone or computer', devPhone: 'Phone', devComputer: 'Computer',
       idEvidence: 'What confirmed the state', idPathTitle: 'Manual entry path', idOpen: 'Open this state in the app',
       idCands: 'Not sure enough. Closest candidates:', idTextSum: 'Text read from the image', idRerun: 'Analyse this text again',
       idLow: 'Not sure', idMedium: 'Likely', idHigh: 'Strong match',
@@ -1455,6 +1475,82 @@ window.GRA_INTAKE = (function () {
     renderIdentify();
   }
 
+  /* The deep part: what is happening, the numbered route per device, what to do
+     when a step fails, what not to do, and what success looks like. */
+  function renderGuide(key) {
+    var old = document.getElementById('stateGuide');
+    if (old) old.remove();
+    var g = (window.GRA_GUIDES || {})[key];
+    if (!g) return;
+    var t = T[lang];
+    var wrap = document.createElement('div');
+    wrap.id = 'stateGuide'; wrap.className = 'guide';
+
+    function h(text, cls) {
+      var n = document.createElement('h5');
+      if (cls) n.className = cls;
+      n.textContent = text;
+      wrap.appendChild(n);
+      return n;
+    }
+    function p(text, cls) {
+      var n = document.createElement('p');
+      if (cls) n.className = cls;
+      n.textContent = text;
+      wrap.appendChild(n);
+      return n;
+    }
+
+    h(t.gWhy, 'g-h');
+    p(g.why[lang] || g.why.ar);
+
+    h(t.gSteps, 'g-h');
+    var ol = document.createElement('ol');
+    ol.className = 'g-steps';
+    g.steps.forEach(function (s) {
+      var li = document.createElement('li');
+      var dev = document.createElement('span');
+      dev.className = 'dev dev-' + s.d;
+      dev.textContent = s.d === 'phone' ? t.devPhone : s.d === 'computer' ? t.devComputer : t.devBoth;
+      li.appendChild(dev);
+      li.appendChild(document.createTextNode(s.t[lang] || s.t.ar));
+      var f = document.createElement('div');
+      f.className = 'g-fail';
+      f.textContent = t.gFail + ' ' + (s.fail[lang] || s.fail.ar);
+      li.appendChild(f);
+      ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+
+    h(t.gAvoid, 'g-h');
+    var ul = document.createElement('ul');
+    ul.className = 'g-avoid';
+    g.avoid.forEach(function (a) {
+      var li = document.createElement('li');
+      li.textContent = a[lang] || a.ar;
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+
+    h(t.gOk, 'g-h');
+    p(g.success[lang] || g.success.ar, 'g-ok');
+
+    var src = document.createElement('p');
+    src.className = 'g-src';
+    src.appendChild(document.createTextNode(t.gSrc + ': '));
+    g.src.forEach(function (u, i) {
+      if (i) src.appendChild(document.createTextNode(' · '));
+      var a = document.createElement('a');
+      a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = u.replace('https://support.google.com/accounts/answer/', 'answer/').replace('https://', '');
+      src.appendChild(a);
+    });
+    wrap.appendChild(src);
+
+    var more = document.getElementById('cardMore');
+    if (more) more.appendChild(wrap);
+  }
+
   function drawState(key, d) {
     var rows = document.querySelectorAll('.row.when, .row.next');
     for (var ri = 0; ri < rows.length; ri++) rows[ri].style.display = '';
@@ -1476,6 +1572,7 @@ window.GRA_INTAKE = (function () {
       el('next').appendChild(a);
     }
 
+    renderGuide(key);
     var oldTips = document.getElementById('stateTips');
     if (oldTips) oldTips.remove();
     if (st.tips) {
