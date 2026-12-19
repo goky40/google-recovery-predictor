@@ -128,6 +128,22 @@ check('the no-method state has a card, a path and verified links', function (p) 
   eq(p, 'screen', (X.PATHS.no_method || {}).screen, 'no_method');
 });
 
+check('a screenshot of the no-security-key screen names that state', function (p) {
+  const text = "Google\nCouldn't sign you in\nYou appear to have no security keys registered to your account, and you won't be able to sign in.\nTo sign in on this device, go to myaccount.google.com/security on another device where you're already signed in. In your security settings, you can either: register a new security key, or choose another second step for verification.";
+  const r = identify(text);
+  eq(p, 'state', r.state, 'no_security_key');
+  if (r.level === 'low') p.push('confidence is low: ' + r.confidence.toFixed(2));
+});
+
+check('the Arabic wording of that screen resolves too', function (p) {
+  const r = identify('يبدو أنه لا توجد مفاتيح أمان مسجلة على حسابك، ولن تتمكن من تسجيل الدخول. انتقل إلى myaccount.google.com/security من جهاز آخر مسجّل الدخول عليه.');
+  eq(p, 'state', r.state, 'no_security_key');
+});
+
+check('the no-security-key card derives from its own screen', function (p) {
+  eq(p, 'state', I.derive(X.factsForState('no_security_key', null)).state, 'no_security_key');
+});
+
 /* ---------------- when nothing matches, say so ---------------- */
 
 check('garbage text names no state and lists nothing', function (p) {
