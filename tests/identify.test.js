@@ -15,6 +15,7 @@ vm.runInContext(fs.readFileSync(path.join(root, 'assets/rules.js'), 'utf8'), san
 const intake = html.match(/<script id="gra-intake">([\s\S]*?)<\/script>/);
 if (!intake) { console.error('FAIL: could not find the intake script in status.html'); process.exit(1); }
 vm.runInContext(intake[1], sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'assets/state-concepts.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/screen-signatures.js'), 'utf8'), sandbox);
 
 const I = sandbox.window.GRA_INTAKE;
@@ -247,6 +248,68 @@ check('the matcher is fast enough to run on every keystroke', function (p) {
   const per = (Date.now() - t0) / 20;
   if (per > 60) p.push('too slow: ' + per.toFixed(1) + 'ms per call');
 });
+
+/* ---------------- inference, not a whitelist ---------------- */
+
+check('a screen the library has never seen still lands on a state, with why', function (p) {
+  /* No signature phrase from the library appears here. */
+  const r = identify('Google\nحسابك اتعرض لنشاط غريب\nسجّلنا خروجك من كل الأجهزة. غيّر كلمة السر حالًا.', { trustEngine: true });
+  eq(p, 'state', r.state, 'hacked');
+  if (r.level !== 'high') p.push('level ' + r.level);
+  if (!r.reason || !r.reason.ar) p.push('no plain-language reason');
+  const carried = (r.candidates[0] || {}).matched || [];
+  if (!carried.length) p.push('no phrase given as evidence');
+  eq(p, 'reason names the situation', !!(r.reason && r.reason.ar.length > 8), true);
+});
+
+check('an English unseen screen infers the same way', function (p) {
+  const r = identify('Google\nUnusual activity\nWe signed you out of all devices because someone else may have your password.');
+  eq(p, 'state', r.state, 'hacked');
+});
+
+check('a close call asks the one detail that settles it', function (p) {
+  const r = identify('مش لاقي حسابي وجربت الباسورد كتير', { trustEngine: true });
+  if (!r.ambiguous) { p.push('no question asked, state was ' + JSON.stringify(r.state)); return; }
+  if (!r.ambiguous.ask.ar || r.ambiguous.ask.ar.length < 8) p.push('question is not specific');
+  if (r.ambiguous.states.length < 2) p.push('fewer than two candidates offered');
+  if (r.ambiguous.means.length !== r.ambiguous.states.length) p.push('a candidate has no meaning line');
+});
+
+check('an input nothing matches decides nothing and asks nothing it cannot back', function (p) {
+  const r = identify('Google\nSomething went wrong. Try again later.');
+  eq(p, 'state', r.state, '');
+  eq(p, 'no candidates invented', r.candidates.length, 0);
+  if (r.ambiguous) p.push('asked a question with no candidates to choose between');
+});
+
+/* ---------------- the copy the user reads ---------------- */
+
+check('every piece of UI copy is Egyptian colloquial, not MSA', function (p) {
+  const page = fs.readFileSync(path.join(root, 'status.html'), 'utf8');
+  const blocks = ['STATE_NAMES', 'GROUPS', 'QUESTIONS', 'T', 'STATES'];
+  const msa = ['يمكنك', 'إذا كنت', 'اذا كنت', 'بإمكانك', 'بامكانك', 'يرجى', 'يُرجى', 'تعذّر', 'لا يمكن',
+    'الخاص بك', 'سيتم', 'لم يتم', 'عليك أن', 'يتعيّن', 'يتعين', 'قم بـ', 'بشكل', 'حيث أن'];
+  blocks.forEach(function (name) {
+    const at = page.indexOf('var ' + name + ' = {');
+    if (at < 0) { p.push('block not found: ' + name); return; }
+    const src = braceBlock(page, at);
+    /* Text inside «» is Google's own screen wording and stays verbatim. */
+    const clean = src.replace(/«[^»]*»/g, '');
+    msa.forEach(function (w) {
+      if (clean.indexOf(w) >= 0) p.push(name + ' still has MSA: ' + w);
+    });
+  });
+});
+
+function braceBlock(src, at) {
+  const start = src.indexOf('{', at);
+  let depth = 0;
+  for (let i = start; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') { depth--; if (!depth) return src.slice(start, i + 1); }
+  }
+  return '';
+}
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
