@@ -866,7 +866,7 @@ window.GRA_INTAKE = (function () {
       shotPick: 'اختار صورة الشاشة أو صوّرها دلوقتي', shotPrivacy: 'الصورة بتتقري على جهازك — مش بتترفع ولا بتتحفظ.',
       readShot: 'اقرا الصورة وحدّد الحالة', clearShot: 'شيل الصورة',
       ocrHint: 'الصورة مش واضحة؟ حوّل على «من وصف المشكلة» — نفس المحرك على الاتنين.',
-      idFromImage: 'اتقرأت من صورة الشاشة', idFromText: 'اتقرأت من وصفك', idConf: 'الثقة',
+      idFromImage: 'اتقرأت من صورة الشاشة', idFromText: 'اتقرأت من وصفك', idConf: 'الثقة', idNoScore: 'محتاج أعرف أكتر',
       idEvidence: 'اللي أكّد الحالة', idPathTitle: 'طريقة الإدخال اليدوي', idOpen: 'افتح الحالة دي',
       idCands: 'مش متأكد كفاية — أقرب الاحتمالات:', idTextSum: 'النص اللي اتقرأ من الصورة', idRerun: 'حلّل النص ده تاني',
       idLow: 'مش متأكد', idMedium: 'ترجيح', idHigh: 'مطابقة قوية',
@@ -891,7 +891,7 @@ window.GRA_INTAKE = (function () {
       shotPick: 'Choose a screenshot or take one now', shotPrivacy: 'The image is read on your device — never uploaded or stored.',
       readShot: 'Read the image and name the state', clearShot: 'Remove the image',
       ocrHint: 'If the image is unclear, switch to “From a description” — the same matcher runs on both.',
-      idFromImage: 'Read from your screenshot', idFromText: 'Read from your description', idConf: 'Confidence',
+      idFromImage: 'Read from your screenshot', idFromText: 'Read from your description', idConf: 'Confidence', idNoScore: 'I need to know more',
       idEvidence: 'What confirmed the state', idPathTitle: 'Manual entry path', idOpen: 'Open this state in the app',
       idCands: 'Not sure enough. Closest candidates:', idTextSum: 'Text read from the image', idRerun: 'Analyse this text again',
       idLow: 'Not sure', idMedium: 'Likely', idHigh: 'Strong match',
@@ -1868,9 +1868,15 @@ window.GRA_INTAKE = (function () {
     box.hidden = false;
     box.setAttribute('data-level', r.level);
     el('idSrc').textContent = lastSrc === 'image' ? t.idFromImage : t.idFromText;
-    el('idConf').textContent = t.idConf + ' ' + Math.round(r.confidence * 100) + '% · '
-      + (r.level === 'high' ? t.idHigh : r.level === 'medium' ? t.idMedium : t.idLow);
-    el('idBar').style.width = Math.max(4, Math.round(r.confidence * 100)) + '%';
+    /* Nothing scored: say so plainly instead of showing 0% on an empty bar. */
+    var scored = r.confidence > 0;
+    var meter = el('idBar') && el('idBar').parentNode;
+    if (meter) meter.hidden = !scored;
+    el('idConf').textContent = scored
+      ? t.idConf + ' ' + Math.round(r.confidence * 100) + '% · '
+        + (r.level === 'high' ? t.idHigh : r.level === 'medium' ? t.idMedium : t.idLow)
+      : t.idNoScore;
+    if (scored) el('idBar').style.width = Math.max(4, Math.round(r.confidence * 100)) + '%';
 
     /* The card is already asking one question with those choices: do not list
        them again above it. */
