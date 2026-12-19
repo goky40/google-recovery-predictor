@@ -167,6 +167,18 @@ window.GRA_IDENTIFY = (function () {
       { p: 'cannot reach your device', w: 5 },
       { p: 'اضغط نعم على هاتفك أو جهازك اللوحي', w: 3 }
     ] },
+    { state: 'no_security_key', screen: 'no_security_key', phrases: [
+      { p: 'no security keys registered to your account', w: 5, d: 1 },
+      { p: 'you appear to have no security keys registered', w: 5, d: 1 },
+      { p: 'register a new security key', w: 4 },
+      { p: 'choose another second step for verification', w: 4 },
+      { p: 'go to myaccount google com security on another device', w: 4 },
+      { p: 'يبدو أنه لا توجد مفاتيح أمان مسجلة', w: 5, d: 1 },
+      { p: 'لا توجد مفاتيح أمان مسجلة على حسابك', w: 5, d: 1 },
+      { p: 'مفيش مفاتيح امان مسجلة', w: 4 },
+      { p: 'تسجيل مفتاح أمان جديد', w: 4 },
+      { p: 'اختيار خطوة تحقق ثانية', w: 4 }
+    ] },
     { state: 'no_method', screen: 'no_method', phrases: [
       { p: 'مفيش ولا واحدة من التلاتة', w: 5, d: 1 },
       { p: 'ولا واحدة منهم شغالة', w: 4 },
@@ -257,6 +269,7 @@ window.GRA_IDENTIFY = (function () {
     prompt_unreachable: { fork: 'yes', screen: 'prompt_unreachable' },
     passkey_lost: { fork: 'yes', screen: 'passkey_missing' },
     no_method: { fork: 'yes', screen: 'no_method' },
+    no_security_key: { fork: 'yes', screen: 'no_security_key' },
     factor_available: { fork: 'yes', screen: 'sign_in_chooser' },
     disabled_unknown: { fork: 'unknown', screen: 'disabled' },
     disabled_policy: { fork: 'unknown', screen: 'disabled', extra: 'disabled_policy' },
