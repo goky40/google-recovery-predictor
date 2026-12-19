@@ -517,6 +517,17 @@ window.GRA_IDENTIFY = (function () {
 
   /* ---------------- the one entry point ---------------- */
 
+  /* The question that separates two states: written for the pair when we have
+     one, otherwise the top state's own question. */
+  function pairAsk(a, b) {
+    var G = window.GRA_CONCEPTS || { states: {}, askPairs: {} };
+    var AP = G.askPairs || {};
+    var p = AP[[a, b].sort().join('|')] || AP[a + '|' + b] || AP[b + '|' + a] || null;
+    if (p) return { ar: p.ar || '', en: p.en || '' };
+    var sa = (G.states[a] || {}).ask || {};
+    return { ar: sa.ar || '', en: sa.en || '' };
+  }
+
   function identify(rawText, opts) {
     opts = opts || {};
     var text = String(rawText || '');
@@ -545,7 +556,7 @@ window.GRA_IDENTIFY = (function () {
       var sa = G.states[a] || {}, sb = G.states[b] || {};
       ambiguous = {
         states: [a, b],
-        ask: { ar: (sa.ask || {}).ar || '', en: (sa.ask || {}).en || '' },
+        ask: pairAsk(a, b),
         means: [{ state: a, ar: (sa.means || {}).ar || '', en: (sa.means || {}).en || '' },
                 { state: b, ar: (sb.means || {}).ar || '', en: (sb.means || {}).en || '' }]
       };
@@ -583,13 +594,12 @@ window.GRA_IDENTIFY = (function () {
 
     /* Nothing decided: ask the one thing that would settle the top candidate
        instead of guessing a state. */
-    if (!state && G && ranked.length) {
+    if (!state && !ambiguous && G && ranked.length) {
       var tops = ranked.filter(function (c) { return c.score >= 0.12; }).slice(0, 3);
       if (tops.length) {
-        var t0 = G.states[tops[0].state] || {};
         ambiguous = {
           states: tops.map(function (c) { return c.state; }),
-          ask: { ar: (t0.ask || {}).ar || '', en: (t0.ask || {}).en || '' },
+          ask: tops.length > 1 ? pairAsk(tops[0].state, tops[1].state) : pairAsk(tops[0].state, ''),
           means: tops.map(function (c) {
             var sm = (G.states[c.state] || {}).means || {};
             return { state: c.state, ar: sm.ar || '', en: sm.en || '' };

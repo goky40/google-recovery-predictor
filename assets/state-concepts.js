@@ -158,5 +158,50 @@ window.GRA_CONCEPTS = (function () {
       ask: { ar: 'فيه جهاز لسه داخل بالحساب؟', en: 'Is a device still signed in?' } }
   };
 
-  return { concepts: CONCEPTS, states: STATES };
+  /* When two states from different families score alike, the question has to
+     separate them, so it is written per pair instead of borrowed from one side.
+     Keys are the two state ids, alphabetically, joined by "|". */
+  var ASK_PAIRS = {
+    'password|passkey_lost': {
+      ar: 'اللي واقفك إنك نسيت كلمة السر، ولا إن الـ passkey كان على جهاز اتعمله فورمات؟',
+      en: 'Is it the password you cannot remember, or was the passkey on a device that was reset?' },
+    'lost_2sv|passkey_lost': {
+      ar: 'الـ passkey نفسه راح مع الجهاز، ولا المشكلة إن كل وسايل التحقق التانية مش شغالة؟',
+      en: 'Did the passkey itself go with the device, or is every other verification method failing?' },
+    'hold|wait_7d': {
+      ar: 'الشاشة بتقول الطلب تحت المراجعة، ولا بتقول استنى ٧ أيام وجرّب تاني؟',
+      en: 'Does it say the request is under review, or that you should wait 7 days and try again?' },
+    'hacked|not_verified': {
+      ar: 'جوجل رافضة تتأكد إنه إنت، ولا حد تاني دخل الحساب وغيّر حاجة؟',
+      en: 'Is Google failing to confirm it is you, or did someone else get in and change something?' },
+    'deleted_old|deleted_recent': {
+      ar: 'الحساب اتحذف من كام يوم، ولا من شهر وأكتر؟',
+      en: 'Was the account deleted a few days ago, or a month or more ago?' },
+    'no_method|no_security_key': {
+      ar: 'الشاشة بتقول مفيش أي وسيلة تحقق، ولا بتقول مفيش مفتاح أمان مسجّل؟',
+      en: 'Does it say there is no verification method at all, or that no security key is registered?' },
+    'lost_2sv|prompt_unreachable': {
+      ar: 'الإشعار بيوصل على التليفون ومش بتعرف تدوس، ولا مش بيوصل خالص؟',
+      en: 'Does the prompt reach the phone without you being able to tap it, or does it never arrive?' },
+    'prompt_unreachable|sign_in_chooser': {
+      ar: 'قايمة طرق الدخول ظاهرة قدامك، ولا في إشعار مستني على الهاتف؟',
+      en: 'Is the list of sign-in methods in front of you, or is a prompt waiting on the phone?' },
+    'disabled_policy|disabled_unknown': {
+      ar: 'الشاشة بتقول السبب انتهاك سياسات، ولا بتقول الحساب متعطّل من غير سبب واضح؟',
+      en: 'Does it name a policy violation, or just say the account is disabled?' },
+    'account_not_found|sign_in_start': {
+      ar: 'جوجل بتقول الحساب مش موجود، ولا لسه واقفة على شاشة الإيميل وكلمة السر؟',
+      en: 'Does it say the account does not exist, or are you still on the email and password screen?' },
+    'hold|too_many': {
+      ar: 'مكتوب محاولات كتير، ولا الطلب تحت المراجعة الأمنية؟',
+      en: 'Does it say too many attempts, or that the request is under a security review?' },
+    'policy|workspace': {
+      ar: 'جوجل بتقول اتكلم مع مسؤول الشغل، ولا بتقول في انتهاك للسياسات؟',
+      en: 'Does it tell you to contact your administrator, or name a policy violation?' },
+    'age|policy': {
+      ar: 'الشاشة بتطلب تأكيد السن، ولا بتقول في انتهاك للسياسات؟',
+      en: 'Is it asking to confirm your age, or naming a policy violation?' }
+  };
+
+  return { concepts: CONCEPTS, states: STATES, askPairs: ASK_PAIRS };
 })();
